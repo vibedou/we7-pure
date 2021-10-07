@@ -4,6 +4,9 @@
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
+
+	load()->model('system');
+
 $dos = array('copyright');
 $do = in_array($do, $dos) ? $do : 'copyright';
 $_W['page']['title'] = '站点设置 - 工具  - 系统管理';
@@ -30,6 +33,9 @@ if(empty($settings) || !is_array($settings)) {
 	}		
 
 if ($do == 'copyright') {
+	
+		$template_ch_name = system_template_ch_name();
+	
 	if (checksubmit('submit')) {
 		
 			$data = array(

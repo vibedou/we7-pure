@@ -51,8 +51,10 @@ if($dest_dir != '') {
 $setting = $_W['setting']['upload'][$type];
 $uniacid = intval($_W['uniacid']);
 
-if(isset($_GPC['uniacid'])) { 	$requniacid = intval($_GPC['uniacid']);
-	attachment_reset_uniacid($requniacid);	$uniacid = intval($_W['uniacid']);
+if(isset($_GPC['uniacid'])) {
+	$requniacid = intval($_GPC['uniacid']);
+	attachment_reset_uniacid($requniacid);
+	$uniacid = intval($_W['uniacid']);
 }
 
 if (!empty($option['global'])) {
@@ -213,7 +215,7 @@ if ($do == 'fetch' || $do == 'upload') {
 
 if ($do == 'delete') {
 	$id = intval($_GPC['id']);
-	$media = pdo_get('core_attachment', array('uniacid' => $_W['uniacid'], 'id' => $id));
+	$media = pdo_get('core_attachment', array('id' => $id));
 	if (empty($media)) {
 		exit('文件不存在或已经删除');
 	}
@@ -228,7 +230,7 @@ if ($do == 'delete') {
 	if (is_error($status)) {
 		exit($status['message']);
 	}
-	pdo_delete('core_attachment', array('uniacid' => $uniacid, 'id' => $id));
+	pdo_delete('core_attachment', array('id' => $id));
 	exit('success');
 }
 
@@ -315,6 +317,7 @@ $apis['file_upload'] = array(
 
 
 if ($do == 'wechat_upload') {
+
 	$type = trim($_GPC['upload_type']);
 	$mode = trim($_GPC['mode']);
 	if($type == 'image' || $type == 'thumb') {
@@ -410,7 +413,7 @@ if ($do == 'wechat_upload') {
 	}
 	if(!empty($content['errcode'])) {
 		$result['error'] = 0;
-		$result['message'] = "访问微信接口错误, 错误代码: {$content['errcode']}, 错误信息: {$content['errmsg']},错误详情：{$acc->error_code($content['errcode'])}";
+		$result['message'] = "访问微信接口错误, 错误代码: {$content['errcode']}, 错误信息: {$content['errmsg']},错误详情：{$acc->errorCode($content['errcode'])}";
 		die(json_encode($result));
 	}
 	if($mode == 'perm' || $mode == 'temp') {
@@ -444,6 +447,7 @@ if ($do == 'wechat_upload') {
 			}
 		}
 	}
+
 	$insert = array(
 		'uniacid' => $_W['uniacid'],
 		'acid' => $acid,
@@ -511,9 +515,16 @@ $islocal = $_GPC['local'] == 'local'; if ($do == 'keyword') {
 }
 if ($do == 'module') {
 	$enable_modules = array();
-	$installedmodulelist = uni_modules(false);
+	$is_user_module = isset($_GPC['user_module']) ? intval($_GPC['user_module']) : 0;
+	if ($is_user_module) {
+		$installedmodulelist = user_modules($_W['uid']);
+	} else {
+		$installedmodulelist = uni_modules(false);
+	}
+
+
 	foreach ($installedmodulelist as $k => $value) {
-		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], ''));
+		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '微擎团队'));
 	}
 	foreach ($installedmodulelist as $name => $module) {
 		if ($module['issystem']) {
@@ -538,6 +549,8 @@ if ($do == 'module') {
 	$result = array('items' => $enable_modules, 'pager' => '');
 	iajax(0, $result);
 }
+
+
 if ($do == 'video' || $do == 'voice') {
 	$server = $islocal ? MATERIAL_LOCAL : MATERIAL_WEXIN;
 	$page_index = max(1, $_GPC['page']);
@@ -566,47 +579,48 @@ if ($do == 'news') {
 	iajax(0, $result);
 }
 if ($do == 'image') {
+	$year = $_GPC['year'];
+	$month = $_GPC['month'];
+	$page = intval($_GPC['page']);
 	$page_size = 24;
-	if ($islocal) { 		$page = $_GPC['page'];
-		$page = max(1, $page);
-		$condition = ' WHERE uniacid = :uniacid AND type = :type AND module_upload_dir = :module_upload_dir';
-		$params = array(':uniacid' => $uniacid, ':type' => 1, ':module_upload_dir' => $module_upload_dir);
+	$page = max(1, $page);
+	$is_local_image = $islocal == 'local' ? true : false;
+	$attachment_table = table('attachment');
+	$attachment_table = $attachment_table->local($is_local_image);
+	$attachment_table->searchWithUniacid($uniacid);
+	$attachment_table->searchWithUploadDir($module_upload_dir);
 
-		$year = $_GPC['year'];
-		$month = $_GPC['month'];
-		if ($year > 0 || $month > 0) {
-			$starttime = strtotime("{$year}-{$month}-01");
-			$endtime = strtotime('+1 month', $starttime);
-			$condition .= ' AND createtime >= :starttime AND createtime <= :endtime';
-			$params[':starttime'] = $starttime;
-			$params[':endtime'] = $endtime;
-		}
-		$sql = 'SELECT * FROM '.tablename('core_attachment')." {$condition} ORDER BY id DESC LIMIT ".(($page - 1) * $page_size).','.$page_size;
-		$list = pdo_fetchall($sql, $params);
-		foreach ($list as &$item) {
-			$item['url'] = tomedia($item['attachment']);
-			unset($item['uid']);
-		}
-		$total = pdo_fetchcolumn('SELECT count(*) FROM '.tablename('core_attachment')." {$condition}", $params);
-		$result = array(
-			'items' => $list,
-			'pager' => pagination($total, $page, $page_size, '', array('before' => '2', 'after' => '3', 'ajaxcallback' => 'null')),
-		);
-	} else {
-		$page = $_GPC['page'];
-		$page_index = max(1, $page);
-		$conditions['uniacid'] = $uniacid;
-		$conditions['type'] = 'image';
-		$conditions['module_upload_dir'] = $module_upload_dir;
-		$material_list = pdo_getslice('wechat_attachment', $conditions, array($page_index, $page_size), $total, array(), '', 'createtime DESC');
-		$pager = pagination($total, $page_index, $page_size,'',$context = array('before' => 5, 'after' => 4, 'isajax' => $_W['isajax']));
-
-		foreach ($material_list as &$meterial) {
-			$meterial['attach'] = tomedia($meterial['attachment'], true);
-			$meterial['url'] = $meterial['attach'];
-		}
-		$result = array('items' => $material_list, 'pager' => $pager);
+	if (empty($uniacid)) {
+		$attachment_table->searchWithUid($_W['uid']);
 	}
+
+	if ($year || $month) {
+		$start_time = strtotime("{$year}-{$month}-01");
+		$end_time = strtotime('+1 month', $start_time);
+		$attachment_table->searchWithTime($start_time, $end_time);
+	}
+	if ($islocal) {
+		$attachment_table->searchWithType(ATTACH_TYPE_IMAGE);
+	} else {
+		$attachment_table->searchWithType(ATTACHMENT_IMAGE);
+	}
+	$attachment_table->searchWithPage($page, $page_size);
+	$list = $attachment_table->searchAttachmentList();
+	$total = $attachment_table->getLastQueryTotal();
+	if (!empty($list)) {
+		foreach ($list as &$meterial) {
+			if ($islocal) {
+				$meterial['url'] = tomedia($meterial['attachment']);
+				unset($meterial['uid']);
+			} else {
+				$meterial['attach'] = tomedia($meterial['attachment'], true);
+				$meterial['url'] = $meterial['attach'];
+			}
+		}
+	}
+
+	$pager = pagination($total, $page, $page_size,'',$context = array('before' => 5, 'after' => 4, 'isajax' => $_W['isajax']));
+	$result = array('items' => $list, 'pager' => $pager);
 	iajax(0, $result);
 }
 

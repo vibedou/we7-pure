@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * 小程序入口
+ * [WeEngine System] Copyright (c) 2013 WE7.CC
  */
 
 defined('IN_IA') or exit('Access Denied');
@@ -25,10 +25,10 @@ if (!empty($_W['uniacid'])) {
 	}
 }
 $site = WeUtility::createModuleWxapp($entry['module']);
+$method = 'doPage' . ucfirst($entry['do']);
 if(!is_error($site)) {
 	$site->appid = $appid;
 	$site->version = $version;
-	$method = 'doPage' . ucfirst($entry['do']);
 	if (!empty($site->token)) {
 		if (!$site->checkSign()) {
 			message(error(1, '签名错误'), '', 'ajax');

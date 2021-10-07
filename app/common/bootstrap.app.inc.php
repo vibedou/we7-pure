@@ -148,11 +148,11 @@ if (!empty($_W['account']['oauth']) && $_W['account']['oauth']['level'] == '4' &
 		$oauth_type = 'snsapi_base';
 		if ($controller == 'entry' && !empty($_GPC['m'])) {
 			$module_info = module_fetch($_GPC['m']);
-			if ($module_info['oauth_type'] == 'userinfo') {
+			if ($module_info['oauth_type'] == OAUTH_TYPE_USERINFO) {
 				$oauth_type = 'snsapi_userinfo';
 			}
 		}
-		$url = (!empty($unisetting['oauth']['host']) ? ($unisetting['oauth']['host'] . $sitepath . '/') : $_W['siteroot'] . 'app/') . "index.php?i={$_W['uniacid']}{$str}&c=auth&a=oauth&scope=snsapi_base";
+		$url = (!empty($unisetting['oauth']['host']) ? ($unisetting['oauth']['host'] . $sitepath . '/') : $_W['siteroot'] . 'app/') . "index.php?i={$_W['uniacid']}{$str}&c=auth&a=oauth&scope=" . $oauth_type;
 		$callback = urlencode($url);
 		$oauth_account = WeAccount::create($_W['account']['oauth']);
 		if ($oauth_type == 'snsapi_base') {

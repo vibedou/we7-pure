@@ -7,6 +7,7 @@ defined('IN_IA') or exit('Access Denied');
 define('IN_GW', true);
 
 load()->model('user');
+load()->model('message');
 load()->classs('oauth2/oauth2client');
 load()->model('setting');
 
@@ -14,7 +15,8 @@ if (checksubmit() || $_W['isajax']) {
 	_login($_GPC['referer']);
 }
 
-if (in_array($_GPC['login_type'], array('qq', 'wechat'))) {
+$support_login_types = OAuth2Client::supportThirdLoginType();
+if (in_array($_GPC['login_type'], $support_login_types)) {
 	_login($_GPC['referer']);
 }
 
@@ -25,22 +27,22 @@ template('user/login');
 
 function _login($forward = '') {
 	global $_GPC, $_W;
-	$setting_sms_sign = setting_load('site_sms_sign');
-	$status = !empty($setting_sms_sign['site_sms_sign']['status']) ? $setting_sms_sign['site_sms_sign']['status'] : '';
-	if (!empty($status)) {
-		user_expire_notice();
-	}
 	if (empty($_GPC['login_type'])) {
 		$_GPC['login_type'] = 'system';
 	}
 
-	if (!empty($_W['user']) && in_array($_GPC['login_type'], array('qq', 'wechat'))) {
-		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->bind();
-	} else {
-		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->login();
+	if (empty($_GPC['handle_type'])) {
+		$_GPC['handle_type'] = 'login';
 	}
 
-	if (!empty($_W['user'])) {
+
+	if ($_GPC['handle_type'] == 'login') {
+		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->login();
+	} else {
+		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->bind();
+	}
+
+	if (!empty($_W['user']) && $_GPC['handle_type'] == 'bind') {
 		if (is_error($member)) {
 			itoast($member['message'], url('user/profile/bind'), '');
 		} else {
@@ -54,7 +56,7 @@ function _login($forward = '') {
 	$record = user_single($member);
 	if (!empty($record)) {
 		if ($record['status'] == USER_STATUS_CHECK || $record['status'] == USER_STATUS_BAN) {
-			itoast('您的账号正在审核或是已经被系统禁止，请联系网站管理员解决！', url('user/login'), '');
+			itoast('您的账号正在审核或是已经被系统禁止，请联系网站管理员解决?', url('user/login'), '');
 		}
 		$_W['uid'] = $record['uid'];
 		$_W['isfounder'] = user_is_founder($record['uid']);
@@ -63,14 +65,14 @@ function _login($forward = '') {
 		
 			if (empty($_W['isfounder']) || user_is_vice_founder()) {
 				if (!empty($record['endtime']) && $record['endtime'] < TIMESTAMP) {
-					itoast('您的账号有效期限已过，请联系网站管理员解决！', '', '');
+					itoast('您的账号有效期限已过,请联系网站管理员解决!', '', '');
 				}
 			}
 		
 
 		
 		if (!empty($_W['siteclose']) && empty($_W['isfounder'])) {
-			itoast('站点已关闭，关闭原因：' . $_W['setting']['copyright']['reason'], '', '');
+			itoast('站点已关闭，关闭原因:'. $_W['setting']['copyright']['reason'], '', '');
 		}
 		$cookie = array();
 		$cookie['uid'] = $record['uid'];
@@ -88,7 +90,7 @@ function _login($forward = '') {
 		if (empty($forward)) {
 			$forward = user_login_forward($_GPC['forward']);
 		}
-				$forward = check_url_not_outside_link($forward);
+				$forward = safe_url_not_outside($forward);
 
 		if ($record['uid'] != $_GPC['__uid']) {
 			isetcookie('__uniacid', '', -7 * 86400);
@@ -96,14 +98,13 @@ function _login($forward = '') {
 		}
 		$failed = pdo_get('users_failed_login', array('username' => trim($_GPC['username']), 'ip' => CLIENT_IP));
 		pdo_delete('users_failed_login', array('id' => $failed['id']));
-		user_account_expire_message_record();
-		itoast("欢迎回来，{$record['username']}。", $forward, 'success');
+		itoast("欢迎回来，{$record['username']}", $forward, 'success');
 	} else {
 		if (empty($failed)) {
 			pdo_insert('users_failed_login', array('ip' => CLIENT_IP, 'username' => trim($_GPC['username']), 'count' => '1', 'lastupdate' => TIMESTAMP));
 		} else {
 			pdo_update('users_failed_login', array('count' => $failed['count'] + 1, 'lastupdate' => TIMESTAMP), array('id' => $failed['id']));
 		}
-		itoast('登录失败，请检查您输入的账号和密码！', '', '');
+		itoast('登录失败，请检查您输入的账号和密码', '', '');
 	}
 }

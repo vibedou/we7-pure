@@ -14,13 +14,15 @@ $_W['page']['title'] = '小程序 - 新建版本';
 $account_info = permission_user_account_num();
 
 if ($do == 'design_method') {
+
 	$uniacid = intval($_GPC['uniacid']);
 	template('wxapp/design-method');
 }
 
-if($do == 'post') {
+if ($do == 'post') {
 	$uniacid = intval($_GPC['uniacid']);
 	$design_method = intval($_GPC['design_method']);
+	$create_type = intval($_GPC['create_type']);
 
 	if (empty($design_method)) {
 		itoast('请先选择要添加小程序类型', referer(), 'error');
@@ -36,6 +38,9 @@ if($do == 'post') {
 		if ($design_method == WXAPP_TEMPLATE && empty($_GPC['choose']['modules'])) {
 			iajax(2, '请选择要打包的模块应用', url('wxapp/post'));
 		}
+		if (!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', trim($_GPC['version']))) {
+			iajax('-1', '版本号错误，只能是数字、点，数字最多两位，例如 1.01');
+		}
 				if (empty($uniacid)) {
 			if (empty($_GPC['name'])) {
 				iajax(1, '请填写小程序名称', url('wxapp/post'));
@@ -50,7 +55,7 @@ if($do == 'post') {
 				'type' => ACCOUNT_TYPE_APP_NORMAL,
 			);
 			$uniacid = wxapp_account_create($account_wxapp_data);
-			if(is_error($uniacid)) {
+			if (is_error($uniacid)) {
 				iajax(3, '添加小程序信息失败', url('wxapp/post'));
 			}
 		} else {
@@ -64,13 +69,17 @@ if($do == 'post') {
 			'uniacid' => $uniacid,
 			'multiid' => '0',
 			'description' => trim($_GPC['description']),
-			'version' => $_GPC['version'],
+			'version' => trim($_GPC['version']),
 			'modules' => '',
 			'design_method' => $design_method,
 			'quickmenu' => '',
 			'createtime' => TIMESTAMP,
 			'template' => $design_method == WXAPP_TEMPLATE ? intval($_GPC['choose']['template']) : 0,
+						'type' => 0
 		);
+		
+			$wxapp_version['type'] = ($create_type == WXAPP_CREATE_MODULE) ? WXAPP_CREATE_MODULE : WXAPP_CREATE_DEFAULT;
+		
 				if ($design_method == WXAPP_TEMPLATE) {
 			$multi_data = array(
 				'uniacid' => $uniacid,
@@ -80,17 +89,20 @@ if($do == 'post') {
 			pdo_insert('site_multi', $multi_data);
 			$wxapp_version['multiid'] = pdo_insertid();
 		}
+
 				if (!empty($_GPC['choose']['modules'])) {
 			$select_modules = array();
 			foreach ($_GPC['choose']['modules'] as $module) {
 				$module = module_fetch($module['module']);
-				if (empty($module) || $module['wxapp_support'] != MODULE_SUPPORT_WXAPP) {
+				if (empty($module)) {
 					continue;
 				}
+
 				$select_modules[$module['name']] = array('name' => $module['name'], 'version' => $module['version']);
 			}
 			$wxapp_version['modules'] = serialize($select_modules);
 		}
+
 				if (!empty($_GPC['quickmenu']) && $design_method == WXAPP_TEMPLATE) {
 			$quickmenu = array(
 				'color' => $_GPC['quickmenu']['bottom']['color'],
@@ -121,7 +133,7 @@ if($do == 'post') {
 	template('wxapp/post');
 }
 
-if($do == 'get_wxapp_modules') {
+if ($do == 'get_wxapp_modules') {
 	$wxapp_modules = wxapp_support_wxapp_modules();
 	iajax(0, $wxapp_modules, '');
 }

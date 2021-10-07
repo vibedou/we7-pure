@@ -36,7 +36,7 @@
 		<table class="table we7-table table-hover vertical-middle table-manage">
 			<col width="120px" />
 			<col width="350px"/>
-			<col width="230px" />
+			<col width="500px" />
 			<tr>
 				<th colspan="2" class="text-left filter">
 					<div class="dropdown dropdown-toggle we7-dropdown">
@@ -81,7 +81,9 @@
 				</td>
 				<td class="text-left">
 					<p>{{ module.title }}</p>
+					{if permission_check_account_user('see_module_manage_system_newversion')}
 					<span>版本：{{ module.version }} </span><span class="color-red" ng-if="module.upgrade && isFounder == 1">发现新版本</span>
+					{/if}
 				</td>
 				<td class="vertical-middle table-manage-td">
 					<div class="link-group">
@@ -353,9 +355,17 @@
 		{if permission_check_account_user('see_module_manage_system_ugrade')}
 		<a  href="javascript:;" ng-click="changeShow('upgrade')" class="btn " ng-class="{'active' : show == 'upgrade'}" ng-show="checkupgrade == 1">升级</a>
 		{/if}
-		
+		<a  href="javascript:;" ng-click="changeShow('workorder')" ng-class="{'active' : show == 'workorder'}" class="btn">工单系统</a>
 	</div>
-
+	<div class="panel we7-panel" ng-show="show == 'workorder'">
+		<div class="panel-heading">
+			工单系统
+		</div>
+		<div class="panel-body" id="iframepanel">
+			<iframe src="" frameborder="0" width="100%"  scrolling="no" id="workorderiframe">
+			</iframe>
+		</div>
+	</div>
 	<table class="table we7-table table-hover table-form" ng-show="show == 'base' || show == ''">
 		<col width="140px">
 		<col />
@@ -793,7 +803,7 @@
 	</div>
 </div>
 <div class="we7-margin-bottom">
-	<button class="btn btn-primary"><a href="{php echo url('module/manage-system')}">返回已安装应用列表</a></button>
+	<a class="btn btn-primary" href="{php echo url('module/manage-system')}">返回已安装应用列表</a>
 </div>
 {/if}
 {template 'common/footer'}

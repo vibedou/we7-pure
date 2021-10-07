@@ -37,7 +37,7 @@ if (!$entry['direct']) {
 			itoast('', $_W['siteurl'] . '&version_id=' . $referer['version_id']);
 	}
 	
-		if (empty($_W['uniacid']) && $entry['entry'] != 'welcome') {
+		if (empty($_W['uniacid']) && $entry['entry'] != 'system_welcome' && $_GPC['module_type'] != 'system_welcom') {
 			if (!empty($_GPC['version_id'])) {
 				itoast('', url('wxapp/display'));
 			} else {
@@ -46,7 +46,6 @@ if (!$entry['direct']) {
 		}
 	
 	
-
 	$module = module_fetch($entry['module']);
 	if (empty($module)) {
 		itoast("访问非法, 没有操作权限. (module: {$entry['module']})", '', '');
@@ -81,15 +80,20 @@ $_GPC['do'] = $entry['do'];
 
 $modules = uni_modules();
 $_W['current_module'] = $modules[$entry['module']];
-$site = WeUtility::createModuleSite($entry['module']);
 
-define('IN_MODULE', $entry['module']);
 
-	if ($entry['entry'] == 'welcome') {
+	if ($entry['entry'] == 'system_welcome' || $_GPC['module_type'] == 'system_welcome') {
+		$_GPC['module_type'] = 'system_welcome';
+		$site = WeUtility::createModuleSystemWelcome($entry['module']);
 		define('SYSTEM_WELCOME_MODULE', true);
+	} else {
+		$site = WeUtility::createModuleSite($entry['module']);
 	}
 
 
+
+
+define('IN_MODULE', $entry['module']);
 
 if (!is_error($site)) {
 	if ($_W['role'] == ACCOUNT_MANAGE_NAME_OWNER) {
@@ -101,7 +105,7 @@ if (!is_error($site)) {
 	}
 	
 	
-		$do_function = $entry['entry'] == 'welcome' ? 'doSystem' : 'doWeb';
+		$do_function = defined('SYSTEM_WELCOME_MODULE') ? 'doPage' : 'doWeb';
 		$method = $do_function . ucfirst($entry['do']);
 	
 	exit($site->$method());

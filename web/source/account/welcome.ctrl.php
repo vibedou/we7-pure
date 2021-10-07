@@ -14,7 +14,7 @@ if (!empty($_W['uid'])) {
 $settings = $_W['setting'];
 
 	if (!empty($settings['site_welcome_module'])) {
-		$site = WeUtility::createModuleSite($settings['site_welcome_module']);
+		$site = WeUtility::createModuleSystemWelcome($settings['site_welcome_module']);
 		if (!is_error($site)) {
 			exit($site->systemWelcomeDisplay());
 		}

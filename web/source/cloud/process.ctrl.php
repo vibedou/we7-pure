@@ -1,9 +1,8 @@
-<?php
+<?php 
 /**
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
-
 load()->func('communication');
 load()->model('cloud');
 load()->func('file');
@@ -33,15 +32,15 @@ if ($step == 'files' && $_GPC['m'] == 'prepare') {
         $return = SendCurl($updatehost.'?a=update&u='.$hosturl.'&v='.$ver,$result);
 
         if($return == 5858){
-            itoast('  未授权域名，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=675069166&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:675069166:51" alt="若晨社区" title="若晨社区"/></a>',create_url('cloud/upgrade',array('op' => 'display')),'error');
+            itoast(' &nbsp;未授权域名，请联系客服：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="联系若晨社区授权" title="联系若晨社区授权"/></a> ',create_url('cloud/upgrade',array('op' => 'display')),'error');
             die;
         }
         if($return == 7474){
-            itoast('  授权IP错误，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=675069166&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:675069166:51" alt="若晨社区" title="若晨社区"/></a>',create_url('cloud/upgrade',array('op' => 'display')),'error');
+            itoast(' &nbsp;授权IP错误，请联系客服：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="联系若晨社区授权" title="联系若晨社区授权"/></a> ',create_url('cloud/upgrade',array('op' => 'display')),'error');
             die;
         }
         if($return == 6161){
-            itoast('  授权已经到期，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=675069166&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:675069166:51" alt="若晨社区" title="若晨社区"/></a>',create_url('cloud/upgrade',array('op' => 'display')),'error');
+            itoast(' &nbsp;授权已到期，请联系客服：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="联系若晨社区授权" title="联系若晨社区授权"/></a> ',create_url('cloud/upgrade',array('op' => 'display')),'error');
             die;
         } 
       	$upgrade = $return;

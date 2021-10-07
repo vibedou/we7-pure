@@ -1,11 +1,18 @@
 <?php
 
+/**
+ * 更新模板缓存
+ * @return boolean
+ */
 function cache_build_template() {
 	load()->func('file');
 	rmdirs(IA_ROOT . '/data/tpl', true);
 }
 
-
+/**
+ * 更新设置项缓存
+ * @return mixed
+ */
 function cache_build_setting() {
 	$sql = "SELECT * FROM " . tablename('core_settings');
 	$setting = pdo_fetchall($sql, array(), 'key');
@@ -17,7 +24,10 @@ function cache_build_setting() {
 	}
 }
 
-
+/**
+ * 更新盗版模块数据及缓存
+ * @return mixed
+ */
 function cache_build_module_status() {
 	load()->model('cloud');
 	$cloud_modules = cloud_m_query();
@@ -33,11 +43,15 @@ function cache_build_module_status() {
 	setting_save(array(), 'module_upgrade');
 }
 
-
+/**
+ * 重建公众号下可使用的模块
+ * @param int $uniacid 要重建模块的公众号uniacid
+ */
 function cache_build_account_modules($uniacid = 0) {
 	$uniacid = intval($uniacid);
 	if (empty($uniacid)) {
-				cache_clean(cache_system_key('unimodules'));
+		//以前缀的形式删除缓存
+		cache_clean(cache_system_key('unimodules'));
 		cache_clean(cache_system_key('user_modules'));
 	} else {
 		cache_delete(cache_system_key("unimodules:{$uniacid}:1"));
@@ -47,7 +61,10 @@ function cache_build_account_modules($uniacid = 0) {
 	}
 }
 
-
+/*
+ * 重建公众号缓存
+ * @param int $uniacid 要重建缓存的公众号uniacid
+ */
 function cache_build_account($uniacid = 0) {
 	global $_W;
 	$uniacid = intval($uniacid);
@@ -66,7 +83,10 @@ function cache_build_account($uniacid = 0) {
 
 }
 
-
+/**
+ * 重建会员缓存
+ * @param int uid 要重建缓存的会员uid
+ */
 function cache_build_memberinfo($uid) {
 	$uid = intval($uid);
 	$cachekey = cache_system_key(CACHE_KEY_MEMBER_INFO, $uid);
@@ -74,7 +94,10 @@ function cache_build_memberinfo($uid) {
 	return true;
 }
 
-
+/**
+ * 更新会员个人信息字段
+ * @return array
+ */
 function cache_build_users_struct() {
 	$base_fields = array(
 		'uniacid' => '同一公众号id',
@@ -153,13 +176,13 @@ function cache_build_frame_menu() {
 		$system_displayoder = 1;
 		foreach ($system_menu as $menu_name => $menu) {
 			$system_menu[$menu_name]['is_system'] = true;
-			$system_menu[$menu_name]['is_display'] = empty($system_menu_db[$menu_name]) || !empty($system_menu_db[$menu_name]['is_display']) ? true : false;
+			$system_menu[$menu_name]['is_display'] = !empty($system_menu_db[$menu_name]['is_display']) ? true : ((isset($system_menu[$menu_name]['is_display']) && empty($system_menu[$menu_name]['is_display']) || !empty($system_menu_db[$menu_name])) ? false : true);
 			$system_menu[$menu_name]['displayorder'] = !empty($system_menu_db[$menu_name]) ? intval($system_menu_db[$menu_name]['displayorder']) : ++$system_displayoder;
-
 			foreach ($menu['section'] as $section_name => $section) {
 				$displayorder = max(count($section['menu']), 1);
 
-								if (empty($section['menu'])) {
+				//查询此节点下新增的菜单
+				if (empty($section['menu'])) {
 					$section['menu'] = array();
 				}
 				$add_menu = pdo_getall('core_menu', array('group_name' => $section_name), array(
@@ -246,7 +269,7 @@ function cache_build_module_subscribe_type() {
 }
 
 
-
+/*更新流量主缓存*/
 function cache_build_cloud_ad() {
 	global $_W;
 	$uniacid_arr = pdo_fetchall("SELECT uniacid FROM " . tablename('uni_account'));
@@ -263,7 +286,9 @@ function cache_build_cloud_ad() {
 	cache_delete("cloud:ad:site:finance");
 }
 
-
+/**
+ * 更新未安装模块列表
+ */
 function cache_build_uninstalled_module() {
 	load()->model('cloud');
 	load()->classs('cloudapi');
@@ -275,8 +300,8 @@ function cache_build_uninstalled_module() {
 	$installed_module = pdo_fetchall($sql, array(), 'name');
 
 	$uninstallModules = array('recycle' => array(), 'uninstalled' => array());
-	$recycle_modules = pdo_getall('modules_recycle', array(), array(), 'modulename');
-	$recycle_modules = array_keys($recycle_modules);
+	$recycle_modules = $cloud_api->post('cache', 'get', array('key' => cache_system_key('recycle_module:')));
+	$recycle_modules = !empty($recycle_modules['data']) ? $recycle_modules['data'] : array();
 	$cloud_module = cloud_m_query();
 
 	if (!empty($cloud_module) && !is_error($cloud_module)) {
@@ -284,14 +309,16 @@ function cache_build_uninstalled_module() {
 			$upgrade_support_module = false;
 			$wxapp_support = !empty($module['site_branch']['wxapp_support']) && is_array($module['site_branch']['bought']) && in_array('wxapp', $module['site_branch']['bought']) ? $module['site_branch']['wxapp_support'] : 1;
 			$app_support = !empty($module['site_branch']['app_support']) && is_array($module['site_branch']['bought']) && in_array('app', $module['site_branch']['bought']) ? $module['site_branch']['app_support'] : 1;
-			if ($wxapp_support ==  1 && $app_support == 1) {
-				$app_support = 2;
+			$webapp_support = !empty($module['site_branch']['webapp_support']) && is_array($module['site_branch']['bought']) && in_array('webapp', $module['site_branch']['bought']) ? $module['site_branch']['webapp_support'] : MODULE_NOSUPPORT_WEBAPP;
+			$welcome_support = !empty($module['site_branch']['system_welcome_support']) && is_array($module['site_branch']['bought']) && in_array('system_welcome', $module['site_branch']['bought']) ? $module['site_branch']['system_welcome_support'] : MODULE_NONSUPPORT_SYSTEMWELCOME;
+			if ($wxapp_support ==  MODULE_NONSUPPORT_WXAPP && $app_support == MODULE_NONSUPPORT_ACCOUNT && $webapp_support == MODULE_NOSUPPORT_WEBAPP && $welcome_support == MODULE_NONSUPPORT_SYSTEMWELCOME) {
+				$app_support = MODULE_SUPPORT_ACCOUNT;
 			}
-			if (!empty($installed_module[$module['name']]) && ($installed_module[$module['name']]['app_support'] != $app_support || $installed_module[$module['name']]['wxapp_support'] != $wxapp_support)) {
+			if (!empty($installed_module[$module['name']]) && ($installed_module[$module['name']]['app_support'] != $app_support || $installed_module[$module['name']]['wxapp_support'] != $wxapp_support || $installed_module[$module['name']]['webapp_support'] != $webapp_support || $installed_module[$module['name']]['welcome_support'] != $welcome_support)) {
 				$upgrade_support_module = true;
 			}
 			if (!in_array($module['name'], array_keys($installed_module)) || $upgrade_support_module) {
-				$status = in_array($module['name'], $recycle_modules) ? 'recycle' : 'uninstalled';
+				$status = !empty($recycle_modules[$module['name']]) ? 'recycle' : 'uninstalled';
 				if (!empty($module['id'])) {
 					$cloud_module_info = array (
 						'from' => 'cloud',
@@ -301,22 +328,36 @@ function cache_build_uninstalled_module() {
 						'thumb' => $module['thumb'],
 						'wxapp_support' => $wxapp_support,
 						'app_support' => $app_support,
+						'webapp_support' => $webapp_support,
+						'welcome_support' => $welcome_support,
 						'main_module' => empty($module['main_module']) ? '' : $module['main_module'],
 						'upgrade_support' => $upgrade_support_module
 					);
 					if ($upgrade_support_module) {
-						if ($wxapp_support == 2 && $installed_module[$module['name']]['wxapp_support'] != 2) {
+						if ($wxapp_support == MODULE_SUPPORT_WXAPP && $installed_module[$module['name']]['wxapp_support'] != MODULE_SUPPORT_WXAPP) {
 							$uninstallModules[$status]['wxapp'][$module['name']] = $cloud_module_info;
 						}
-						if ($app_support == 2 && $installed_module[$module['name']]['app_support'] != 2) {
+						if ($app_support == MODULE_SUPPORT_ACCOUNT && $installed_module[$module['name']]['app_support'] != MODULE_SUPPORT_ACCOUNT) {
 							$uninstallModules[$status]['app'][$module['name']] = $cloud_module_info;
+						}
+						if ($webapp_support == MODULE_SUPPORT_WEBAPP && $installed_module[$module['name']]['webapp_support'] != MODULE_SUPPORT_WEBAPP) {
+							$uninstallModules[$status]['webapp'][$module['name']] = $cloud_module_info;
+						}
+						if ($welcome_support == MODULE_SUPPORT_SYSTEMWELCOME && $installed_module[$module['name']]['welcome_support'] != MODULE_SUPPORT_SYSTEMWELCOME) {
+							$uninstallModules[$status]['system_welcome'][$module['name']] = $cloud_module_info;
 						}
 					} else {
-						if ($wxapp_support == 2) {
+						if ($wxapp_support == MODULE_SUPPORT_WXAPP) {
 							$uninstallModules[$status]['wxapp'][$module['name']] = $cloud_module_info;
 						}
-						if ($app_support == 2) {
+						if ($app_support == MODULE_SUPPORT_WXAPP) {
 							$uninstallModules[$status]['app'][$module['name']] = $cloud_module_info;
+						}
+						if ($webapp_support == MODULE_SUPPORT_WEBAPP) {
+							$uninstallModules[$status]['webapp'][$module['name']] = $cloud_module_info;
+						}
+						if ($welcome_support == MODULE_SUPPORT_SYSTEMWELCOME) {
+							$uninstallModules[$status]['system_welcome'][$module['name']] = $cloud_module_info;
 						}
 					}
 				}
@@ -329,6 +370,9 @@ function cache_build_uninstalled_module() {
 	$module_file = glob($path . '*');
 	if (is_array($module_file) && !empty($module_file)) {
 		foreach ($module_file as $modulepath) {
+			if (!is_dir($modulepath)) {
+				continue;
+			}
 			$upgrade_support_module = false;
 			$modulepath = str_replace($path, '', $modulepath);
 			$manifest = ext_module_manifest($modulepath);
@@ -337,7 +381,7 @@ function cache_build_uninstalled_module() {
 			}
 			$main_module = empty($manifest['platform']['main_module']) ? '' : $manifest['platform']['main_module'];
 			$manifest = ext_module_convert($manifest);
-			if (!empty($installed_module[$modulepath]) && ($manifest['app_support'] != $installed_module[$modulepath]['app_support'] || $manifest['wxapp_support'] != $installed_module[$modulepath]['wxapp_support'])) {
+			if (!empty($installed_module[$modulepath]) && ($manifest['app_support'] != $installed_module[$modulepath]['app_support'] || $manifest['wxapp_support'] != $installed_module[$modulepath]['wxapp_support'] || $manifest['welcome_support'] != $installed_module[$modulepath]['welcome_support'])) {
 				$upgrade_support_module = true;
 			}
 			if (!in_array($manifest['name'], array_keys($installed_module)) || $upgrade_support_module) {
@@ -349,10 +393,12 @@ function cache_build_uninstalled_module() {
 					'title' => $manifest['title'],
 					'app_support' => $manifest['app_support'],
 					'wxapp_support' => $manifest['wxapp_support'],
+					'webapp_support' => $manifest['webapp_support'],
+					'welcome_support' => $manifest['welcome_support'],
 					'main_module' => $main_module,
 					'upgrade_support' => $upgrade_support_module
 				);
-				$module_type = in_array($manifest['name'], $recycle_modules) ? 'recycle' : 'uninstalled';
+				$module_type = !empty($recycle_modules[$manifest['name']]) ? 'recycle' : 'uninstalled';
 				if ($upgrade_support_module) {
 					if ($module_info['app_support'] == 2 && $installed_module[$module_info['name']]['app_support'] != 2) {
 						$uninstallModules['uninstalled']['app'][$manifest['name']] = $module_info;
@@ -360,12 +406,24 @@ function cache_build_uninstalled_module() {
 					if ($module_info['wxapp_support'] == 2 && $installed_module[$module_info['name']]['wxapp_support'] != 2) {
 						$uninstallModules['uninstalled']['wxapp'][$manifest['name']] = $module_info;
 					}
+					if ($module_info['webapp_support'] == MODULE_SUPPORT_WEBAPP && $installed_module[$module_info['name']]['webapp_support'] != MODULE_SUPPORT_WEBAPP) {
+						$uninstallModules['uninstalled']['webapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['welcome_support'] == MODULE_SUPPORT_SYSTEMWELCOME && $installed_module[$module_info['name']]['welcome_support'] != MODULE_SUPPORT_SYSTEMWELCOME) {
+						$uninstallModules['uninstalled']['system_welcome'][$manifest['name']] = $module_info;
+					}
 				} else {
 					if ($module_info['app_support'] == 2) {
 						$uninstallModules[$module_type]['app'][$manifest['name']] = $module_info;
 					}
 					if ($module_info['wxapp_support'] == 2) {
 						$uninstallModules[$module_type]['wxapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['webapp_support'] == MODULE_SUPPORT_WEBAPP) {
+						$uninstallModules[$module_type]['webapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['welcome_support'] == MODULE_SUPPORT_SYSTEMWELCOME) {
+						$uninstallModules[$module_type]['system_welcome'][$manifest['name']] = $module_info;
 					}
 				}
 			}
@@ -375,13 +433,17 @@ function cache_build_uninstalled_module() {
 		'cloud_m_count' => $cloud_m_count['module_quantity'],
 		'modules' => $uninstallModules,
 		'app_count' => count($uninstallModules['uninstalled']['app']),
-		'wxapp_count' => count($uninstallModules['uninstalled']['wxapp'])
+		'wxapp_count' => count($uninstallModules['uninstalled']['wxapp']),
+		'webapp_count' => count($uninstallModules['uninstalled']['webapp']),
+		'welcome_count' => count($uninstallModules['uninstalled']['system_welcome'])
 	);
 	cache_write(cache_system_key('module:all_uninstall'), $cache, CACHE_EXPIRE_LONG);
 	return $cache;
 }
 
-
+/**
+ * 构造可以借用支付和服务商支付的公众号的缓存
+ */
 function cache_build_proxy_wechatpay_account() {
 	global $_W;
 	load()->model('account');
@@ -398,9 +460,9 @@ function cache_build_proxy_wechatpay_account() {
 			$account = account_fetch($uniaccount['default_acid']);
 			$account_setting = pdo_get('uni_settings', array ('uniacid' => $account['uniacid']));
 			$payment = iunserializer($account_setting['payment']);
-			if (is_array($account) && !empty($account['key']) && !empty($account['secret']) && in_array($account['level'], array (4)) && 
+			if (is_array($account) && !empty($account['key']) && !empty($account['secret']) && in_array($account['level'], array (4)) &&
 				is_array($payment) && !empty($payment) && intval($payment['wechat']['switch']) == 1) {
-					
+
 				if ((!is_bool ($payment['wechat']['switch']) && $payment['wechat']['switch'] != 4) || (is_bool ($payment['wechat']['switch']) && !empty($payment['wechat']['switch']))) {
 					$borrow[$account['uniacid']] = $account['name'];
 				}
@@ -418,19 +480,25 @@ function cache_build_proxy_wechatpay_account() {
 	return $cache;
 }
 
-
+/**
+ * 更新模块信息
+ */
 function cache_build_module_info($module_name) {
 	global $_W;
 	cache_delete(cache_system_key(CACHE_KEY_MODULE_INFO, $module_name));
 	cache_delete(cache_system_key(CACHE_KEY_MODULE_SETTING, $_W['uniacid'], $module_name));
 }
 
-
+/**
+ * 更新功能权限组
+ */
 function cache_build_uni_group() {
 	cache_delete(cache_system_key(CACHE_KEY_UNI_GROUP));
 }
 
-
+/**
+ * 构建所有已购买安装并有更新的模块的缓存
+ */
 function cache_build_cloud_upgrade_module() {
 	load()->model('cloud');
 	load()->model('extension');
@@ -450,6 +518,9 @@ function cache_build_cloud_upgrade_module() {
 				if (!empty($cloud_m_info['branches'])) {
 					$best_branch_id = 0;
 					foreach ($cloud_m_info['branches'] as $branch) {
+						if (empty($branch['status']) || empty($branch['show'])) {
+							continue;
+						}
 						if ($best_branch_id == 0) {
 							$best_branch_id = $branch['id'];
 						} else {

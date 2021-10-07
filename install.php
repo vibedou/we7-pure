@@ -865,7 +865,7 @@ function tpl_install_db($error = '') {
 							<input type="radio" name="type" value="local"{$insTypes['local']}{$disabled}> 离线安装
 						</label>
 						<label class="radio-inline">
-							<a target="_blank" href="http://shang.qq.com/wpa/qunwpa?idkey=c82b0a5668dc23ac0b922d1cf546effac23677905c2c93ff50ffbb20114b5379"><img border="0" src="//pub.idqqimg.com/wpa/images/group.png" alt="瑞恩社区" title="瑞恩社区"></a>
+							<a target="_blank" href="//shang.qq.com/wpa/qunwpa?idkey=e9b59fe48aeda46685218ccacf87b68a5fda3e0c83c2cfbfac0f6987315ed5d0"><img border="0" src="//pub.idqqimg.com/wpa/images/group.png" alt="公众号运营交流" title="公众号运营交流"></a>
 						</label>
 						
 					</div>

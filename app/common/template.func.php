@@ -327,7 +327,9 @@ function site_article($params = array()) {
 	} else {
 		$category_list = pdo_getall('site_category', array('uniacid' => $_W['uniacid'], 'multiid' => $multiid), array(), 'id');
 		$category_list = implode(',', array_keys($category_list));
-		$condition .= " AND pcate IN (". $category_list .") OR ccate IN (". $category_list .") OR pcate = 0 AND ccate = 0";
+		if (!empty($category_list)) {
+			$condition .= " AND (pcate IN (". $category_list .") OR ccate IN (". $category_list .") OR pcate = 0 AND ccate = 0)";
+		}
 	}
 	if ($iscommend == 'true') {
 		$condition .= " AND iscommend = '1'";
@@ -338,7 +340,7 @@ function site_article($params = array()) {
 	$sql = "SELECT * FROM ".tablename('site_article'). $condition. ' ORDER BY displayorder DESC, id DESC LIMIT ' . ($pindex - 1) * $psize .',' .$psize;
 	$result['list'] = pdo_fetchall($sql, $pars);
 	$total = pdo_fetchcolumn('SELECT COUNT(*) FROM ' . tablename('site_article') . $condition, $pars);
-	$result['pager'] = pagination($total, $pindex, $psize);
+	$result['pager'] = pagination($total, $pindex, $psize, '', array('before' => 0, 'after' => 0));
 	if (!empty($result['list'])) {
 		foreach ($result['list'] as &$row) {
 			if(empty($row['linkurl'])) {
