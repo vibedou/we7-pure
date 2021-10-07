@@ -21,12 +21,12 @@ function phoneapp_support_modules() {
 
 function phoneapp_get_some_lastversions($uniacid) {
 	$version_lasts = array();
-	$uniacid = safe_gpc_int($uniacid);
+	$uniacid = intval($uniacid);
 
 	if (empty($uniacid)) {
 		return $version_lasts;
 	}
-	$version_lasts = table('phoneapp')->phoneappLatestVersion($uniacid);
+	$version_lasts = table('phoneappversions')->phoneappLatestVersion($uniacid);
 	$last_switch_version = phoneapp_last_switch_version();
 	if (!empty($last_switch_version[$uniacid]) && !empty($version_lasts[$last_switch_version[$uniacid]['version_id']])) {
 		$version_lasts[$last_switch_version[$uniacid]['version_id']]['current'] = true;
@@ -57,12 +57,12 @@ function phoneapp_fetch($uniacid, $version_id = '') {
 	global $_GPC;
 	load()->model('extension');
 	$phoneapp_info = array();
-	$uniacid = safe_gpc_int($uniacid);
+	$uniacid = intval($uniacid);
 	if (empty($uniacid)) {
 		return $phoneapp_info;
 	}
 	if (!empty($version_id)) {
-		$version_id = safe_gpc_int($version_id);
+		$version_id = intval($version_id);
 	}
 
 	$phonaeapp_table = table('phoneapp');
@@ -85,10 +85,10 @@ function phoneapp_fetch($uniacid, $version_id = '') {
 		}
 
 		if (empty($phoneapp_version_info)) {
-			$phoneapp_version_info = $phonaeapp_table->searchWithUniacid($uniacid)->phoneappVersionInfo();
+			$phoneapp_version_info = table('phoneappversions')->phoneappLastVersion($uniacid);
 		}
 	} else {
-		$phoneapp_version_info = $phonaeapp_table->searchWithId($version_id)->phoneappVersionInfo();
+		$phoneapp_version_info = table('phoneappversions')->getById($version_id);
 	}
 	if (!empty($phoneapp_version_info) && !empty($phoneapp_version_info['modules'])) {
 		$phoneapp_version_info['modules'] = iunserializer($phoneapp_version_info['modules']);
@@ -102,59 +102,22 @@ function phoneapp_fetch($uniacid, $version_id = '') {
 
 function phoneapp_version($version_id) {
 	$version_info = array();
-	$version_id = safe_gpc_int($version_id);
+	$version_id = intval($version_id);
 
 	if (empty($version_id)) {
 		return $version_info;
 	}
-	$version_table = table('phoneapp');
-	$version_info = $version_table->searchWithId($version_id)->phoneappVersionInfo();
+
+	$version_info = table('phoneappversions')->getById($version_id);
 	$version_info['modules'] = iunserializer($version_info['modules']);
 	return $version_info;
 }
 
 
-function phoneapp_switch($uniacid, $redirect = '') {
-	global $_W;
-	phoneapp_save_switch($uniacid);
-	isetcookie('__uid', $_W['uid'], 7 * 86400);
-	if (!empty($redirect)) {
-		header('Location: ' . $redirect);
-		exit;
-	}
-
-	return true;
-}
-
-
-
-function phoneapp_save_switch($uniacid) {
-	global $_GPC;
-	if (empty($_GPC['__switch'])) {
-		$_GPC['__switch'] = random(5);
-	}
-
-	$cache_key = cache_system_key(CACHE_KEY_ACCOUNT_SWITCH, $_GPC['__switch']);
-	$cache_lastaccount = (array) cache_load($cache_key);
-	if (empty($cache_lastaccount)) {
-		$cache_lastaccount = array(
-			'phoneapp' => $uniacid,
-		);
-	} else {
-		$cache_lastaccount['phoneapp'] = $uniacid;
-	}
-	cache_write($cache_key, $cache_lastaccount);
-	isetcookie('__uniacid', $uniacid, 7 * 86400);
-	isetcookie('__switch', $_GPC['__switch'], 7 * 86400);
-
-	return true;
-}
-
-
 function phoneapp_update_last_use_version($uniacid, $version_id) {
 	global $_GPC;
-	$uniacid = safe_gpc_int($uniacid);
-	$version_id = safe_gpc_int($version_id);
+	$uniacid = intval($uniacid);
+	$version_id = intval($version_id);
 	if (empty($uniacid) || empty($version_id)) {
 		return false;
 	}
@@ -191,13 +154,13 @@ function phoneapp_update_last_use_version($uniacid, $version_id) {
 function phoneapp_version_all($uniacid) {
 	load()->model('module');
 	$phoneapp_versions = array();
-	$uniacid = safe_gpc_int($uniacid);
+	$uniacid = intval($uniacid);
 
 	if (empty($uniacid)) {
 		return $phoneapp_versions;
 	}
 
-	$phoneapp_versions = table('phoneapp')->phoneappAllVersion($uniacid);
+	$phoneapp_versions = table('phoneappversions')->phoneappAllVersion($uniacid);
 	if (!empty($phoneapp_versions)) {
 		foreach ($phoneapp_versions as &$version) {
 			$version = phoneapp_version($version['id']);

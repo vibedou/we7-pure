@@ -6,5 +6,5 @@
 defined('IN_IA') or exit('Access Denied');
 
 define('IMS_FAMILY', 'x');
-define('IMS_VERSION', '1.7.0');
-define('IMS_RELEASE_DATE', '201801290001');
+define('IMS_VERSION', '1.7.2');
+define('IMS_RELEASE_DATE', '201803150001');

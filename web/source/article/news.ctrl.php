@@ -15,7 +15,7 @@ if ($do == 'category_post') {
 		$i = 0;
 		if (!empty($_GPC['title'])) {
 			foreach ($_GPC['title'] as $k => $v) {
-				$title = trim($v);
+				$title = safe_gpc_string($v);
 				if (empty($title)) {
 					continue;
 				}
@@ -39,7 +39,7 @@ if ($do == 'category') {
 		if (!empty($_GPC['ids'])) {
 			foreach ($_GPC['ids'] as $k => $v) {
 				$data = array(
-					'title' => trim($_GPC['title'][$k]),
+					'title' => safe_gpc_string($_GPC['title'][$k]),
 					'displayorder' => intval($_GPC['displayorder'][$k])
 				);
 				pdo_update('article_category', $data, array('id' => intval($v)));
@@ -47,7 +47,8 @@ if ($do == 'category') {
 			itoast('修改分类成功', referer(), 'success');
 		}
 	}
-	$data = pdo_fetchall('SELECT * FROM ' . tablename('article_category') . ' WHERE type = :type ORDER BY displayorder DESC', array(':type' => 'news'));
+
+	$data = table('articlecategory')->getNewsCategoryLists();
 	template('article/news-category');
 }
 
@@ -61,7 +62,7 @@ if ($do == 'category_del') {
 if ($do == 'post') {
 	$_W['page']['title'] = '编辑新闻-新闻列表';
 	$id = intval($_GPC['id']);
-	$new = pdo_fetch('SELECT * FROM ' . tablename('article_news') . ' WHERE id = :id', array(':id' => $id));
+	$new = table('articlenews')->searchWithId($id)->get();
 	if (empty($new)) {
 		$new = array(
 			'is_display' => 1,
@@ -76,8 +77,8 @@ if ($do == 'post') {
 			'title' => $title,
 			'cateid' => $cateid,
 			'content' => safe_gpc_html(htmlspecialchars_decode($content)),
-			'source' => trim($_GPC['source']),
-			'author' => trim($_GPC['author']),
+			'source' => safe_gpc_string($_GPC['source']),
+			'author' => safe_gpc_string($_GPC['author']),
 			'displayorder' => intval($_GPC['displayorder']),
 			'click' => intval($_GPC['click']),
 			'is_display' => intval($_GPC['is_display']),
@@ -103,39 +104,42 @@ if ($do == 'post') {
 		}
 		itoast('编辑文章成功', url('article/news/list'), 'success');
 	}
-	$categorys = pdo_fetchall('SELECT * FROM ' . tablename('article_category') . ' WHERE type = :type ORDER BY displayorder DESC', array(':type' => 'news'));
+
+	$categorys = table('articlecategory')->getNewsCategoryLists();
 	template('article/news-post');
 }
 
 if ($do == 'list') {
 	$_W['page']['title'] = '所有新闻-新闻列表';
-	$condition = ' WHERE 1';
-	$cateid = intval($_GPC['cateid']);
-	$createtime = intval($_GPC['createtime']);
-	$search_title = trim($_GPC['title']);
-	$params = array();
-	if ($cateid > 0) {
-		$condition .= ' AND cateid = :cateid';
-		$params[':cateid'] = $cateid;
-	}
-	if ($createtime > 0) {
-		$condition .= ' AND createtime >= :createtime';
-		$params[':createtime'] = strtotime("-{$createtime} days");
-	}
-	if(!empty($search_title)) {
-		$condition .= " AND title LIKE :title";
-		$params[':title'] = "%{$search_title}%";
-	}
-	$order = !empty($_W['setting']['news_display']) ? $_W['setting']['news_display'] : 'displayorder';
 
 	$pindex = max(1, intval($_GPC['page']));
 	$psize = 20;
-	$sql = 'SELECT * FROM ' . tablename('article_news') . $condition . " ORDER BY " . $order . " DESC LIMIT " . ($pindex - 1) * $psize .',' .$psize;
-	$news = pdo_fetchall($sql, $params);
-	$total = pdo_fetchcolumn('SELECT COUNT(*) FROM ' . tablename('article_news') . $condition, $params);
+
+	$article_table = table('articlenews');
+	$cateid = intval($_GPC['cateid']);
+	$createtime = intval($_GPC['createtime']);
+	$title = safe_gpc_string($_GPC['title']);
+
+	if (!empty($cateid)) {
+		$article_table->searchWithCateid($cateid);
+	}
+
+	if (!empty($createtime)) {
+		$article_table->searchWithCreatetimeRange($createtime);
+	}
+
+	if (!empty($title)) {
+		$article_table->searchWithTitle($title);
+	}
+
+	$order = !empty($_W['setting']['news_display']) ? $_W['setting']['news_display'] : 'displayorder';
+
+	$article_table->searchWithPage($pindex, $psize);
+	$news = $article_table->getArticleNewsLists($order);
+	$total = $article_table->getLastQueryTotal();
 	$pager = pagination($total, $pindex, $psize);
 
-	$categorys = pdo_fetchall('SELECT * FROM ' . tablename('article_category') . ' WHERE type = :type ORDER BY displayorder DESC', array(':type' => 'news'), 'id');
+	$categorys = table('articlecategory')->getNewsCategoryLists($order);
 	template('article/news');
 }
 
@@ -162,7 +166,7 @@ if ($do == 'del') {
 }
 
 if ($do == 'displaysetting') {
-	$setting = trim($_GPC['setting']);
+	$setting = safe_gpc_string($_GPC['setting']);
 	$data = $setting == 'createtime' ? 'createtime' : 'displayorder';
 	setting_save($data, 'news_display');
 	itoast('更改成功！', referer(), 'success');

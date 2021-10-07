@@ -294,11 +294,11 @@ function module_fetch($name) {
 			$module_info['app_support'] = MODULE_SUPPORT_ACCOUNT;
 		}
 		$module_info['is_relation'] = $module_info['app_support'] ==2 && $module_info['wxapp_support'] == 2 ? true : false;
-		$module_ban = setting_load('module_ban');
+		$module_ban = (array)setting_load('module_ban');
 		if (in_array($name, $module_ban['module_ban'])) {
 			$module_info['is_ban'] = true;
 		}
-		$module_upgrade = setting_load('module_upgrade');
+		$module_upgrade = (array)setting_load('module_upgrade');
 		if (in_array($name, array_keys($module_upgrade['module_upgrade']))) {
 			$module_info['is_upgrade'] = true;
 		}
@@ -328,13 +328,13 @@ function module_get_all_unistalled($status, $cache = true, $module_type = '')  {
 	load()->classs('cloudapi');
 	$status = $status == 'recycle' ? 'recycle' : 'uninstalled';
 	$cloud_api = new CloudApi();
-	$uninstallModules = cache_load(cache_system_key('module:all_uninstall'));
+	$uninstall_modules = cache_load(cache_system_key('module:all_uninstall'));
 	if (!$cache && $status == 'uninstalled') {
 		$get_cloud_m_count = $cloud_api->get('site', 'stat', array('module_quantity' => 1), 'json');
 		$cloud_m_count = $get_cloud_m_count['module_quantity'];
 	} else {
-		if(is_array($uninstallModules)){
-			$cloud_m_count = $uninstallModules['cloud_m_count'];
+		if(is_array($uninstall_modules)){
+			$cloud_m_count = $uninstall_modules['cloud_m_count'];
 		}
 	}
 	if (ACCOUNT_TYPE == ACCOUNT_TYPE_APP_NORMAL) {
@@ -349,14 +349,14 @@ function module_get_all_unistalled($status, $cache = true, $module_type = '')  {
 	if (!empty($module_type)) {
 		$account_type = $module_type;
 	}
-	if (!is_array($uninstallModules) || empty($uninstallModules['modules'][$status][$account_type]) || intval($uninstallModules['cloud_m_count']) !== intval($cloud_m_count) || is_error($get_cloud_m_count)) {
-		$uninstallModules = cache_build_uninstalled_module();
+	if (!is_array($uninstall_modules) || empty($uninstall_modules['modules'][$status][$account_type]) || intval($uninstall_modules['cloud_m_count']) !== intval($cloud_m_count) || is_error($get_cloud_m_count)) {
+		$uninstall_modules = cache_build_uninstalled_module();
 	}
 	if (!empty($account_type)) {
-		$uninstallModules['modules'] = (array)$uninstallModules['modules'][$status][$account_type];
-		$uninstallModules['module_count'] = $uninstallModules[$account_type . '_count'];
+		$uninstall_modules['modules'] = (array)$uninstall_modules['modules'][$status][$account_type];
+		$uninstall_modules['module_count'] = $uninstall_modules[$account_type . '_count'];
 	}
-	return $uninstallModules;
+	return $uninstall_modules;
 }
 
 
@@ -767,6 +767,7 @@ function module_link_uniacid_fetch($uid, $module_name) {
 
 function module_save_switch($module_name, $uniacid = 0, $version_id = 0) {
 	global $_W, $_GPC;
+	load()->model('visit');
 	if (empty($_GPC['__switch'])) {
 		$_GPC['__switch'] = random(5);
 	}
@@ -788,6 +789,7 @@ function module_save_switch($module_name, $uniacid = 0, $version_id = 0) {
 			'version_id' => $version_id
 		);
 	}
+	visit_system_update(array('modulename' => $module_name, 'uid' => $_W['uid']));
 	cache_write($cache_key, $cache_lastaccount);
 	isetcookie('__switch', $_GPC['__switch'], 7 * 86400);
 	return true;

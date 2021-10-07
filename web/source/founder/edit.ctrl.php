@@ -26,6 +26,7 @@ $profile = pdo_get('users_profile', array('uid' => $uid));
 if (!empty($profile)) $profile['avatar'] = tomedia($profile['avatar']);
 
 if ($do == 'edit_base') {
+	$account_num = permission_user_account_num($uid);
 	$user['last_visit'] = date('Y-m-d H:i:s', $user['lastvisit']);
 	$user['end'] = $user['endtime'] == 0 ? '永久' : date('Y-m-d', $user['endtime']);
 	$user['endtype'] = $user['endtime'] == 0 ? 1 : 2;

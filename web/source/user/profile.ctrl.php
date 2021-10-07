@@ -76,8 +76,8 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 			break;
 		case 'username':
 			$founders = explode(',', $_W['config']['setting']['founder']);
-			if (in_array($uid, $founders) && !in_array($_W['uid'], $founders)) {
-				iajax(1, '用户名不可与网站创始人同名！', '');
+			if (!in_array($_W['uid'], $founders)) {
+				iajax(1, '无权限修改，请联系网站创始人！');
 			}
 			$username = trim($_GPC['username']);
 			$name_exist = pdo_get('users', array('username' => $username));
@@ -95,6 +95,11 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 			break;
 		case 'remark':
 			$result = pdo_update('users', array('remark' => trim($_GPC['remark'])), array('uid' => $uid));
+			break;
+		case 'welcome_link':
+
+			$welcome_link = intval($_GPC['welcome_link']);
+			$result = pdo_update('users', array('welcome_link' => $welcome_link), array('uid' => $uid));
 			break;
 		case 'password':
 			if ($_GPC['newpwd'] !== $_GPC['renewpwd']) iajax(2, '两次密码不一致！', '');
@@ -166,7 +171,8 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 }
 
 if ($do == 'base') {
-	$message_id = safe_gpc_int($_GPC['message_id']);
+	$account_num = permission_user_account_num($_W['uid']);
+	$message_id = intval($_GPC['message_id']);
 	message_notice_read($message_id);
 
 	$user_type = !empty($_GPC['user_type']) ? trim($_GPC['user_type']) : PERSONAL_BASE_TYPE;

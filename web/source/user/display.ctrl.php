@@ -15,9 +15,10 @@ $_W['page']['title'] = '用户列表 - 用户管理';
 $founders = explode(',', $_W['config']['setting']['founder']);
 
 if ($do == 'display') {
-	$message_id = safe_gpc_int($_GPC['message_id']);
+	$message_id = intval($_GPC['message_id']);
 	message_notice_read($message_id);
 
+	$user_groups = user_group();
 	$pindex = max(1, intval($_GPC['page']));
 	$psize = 20;
 	$users_table = table('users');
@@ -45,9 +46,14 @@ if ($do == 'display') {
 				break;
 		}
 
-		$username = trim($_GPC['username']);
-		if (!empty($username)) {
-			$users_table->searchWithName($username);
+		$search = safe_gpc_string($_GPC['search']);
+		if (!empty($search)) {
+			$users_table->searchWithNameOrMobile($search);
+		}
+
+		$group_id = intval($_GPC['groupid']);
+		if (!empty($group_id)) {
+			$users_table->searchWithGroupId($group_id);
 		}
 
 		
@@ -69,7 +75,7 @@ if ($do == 'operate') {
 	if (!$_W['isajax'] || !$_W['ispost']) {
 		iajax(-1, '非法操作！', referer());
 	}
-	$type = $_GPC['type'];
+	$type = safe_gpc_string($_GPC['type']);
 	$types = array('recycle', 'recycle_delete', 'recycle_restore', 'check_pass');
 	if (!in_array($type, $types)) {
 		iajax(-1, '类型错误!', referer());
@@ -99,7 +105,7 @@ if ($do == 'operate') {
 	
 	switch ($type) {
 		case 'check_pass':
-			$data = array('status' => 2);
+			$data = array('status' => USER_STATUS_NORMAL);
 			pdo_update('users', $data , array('uid' => $uid));
 			iajax(0, '更新成功', referer());
 			break;
@@ -110,7 +116,7 @@ if ($do == 'operate') {
 			iajax(0, '删除成功', referer());
 			break;
 		case 'recycle_restore':
-			$data = array('status' => 2);
+			$data = array('status' => USER_STATUS_NORMAL);
 			pdo_update('users', $data , array('uid' => $uid));
 			iajax(0, '启用成功', referer());
 			break;

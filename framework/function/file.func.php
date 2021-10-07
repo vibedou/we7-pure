@@ -59,8 +59,73 @@ function file_tree($path, $include = array()) {
 			}
 		}
 	}
-
+	
 	return $files;
+}
+
+
+function file_tree_limit($path, $limit = 0, $acquired_files_count = 0) {
+	$files = array();
+	if (is_dir($path)){
+		if ($dir = opendir($path)){
+			while (($file = readdir($dir)) !== false){
+				if (in_array($file, array('.', '..'))) {
+					continue;
+				}
+				if (is_file($path . '/' . $file)) {
+					$files[] = $path . '/' . $file;
+					$acquired_files_count++;
+					if ($limit > 0 && $acquired_files_count >= $limit) {
+						closedir($dir);
+						return $files;
+					}
+				}
+				if (is_dir($path . '/' . $file)) {
+					$rs = file_tree_limit($path . '/' . $file, $limit, $acquired_files_count);
+					foreach ($rs as $f) {
+						$files[] = $f;
+						$acquired_files_count++;
+						if ($limit > 0 && $acquired_files_count >= $limit) {
+							closedir($dir);
+							return $files;
+						}
+					}
+				}
+			}
+			closedir($dir);
+		}
+	}
+	return $files;
+}
+
+
+function file_dir_exist_image($path) {
+	if (is_dir($path)){
+		if ($dir = opendir($path)){
+			while (($file = readdir($dir)) !== false){
+				if (in_array($file, array('.', '..'))) {
+					continue;
+				}
+				if (is_file($path . '/' . $file) && file_is_image($path . '/' . $file)) {
+					if (strpos($path, ATTACHMENT_ROOT) === 0) {
+						$attachment = str_replace(ATTACHMENT_ROOT . 'images/', '', $path . '/' .$file);
+						list($file_account) = explode('/', $attachment);
+						if ($file_account == 'global') {
+							continue;
+						}
+					}
+					closedir($dir);
+					return true;
+				}
+				if (is_dir($path . '/' . $file) && file_dir_exist_image($path . '/' . $file)) {
+					closedir($dir);
+					return true;
+				}
+			}
+			closedir($dir);
+		}
+	}
+	return false;
 }
 
 
@@ -256,7 +321,8 @@ function file_remote_upload($filename, $auto_delete_local = true) {
 		load()->library('oss');
 		load()->model('attachment');
 		$buckets = attachment_alioss_buctkets($_W['setting']['remote']['alioss']['key'], $_W['setting']['remote']['alioss']['secret']);
-		$endpoint = 'http://' . $buckets[$_W['setting']['remote']['alioss']['bucket']]['location'] . '.aliyuncs.com';
+		$host_name = $_W['setting']['remote']['alioss']['internal'] ? '-internal.aliyuncs.com' : '.aliyuncs.com';
+		$endpoint = 'http://' . $buckets[$_W['setting']['remote']['alioss']['bucket']]['location'] . $host_name;
 		try {
 			$ossClient = new \OSS\OssClient($_W['setting']['remote']['alioss']['key'], $_W['setting']['remote']['alioss']['secret'], $endpoint);
 			$ossClient->uploadFile($_W['setting']['remote']['alioss']['bucket'], $filename, ATTACHMENT_ROOT . $filename);
@@ -318,14 +384,14 @@ function file_remote_upload($filename, $auto_delete_local = true) {
 }
 
 
-function file_dir_remote_upload($dir_path) {
+function file_dir_remote_upload($dir_path, $limit = 50) {
 	global $_W;
 	if (empty($_W['setting']['remote']['type'])) {
 		return error(1, '未开启远程附件');
 	}
 	$dir_path = safe_gpc_path($dir_path);
 	if (!empty($dir_path)) {
-		$local_attachment = file_tree($dir_path);
+		$local_attachment = file_tree_limit($dir_path, $limit);
 	} else {
 		$local_attachment = array();
 	}

@@ -531,6 +531,7 @@ $islocal = $_GPC['local'] == 'local'; if ($do == 'keyword') {
 if ($do == 'module') {
 	$enable_modules = array();
 	$is_user_module = isset($_GPC['user_module']) ? intval($_GPC['user_module']) : 0;
+	$is_wxapp_module = intval($_GPC['mtype']);
 	if ($is_user_module) {
 		$installedmodulelist = user_modules($_W['uid']);
 	} else {
@@ -543,7 +544,11 @@ if ($do == 'module') {
 			unset($installedmodulelist[$k]);
 			continue;
 		}
-		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '微擎团队'));
+		if ($is_wxapp_module == 1 && $value['wxapp_support'] != 2) {
+			unset($installedmodulelist[$k]);
+			continue;
+		}
+		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], ''));
 	}
 	foreach ($installedmodulelist as $name => $module) {
 		if ($module['issystem']) {

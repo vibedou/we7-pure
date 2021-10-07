@@ -1,8 +1,5 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
+
 define('IN_IA', true);
 define('STARTTIME', microtime());
 define('IA_ROOT', str_replace("\\", '/', dirname(dirname(__FILE__))));
@@ -18,7 +15,7 @@ if(!file_exists($configfile)) {
 		require IA_ROOT . '/framework/version.inc.php';
 		echo '<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />';
 		echo "·如果你还没安装本程序，请运行<a href='".(strpos($_SERVER['SCRIPT_NAME'], 'web') === false ? './install.php' : '../install.php')."'> install.php 进入安装&gt;&gt; </a><br/><br/>";
-		echo "&nbsp;&nbsp;<a href='http://bbs.rewlkj.com' style='font-size:12px' target='_blank'>Power by rocrm " . IMS_VERSION . " &nbsp;微擎公众平台自助开源引擎</a>";
+		echo "&nbsp;&nbsp;<a href='http://www.we7.cc' style='font-size:12px' target='_blank'>Power by WE7 " . IMS_VERSION . " &nbsp;微擎公众平台自助开源引擎</a>";
 		exit();
 	} else {
 		header('Content-Type: text/html; charset=utf-8');
@@ -54,15 +51,10 @@ $_W['clientip'] = CLIENT_IP;
 
 unset($configfile, $config);
 
-define('ATTACHMENT_ROOT', IA_ROOT .'/attachment/');
 
-define('DEVELOPMENT', $_W['config']['setting']['development'] == 1);
-if(DEVELOPMENT) {
-	ini_set('display_errors', '1');
-	error_reporting(E_ALL ^ E_NOTICE);
-} else {
-	error_reporting(0);
-}
+define('ATTACHMENT_ROOT', IA_ROOT .'/attachment/');
+error_reporting(0);
+
 
 if(!in_array($_W['config']['setting']['cache'], array('mysql', 'memcache', 'redis'))) {
 	$_W['config']['setting']['cache'] = 'mysql';
@@ -77,6 +69,7 @@ if(!empty($_W['config']['setting']['memory_limit']) && function_exists('ini_get'
 		@ini_set('memory_limit', $_W['config']['setting']['memory_limit']);
 	}
 }
+
 if (isset($_W['config']['setting']['https']) && $_W['config']['setting']['https'] == '1') {
 	$_W['ishttps'] = $_W['config']['setting']['https'];
 } else {
@@ -141,7 +134,11 @@ setting_load();
 if (empty($_W['setting']['upload'])) {
 	$_W['setting']['upload'] = array_merge($_W['config']['upload']);
 }
-
+define('DEVELOPMENT', $_W['setting']['copyright']['develop_status'] == 1);
+if(DEVELOPMENT) {
+	ini_set('display_errors', '1');
+	error_reporting(E_ALL ^ E_NOTICE);
+}
 $_W['os'] = Agent::deviceType();
 if($_W['os'] == Agent::DEVICE_MOBILE) {
 	$_W['os'] = 'mobile';

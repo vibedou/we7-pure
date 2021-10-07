@@ -13,7 +13,6 @@ load()->classs('weixin.platform');
 load()->model('wxapp');
 load()->model('utility');
 load()->func('file');
-
 $uniacid = intval($_GPC['uniacid']);
 $acid = intval($_GPC['acid']);
 if (empty($uniacid) || empty($acid)) {
@@ -35,7 +34,7 @@ $dos = array('base', 'sms', 'modules_tpl');
 if ($role_permission) {
 	$do = in_array($do, $dos) ? $do : 'base';
 } elseif ($state == ACCOUNT_MANAGE_NAME_MANAGER) {
-	if (ACCOUNT_TYPE == ACCOUNT_TYPE_APP_NORMAL) {
+	if (ACCOUNT_TYPE == ACCOUNT_TYPE_APP_NORMAL || ACCOUNT_TYPE == ACCOUNT_TYPE_APP_AUTH) {
 		header('Location: ' . url('wxapp/manage/display', array('uniacid' => $uniacid, 'acid' => $acid)));
 		exit;
 	} else {
@@ -131,9 +130,25 @@ if($do == 'base') {
 					$result = pdo_update('account', array('endtime' => -1), array('uniacid' => $uniacid));
 				} else {
 					$endtime = strtotime($_GPC['endtime']);
+					if ($_W['isfounder'] || user_is_vice_founder()) {
+						$result = pdo_update('account', array('endtime' => $endtime), array('uniacid' => $uniacid));
+						
+							$store_create_account_info = table('store')->StoreCreateAccountInfo($uniacid);
+							if (!empty($store_create_account_info)) {
+								pdo_update('site_store_create_account', array('endtime' => $endtime), array('uniacid' => $uniacid));
+							}
+						
+						break;
+					}
 					$user_endtime = pdo_getcolumn('users', array('uid' => $_W['uid']), 'endtime');
+					
+						$store_create_account_info = table('store')->StoreCreateAccountInfo($uniacid);
+						if (!empty($store_create_account_info)) {
+							$user_endtime = max($user_endtime, $store_create_account_info['endtime']);
+						}
+					
 					if ($user_endtime < $endtime && !empty($user_endtime) && $state == 'owner') {
-						iajax(1, '设置到期日期不能超过主管理员的到期日期');
+						iajax(1, '设置到期日期不能超过' . date('Y-m-d', $user_endtime));
 					}
 					$result = pdo_update('account', array('endtime' => $endtime), array('uniacid' => $uniacid));
 				}
@@ -166,7 +181,7 @@ if($do == 'base') {
 		} else {
 			$authurl = array(
 				'errno' => 0,
-				'url' => sprintf(ACCOUNT_PLATFORM_API_LOGIN, $account_platform->appid, $preauthcode, urlencode($GLOBALS['_W']['siteroot'] . 'index.php?c=account&a=auth&do=forward'))
+				'url' => sprintf(ACCOUNT_PLATFORM_API_LOGIN, $account_platform->appid, $preauthcode, urlencode($GLOBALS['_W']['siteroot'] . 'index.php?c=account&a=auth&do=forward'), ACCOUNT_PLATFORM_API_LOGIN_ACCOUNT)
 			);
 		}
 	}
@@ -288,6 +303,24 @@ if($do == 'modules_tpl') {
 			cache_build_account($uniacid);
 			iajax(0, '修改成功！', '');
 		}
+		
+			if ($_GPC['type'] == 'store_endtime' && user_is_founder($_W['uid']) && !user_is_vice_founder()) {
+				$order_id = intval($_GPC['order_id']);
+				$new_endtime = safe_gpc_string($_GPC['new_time']);
+				if (empty($order_id)) {
+					iajax(-1, '参数错误！');
+				}
+				$condition = array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'id' => $order_id);
+				$order_exist = pdo_get('site_store_order', $condition);
+				if (!empty($order_exist)) {
+					pdo_update('site_store_order', array('endtime' => strtotime($new_endtime)), $condition);
+				} else {
+					iajax(-1, '您未购买该权限组！');
+				}
+				iajax(0, '修改成功！', referer());
+			}
+		
+
 		iajax(40035, '参数错误！', '');
 	}
 	$modules_tpl = $extend = array();
@@ -388,7 +421,9 @@ if($do == 'modules_tpl') {
 			foreach ($account_buy_group as $group) {
 				$account_buy_package[$group] = $uni_groups[$group];
 				$account_buy_package[$group]['goods_id'] = pdo_getcolumn('site_store_goods', array('module_group' => $group), 'id');
-				$account_buy_package[$group]['expire_time'] = pdo_getcolumn('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $account_buy_package[$group]['goods_id']), 'max(endtime)');
+				$order_info = pdo_get('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $account_buy_package[$group]['goods_id']), array('id', 'max(endtime) as endtime'));
+				$account_buy_package[$group]['order_id'] = $order_info['id'];
+				$account_buy_package[$group]['expire_time'] = $order_info['endtime'];
 				if (TIMESTAMP > $account_buy_package[$group]['expire_time']) {
 					$account_buy_package[$group]['expire'] = true;
 				} else {

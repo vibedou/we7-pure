@@ -268,7 +268,7 @@ if ($do == 'download_fans') {
 
 if ($do == 'sync') {
 	$type = $_GPC['type'] == 'all' ? 'all' : 'check';
-	$sync_member = safe_gpc_int($_GPC['sync_member']);
+	$sync_member = intval($_GPC['sync_member']);
 	$force_init_member = empty($sync_member) ? false : true;
 
 	if ($type == 'all') {
@@ -278,7 +278,7 @@ if ($do == 'sync') {
 		$total = ceil($total/100);
 		$start = time();
 		if (!empty($sync_fans)) {
-			mc_init_fans_info(array_keys($sync_fans));
+			mc_init_fans_info(array_keys($sync_fans), $force_init_member);
 		}
 		if ($total == $pageindex) {
 			setcookie(cache_system_key('sync_fans_pindex:' . $_W['uniacid']), '', -1);

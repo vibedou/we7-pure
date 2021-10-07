@@ -82,7 +82,7 @@ if ($do == 'edit') {
 			iajax(1, '不可操作网站创始人！', '');
 		}
 		$addtype = intval($_GPC['addtype']);
-				if (is_error($permission = permission_create_account($user['uid'], ACCOUNT_TYPE)) && $addtype == ACCOUNT_MANAGE_TYPE_OWNER) {
+				if (is_error($permission = permission_create_account($user['uid'], ACCOUNT_TYPE)) && $addtype == ACCOUNT_MANAGE_TYPE_OWNER && !in_array($_W['uid'], $founders)) {
 			itoast(error(5, $permission['message']), '', 'error');
 		}
 
@@ -226,8 +226,10 @@ if ($do == 'edit') {
 				pdo_delete('users_permission', array('uniacid' => $uniacid, 'uid' => $uid, 'type' => PERMISSION_WXAPP));
 			}
 		}
-				pdo_query("DELETE FROM " . tablename('users_permission') . " WHERE uniacid = :uniacid AND uid = :uid AND type != '" . PERMISSION_ACCOUNT . "' AND type != '" . PERMISSION_WXAPP . "'", array(':uniacid' => $uniacid, ':uid' => $uid));
-		if(!empty($_GPC['module'])) {
+				
+						pdo_query("DELETE FROM " . tablename('users_permission') . " WHERE uniacid = :uniacid AND uid = :uid AND type != '" . PERMISSION_ACCOUNT . "' AND type != '" . PERMISSION_WXAPP . "'", array(':uniacid' => $uniacid, ':uid' => $uid));
+		
+		if (!empty($_GPC['module'])) {
 			foreach($_GPC['module'] as $module_val) {
 				$insert = array(
 					'uniacid' => $uniacid,

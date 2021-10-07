@@ -57,7 +57,7 @@ if ($do == 'post') {
 			'unchangeable' => intval($_GPC['unchangeable']),
 			'showinregister' => intval($_GPC['showinregister']),
 			'required' => intval($_GPC['required']),
-			'field' => trim($_GPC['field']),
+			'field' => safe_gpc_string($_GPC['field']),
 			'field_length' => intval($_GPC['length'])
 		);
 		$length = intval($_GPC['length']);
@@ -86,7 +86,7 @@ if ($do == 'post') {
 	}
 
 	if (!empty($id)) {
-		$item = pdo_fetch("SELECT * FROM ".tablename('profile_fields')." WHERE id = :id", array(':id' => $id));
+		$item = pdo_get('profile_fields', array('id' => $id));
 	}
 	template('user/fields-post');
 }

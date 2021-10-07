@@ -21,6 +21,7 @@ if ($do == 'backup') {
 		}	
 		$sql = "SHOW TABLE STATUS LIKE '{$_W['config']['db']['tablepre']}%'";
 		$tables = pdo_fetchall($sql);
+		
 		if (empty($tables)) {
 			itoast('数据已经备份完成', url('system/database/'), 'success');
 		}	
@@ -60,8 +61,9 @@ if ($do == 'backup') {
 			if (!empty($dump)) {
 				$dump .= "\n\n";
 			}
+			
 			if ($table != $last_table) {
-				$row = db_table_schemas($table);
+				$row = db_table_schemas(pdo(),$table);
 				$dump .= $row;
 			}
 			$index = 0;
@@ -69,9 +71,10 @@ if ($do == 'backup') {
 				$index = $_GPC['index'];
 				$_GPC['index'] = 0;
 			}
-						while (true) {
+			 while (true) {
 				$start = $index * $size;
-				$result = db_table_insert_sql($table, $start, $size);
+				$result = db_table_insert_sql(pdo(),$table, $start, $size);
+				//var_dump($result);die();
 				if (!empty($result)) {
 					$dump .= $result['data'];
 					if (strlen($dump) > $volumn) {
@@ -232,7 +235,7 @@ if ($do == 'optimize') {
 if ($do == 'run') {
 	$_W['page']['title'] = '运行SQL - 数据库 - 常用系统工具 - 系统管理';
 	if (!DEVELOPMENT) {
-		itoast('请先开启开发模式后再使用此功能', referer(), 'info');
+//		itoast('请先开启开发模式后再使用此功能', referer(), 'info');
 	}
 	if (checksubmit()) {
 		$sql = $_POST['sql'];

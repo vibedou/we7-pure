@@ -22,7 +22,7 @@ function message($msg, $redirect = '', $type = '', $tips = false, $extend = arra
 	if($redirect == 'referer') {
 		$redirect = referer();
 	}
-		$redirect = check_url_not_outside_link($redirect);
+		$redirect = safe_gpc_url($redirect);
 
 	if($redirect == '') {
 		$type = in_array($type, array('success', 'error', 'info', 'warning', 'ajax', 'sql')) ? $type : 'info';
@@ -74,7 +74,7 @@ function message($msg, $redirect = '', $type = '', $tips = false, $extend = arra
 		if (!empty($extend) && is_array($extend)) {
 			foreach ($extend as $button) {
 				if (!empty($button['title']) && !empty($button['url'])) {
-					$button['url'] = check_url_not_outside_link($button['url']);
+					$button['url'] = safe_gpc_url($button['url']);
 					$button['title'] = rawurlencode($button['title']);
 					$extend_button[] = $button;
 				}
@@ -168,8 +168,14 @@ function buildframes($framename = ''){
 			foreach ($account_module as $module) {
 				if (!in_array($module['module'], $sysmodules)) {
 					$module = module_fetch($module['module']);
-					if (!empty($module) && !empty($modules[$module['name']]) && empty($module['main_module']) && $module['app_support'] == 2) {
+					if (!empty($module) && !empty($modules[$module['name']]) && empty($module['main_module']) && ($module['app_support'] == 2 || $module['webapp_support'] == 2)) {
 						$frames['account']['section']['platform_module']['menu']['platform_' . $module['name']] = array(
+							'title' => $module['title'],
+							'icon' =>  $module['logo'],
+							'url' => url('home/welcome/ext', array('m' => $module['name'])),
+							'is_display' => 1,
+						);
+						$frames['webapp']['section']['platform_module']['menu']['platform_' . $module['name']] = array(
 							'title' => $module['title'],
 							'icon' =>  $module['logo'],
 							'url' => url('home/welcome/ext', array('m' => $module['name'])),
@@ -531,7 +537,8 @@ function buildframes($framename = ''){
 		
 		
 			if (!empty($menu['founder']) && empty($_W['isfounder']) ||
-				is_array($_W['setting']['store']['blacklist']) && in_array($_W['username'], $_W['setting']['store']['blacklist']) && $menuid == 'store' ||
+				is_array($_W['setting']['store']['blacklist']) && in_array($_W['username'], $_W['setting']['store']['blacklist'])&& !empty($_W['setting']['store']['permission_status']) && $_W['setting']['store']['permission_status']['blacklist'] && $menuid == 'store' ||
+				is_array($_W['setting']['store']['whitelist']) && !in_array($_W['username'], $_W['setting']['store']['whitelist']) && !empty($_W['setting']['store']['permission_status']) && $_W['setting']['store']['permission_status']['whitelist'] && !($_W['isfounder'] && !user_is_vice_founder()) && $menuid == 'store' ||
 				user_is_vice_founder() && in_array($menuid, array('site', 'advertisement', 'appmarket')) ||
 				$_W['role'] == ACCOUNT_MANAGE_NAME_CLERK && in_array($menuid, array('account', 'wxapp', 'system')) ||
 				!$menu['is_display'] || $_W['setting']['store']['status'] == 1 && $menuid == 'store' && (!$_W['isfounder'] || user_is_vice_founder())) {
@@ -657,7 +664,7 @@ $(function() {
 				'<div class="alert alert-info">'+
 					'<i class="wi wi-info-sign"></i>'+
 					'<button type="button" class="close" data-dismiss="alert"><span aria-hidden="true" class="wi wi-error-sign"></span><span class="sr-only">Close</span></button>'+
-					'<a href="{$url}" target="_blank">请尽快完善您在微擎云服务平台的站点注册信息。</a>'+
+//					'<a href="{$url}" target="_blank">请尽快完善您在微擎云服务平台的站点注册信息。</a>'+
 				'</div>'+
 			'</div>'+
 		'</div>';

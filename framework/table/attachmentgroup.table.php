@@ -17,4 +17,9 @@ class AttachmentgroupTable extends We7Table {
 		}
 		return $this;
 	}
+
+	
+	public function deleteByUniacid($uniacid) {
+		return $this->where('uniacid', $uniacid)->delete();
+	}
 }

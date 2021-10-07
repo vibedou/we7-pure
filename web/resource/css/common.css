@@ -2311,7 +2311,7 @@ ul {
 	text-align:center;
 	color:#fff
 }
-.mask .cut-btn,.mask .stick,.mask .cut-show {
+.mask .cut-btn,.mask .stick,.mask .cut-show,.mask .home-show {
 	position:absolute;
 	width:30px;
 	line-height:30px;
@@ -2319,12 +2319,12 @@ ul {
 	text-align:center;
 	background-color:#fff
 }
-.mask .cut-btn i,.mask .stick i,.mask .cut-show i {
+.mask .cut-btn i,.mask .stick i,.mask .cut-show i,.mask .home-show i {
 	font-size:18px;
 	vertical-align:middle;
 	color:#98999a
 }
-.mask .cut-btn:hover .wi,.mask .cut-btn:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .cut-btn:hover .ext-apply-item.apply-show:before,.mask .cut-btn:hover .cut-list .item.apply-show:before,.cut-list .mask .cut-btn:hover .item.apply-show:before,.mask .stick:hover .wi,.mask .stick:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .stick:hover .ext-apply-item.apply-show:before,.mask .stick:hover .cut-list .item.apply-show:before,.cut-list .mask .stick:hover .item.apply-show:before,.mask .cut-show:hover .wi,.mask .cut-show:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .cut-show:hover .ext-apply-item.apply-show:before,.mask .cut-show:hover .cut-list .item.apply-show:before,.cut-list .mask .cut-show:hover .item.apply-show:before {
+.mask .cut-btn:hover .wi,.mask .cut-btn:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .cut-btn:hover .ext-apply-item.apply-show:before,.mask .cut-btn:hover .cut-list .item.apply-show:before,.cut-list .mask .cut-btn:hover .item.apply-show:before,.mask .stick:hover .wi,.mask .stick:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .stick:hover .ext-apply-item.apply-show:before,.mask .stick:hover .cut-list .item.apply-show:before,.cut-list .mask .stick:hover .item.apply-show:before,.mask .cut-show:hover .wi,.mask .cut-show:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .cut-show:hover .ext-apply-item.apply-show:before,.mask .cut-show:hover .cut-list .item.apply-show:before,.cut-list .mask .cut-show:hover .item.apply-show:before,.mask .home-show:hover .wi,.mask .home-show:hover .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .mask .home-show:hover .ext-apply-item.apply-show:before,.mask .home-show:hover .cut-list .item.apply-show:before,.cut-list .mask .home-show:hover .item.apply-show:before {
 	color:#428bca
 }
 .mask .cut-btn {
@@ -2334,6 +2334,10 @@ ul {
 .mask .stick {
 	bottom:10px;
 	right:10px
+}
+.mask .home-show {
+	bottom:10px;
+	left:10px
 }
 .cover-dark,.site-template .cover-lock,.system-template .cover-lock {
 	position:absolute;
@@ -4007,6 +4011,30 @@ select.we7-select[multiple=multiple],select[multiple=multiple] {
 .we7-flex>div {
 	flex:1
 }
+.reg-system-valid {
+	top:9px;
+	right:12px
+}
+.reg-mobile-valid {
+	top:10px;
+	right:110px
+}
+.pager-total {
+	position:relative;
+	float:right;
+	padding:6px 12px;
+	margin-right:3px;
+	line-height:1.42857143;
+	color:#428bca;
+	text-decoration:none;
+	background-color:#fff;
+	border:1px solid #ddd;
+	border-radius:4px
+}
+.pager-pagination-float {
+	display:inline-flex;
+	float:right
+}
 @font-face {
 	font-family:we7icon;
 	src:url(../fonts/we7icon.eot?ceg6l3);
@@ -4026,787 +4054,806 @@ select.we7-select[multiple=multiple],select[multiple=multiple] {
 	-webkit-font-smoothing:antialiased;
 	-moz-osx-font-smoothing:grayscale
 }
-.wi-diy:before {
-	content:"\e9ff"
-}
-.wi-coupon:before {
-	content:"\ea00"
-}
-.wi-branch:before {
-	content:"\e9f1"
-}
-.wi-plugin:before {
-	content:"\e9f2"
-}
-.wi-git:before {
-	content:"\e9fa"
-}
-.wi-test:before {
-	content:"\e9fb"
-}
-.wi-pirate:before {
-	content:"\e9fc"
-}
-.wi-authentication:before {
-	content:"\e9fd"
-}
-.wi-upload-file:before {
-	content:"\e9f9"
-}
-.wi-php:before {
-	content:"\e9f5"
-}
-.wi-XML:before {
-	content:"\e9f6"
+.wi-down-sign-s:before {
+	content:"\e601"
 }
 .wi-zip:before {
-	content:"\e9f7"
+	content:"\e602"
 }
-.wi-download-circle:before {
-	content:"\e9f8"
-}
-.wi-pc-support:before {
-	content:"\e9f0"
-}
-.wi-setting-circle:before {
-	content:"\e9f3"
-}
-.wi-home-nav-circle:before {
-	content:"\e9f4"
-}
-.wi-pc-circle:before {
-	content:"\e9e1"
-}
-.wi-d-parameter:before {
-	content:"\e9e2"
-}
-.wi-insert:before {
-	content:"\e9e3"
-}
-.wi-export:before {
-	content:"\e9e4"
-}
-.wi-signal:before {
-	content:"\e9e5"
-}
-.wi-independence:before {
-	content:"\e9e6"
-}
-.wi-personal:before {
-	content:"\e9e7"
-}
-.wi-cover:before {
-	content:"\e9e8"
-}
-.wi-manage-menu:before {
-	content:"\e9e9"
-}
-.wi-list:before {
-	content:"\e9ea"
-}
-.wi-rocket:before {
-	content:"\e9eb"
-}
-.wi-info:before {
-	content:"\e9ec"
-}
-.wi-home-nav:before {
-	content:"\e9ed"
-}
-.wi-flag-star:before {
-	content:"\e9ee"
-}
-.wi-direct:before {
-	content:"\e9ef"
-}
-.wi-we7:before {
-	content:"\e9e0"
-}
-.wi-limited-time:before {
-	content:"\e9df"
-}
-.wi-more:before {
-	content:"\e9ac"
-}
-.wi-goods-setting:before {
-	content:"\e9dc"
-}
-.wi-payment:before {
-	content:"\e9dd"
-}
-.wi-invoice:before {
-	content:"\e9db"
-}
-.wi-folded:before {
-	content:"\e9da"
-}
-.wi-free:before {
-	content:"\e9d7"
-}
-.wi-v-bussiness:before {
-	content:"\e9d8"
-}
-.wi-v-authorities:before {
-	content:"\e9d9"
-}
-.wi-pc:before {
-	content:"\e9d6"
-}
-.wi-clock-sign:before {
-	content:"\e9bf"
-}
-.wi-qq:before {
-	content:"\e9af"
-}
-.wi-categories:before {
-	content:"\e9b0"
-}
-.wi-customer-service:before {
-	content:"\e9b1"
-}
-.wi-filter:before {
-	content:"\e9b2"
-}
-.wi-m-home:before {
-	content:"\e9b3"
-}
-.wi-m-user:before {
-	content:"\e9b4"
-}
-.wi-angle-up-circle:before {
-	content:"\e9ad"
-}
-.wi-angle-down-circle:before {
-	content:"\e9ae"
-}
-.wi-changing-over:before {
-	content:"\e99a"
-}
-.wi-up-sign:before {
-	content:"\e998"
-}
-.wi-down-sign-s:before {
-	content:"\e999"
-}
-.wi-local:before {
-	content:"\e995"
-}
-.wi-wx-circle:before {
-	content:"\e996"
-}
-.wi-transform:before {
-	content:"\e997"
-}
-.wi-main-apply:before {
-	content:"\e994"
-}
-.wi-star:before {
-	content:"\e993"
-}
-.wi-shopping-cart:before {
-	content:"\e990"
-}
-.wi-bell:before {
-	content:"\e991"
-}
-.wi-app-site:before {
-	content:"\e992"
-}
-.wi-angle-up:before {
-	content:"\e971"
-}
-.wi-angle-down:before {
-	content:"\e972"
-}
-.wi-explain:before {
-	content:"\e941"
-}
-.wi-s-home:before {
-	content:"\e942"
-}
-.wi-clock:before {
-	content:"\e98d";
-	color:#262435
-}
-.wi-angle-right:before {
-	content:"\e989"
-}
-.wi-angle-left:before {
-	content:"\e98a"
-}
-.wi-go-circle:before {
-	content:"\e98b"
-}
-.wi-go-sign:before {
-	content:"\e98c"
-}
-.wi-step-bottom:before {
-	content:"\e982"
-}
-.wi-select-diy:before {
-	content:"\e983"
-}
-.wi-select-tem:before {
-	content:"\e984"
-}
-.wi-select-app:before {
-	content:"\e985"
-}
-.wi-step-project:before {
-	content:"\e986"
-}
-.wi-step-select:before {
-	content:"\e987"
-}
-.wi-step-down:before {
-	content:"\e988"
-}
-.wi-down:before {
-	content:"\e981"
-}
-.wi-up:before {
-	content:"\e980"
-}
-.wi-info-circle:before {
-	content:"\e93e"
-}
-.wi-info-sign:before {
-	content:"\e93f"
-}
-.wi-ad:before {
-	content:"\e940"
-}
-.wi-bug:before {
-	content:"\e945"
-}
-.wi-phone:before {
-	content:"\e946"
-}
-.wi-tag:before {
-	content:"\e947"
-}
-.wi-link:before {
-	content:"\e948"
-}
-.wi-s-card:before {
-	content:"\e949"
-}
-.wi-guarantee:before {
-	content:"\e94a"
-}
-.wi-avail:before {
-	content:"\e94b"
-}
-.wi-frozen:before {
-	content:"\e94c"
-}
-.wi-download:before {
-	content:"\e94d"
-}
-.wi-upload:before {
-	content:"\e94e"
-}
-.wi-s-radio-selected:before {
-	content:"\e94f"
-}
-.wi-s-radio:before {
-	content:"\e950"
-}
-.wi-check-select:before {
-	content:"\e951"
-}
-.wi-check:before {
-	content:"\e952"
-}
-.wi-right-sign:before {
-	content:"\e953"
-}
-.wi-right-circle:before {
-	content:"\e954"
-}
-.wi-right:before {
-	content:"\e955"
-}
-.wi-error-circle:before {
-	content:"\e956"
-}
-.wi-error-sign:before {
-	content:"\e957"
-}
-.wi-error:before {
-	content:"\e958"
-}
-.wi-warning-sign:before {
-	content:"\e959"
-}
-.wi-warning-circle:before {
-	content:"\e95a"
-}
-.wi-back-sign:before {
-	content:"\e95b"
-}
-.wi-back-circle:before {
-	content:"\e99f"
-}
-.wi-explain-sign:before {
-	content:"\e95d"
-}
-.wi-s-img:before {
-	content:"\e964"
-}
-.wi-s-view .path1:before {
-	content:"\e965";
-	color:#262435
-}
-.wi-s-view .path2:before {
-	content:"\e966";
-	margin-left:-1.0009765625em;
-	color:#242334
-}
-.wi-s-view .path3:before {
-	content:"\e967";
-	margin-left:-1.0009765625em;
-	color:#262435
-}
-.wi-s-view .path4:before {
-	content:"\e968";
-	margin-left:-1.0009765625em;
-	color:#242334
-}
-.wi-photograph:before {
-	content:"\e969"
-}
-.wi-forum:before {
-	content:"\e96a"
-}
-.wi-site:before {
-	content:"\e96b"
-}
-.wi-telephone:before {
-	content:"\e96c"
-}
-.wi-service:before {
-	content:"\e96d"
-}
-.wi-application:before {
-	content:"\e96e"
-}
-.wi-developer:before {
-	content:"\e96f"
+.wi-warning-cricle:before {
+	content:"\e603"
 }
 .wi-wallet:before {
-	content:"\e970"
+	content:"\e604"
 }
-.wi-collect:before {
-	content:"\e973"
+.wi-warning-sign:before {
+	content:"\e605"
 }
-.wi-share:before {
-	content:"\e974"
+.wi-XML:before {
+	content:"\e606"
 }
-.wi-index:before {
-	content:"\e975"
+.wi-transform:before {
+	content:"\e607"
 }
-.wi-s-search:before {
-	content:"\e976"
+.wi-coupon:before {
+	content:"\e608"
 }
-.wi-delete:before {
-	content:"\e977"
+.wi-upload:before {
+	content:"\e609"
 }
-.wi-s-setting:before {
-	content:"\e978"
+.wi-local:before {
+	content:"\e60a"
 }
-.wi-s-message:before {
-	content:"\e979"
+.wi-main-apply:before {
+	content:"\e60b"
 }
-.wi-pc-apply:before {
-	content:"\ea01"
+.wi-wx-circle:before {
+	content:"\e60c"
 }
-.wi-blacklist:before {
-	content:"\e9fe"
+.wi-star:before {
+	content:"\e60d"
 }
-.wi-mobile-device:before {
-	content:"\e9d2"
+.wi-down:before {
+	content:"\e60e"
 }
-.wi-file-finished:before {
-	content:"\e9d3"
+.wi-bell:before {
+	content:"\e60f"
 }
-.wi-divergence:before {
-	content:"\e9d4"
+.wi-up:before {
+	content:"\e610"
 }
-.wi-management-platform:before {
-	content:"\e9d5"
+.wi-shopping-cart:before {
+	content:"\e611"
 }
-.wi-sensitive:before {
-	content:"\e9d1"
+.wi-app-site:before {
+	content:"\e612"
 }
-.wi-upgrade:before {
-	content:"\e9d0"
+.wi-angle-down:before {
+	content:"\e613"
 }
-.wi-scan:before {
-	content:"\e9ce"
+.wi-angle-up:before {
+	content:"\e614"
 }
-.wi-setting-wxapp:before {
-	content:"\e9cf"
+.wi-small-routine:before {
+	content:"\e615"
 }
-.wi-count-down:before {
-	content:"\e9c9"
+.wi-menu-setting:before {
+	content:"\e616"
 }
-.wi-system-work:before {
-	content:"\e9ca"
+.wi-parameter-setting:before {
+	content:"\e617"
 }
-.wi-file-sign:before {
-	content:"\e9cb"
+.wi-appjurisdiction:before {
+	content:"\e618"
 }
-.wi-refund:before {
-	content:"\e9cc"
+.wi-appsetting:before {
+	content:"\e619"
 }
-.wi-repair:before {
-	content:"\e9cd"
+.wi-system-info:before {
+	content:"\e61a"
 }
-.wi-examine:before {
-	content:"\e9c8"
-}
-.wi-step-arrows:before {
-	content:"\e9c7"
-}
-.wi-one:before {
-	content:"\e9c3"
-}
-.wi-two:before {
-	content:"\e9c4"
-}
-.wi-three:before {
-	content:"\e9c5"
-}
-.wi-four:before {
-	content:"\e9c6"
-}
-.wi-waiting:before {
-	content:"\e9c2"
-}
-.wi-publish:before {
-	content:"\e9c0"
-}
-.wi-wxapp-upload:before {
-	content:"\e9c1"
-}
-.wi-help:before {
-	content:"\e9bd"
-}
-.wi-code:before {
-	content:"\e9be"
+.wi-market:before {
+	content:"\e61b"
 }
 .wi-distribution:before {
-	content:"\e936"
+	content:"\e61c"
 }
-.wi-sale-record:before {
-	content:"\e9b9"
+.wi-user:before {
+	content:"\e61d"
 }
-.wi-goods-add:before {
-	content:"\e9ba"
+.wi-message:before {
+	content:"\e61e"
 }
-.wi-account:before {
-	content:"\e9bb"
+.wi-article:before {
+	content:"\e61f"
 }
-.wi-store:before {
-	content:"\e9bc"
+.wi-userjurisdiction:before {
+	content:"\e620"
 }
-.wi-statistical:before {
-	content:"\e9b8"
+.wi-registersite:before {
+	content:"\e621"
 }
-.wi-api:before {
-	content:"\e9b6"
+.wi-file:before {
+	content:"\e622"
 }
-.wi-co-founder:before {
-	content:"\e9b7"
+.wi-systemmenu:before {
+	content:"\e623"
 }
-.wi-pay-setting:before {
-	content:"\e9b5"
+.wi-reply:before {
+	content:"\e624"
 }
-.wi-right-sign-s:before {
-	content:"\e9de"
+.wi-crontab:before {
+	content:"\e625"
 }
-.wi-data-synchro:before {
-	content:"\e9ab"
+.wi-redact:before {
+	content:"\e626"
 }
-.wi-advert:before {
-	content:"\e9a9"
+.wi-fans:before {
+	content:"\e627"
 }
-.wi-white-collar:before {
-	content:"\e9aa"
+.wi-appstatistics:before {
+	content:"\e628"
 }
-.wi-wxapp-download:before {
-	content:"\e9a7"
+.wi-qrcode:before {
+	content:"\e629"
 }
-.wi-wxapp-webpack:before {
-	content:"\e9a8"
+.wi-custommenu:before {
+	content:"\e62a"
 }
-.wi-ip:before {
-	content:"\e9a6"
+.wi-keyword:before {
+	content:"\e62b"
 }
-.wi-sad:before {
-	content:"\e9a5"
+.wi-parameter:before {
+	content:"\e62c"
 }
-.wi-user-group:before {
-	content:"\e9a4"
+.wi-card:before {
+	content:"\e62d"
 }
-.wi-wx-template:before {
-	content:"\e9a0"
+.wi-flow:before {
+	content:"\e62e"
 }
-.wi-wx-apply:before {
-	content:"\e9a1"
+.wi-appmsg:before {
+	content:"\e62f"
 }
-.wi-wxapp:before {
-	content:"\e9a2"
+.wi-hint:before {
+	content:"\e630"
 }
-.wi-wxapp-apply:before {
-	content:"\e9a3"
+.wi-search:before {
+	content:"\e631"
+}
+.wi-stick:before {
+	content:"\e632"
+}
+.wi-cut:before {
+	content:"\e633"
+}
+.wi-requirement:before {
+	content:"\e634"
+}
+.wi-delete2:before {
+	content:"\e635"
+}
+.wi-copyright:before {
+	content:"\e636"
+}
+.wi-fansmanage:before {
+	content:"\e637"
+}
+.wi-goods:before {
+	content:"\e638"
+}
+.wi-order:before {
+	content:"\e639"
+}
+.wi-update:before {
+	content:"\e63a"
+}
+.wi-notice:before {
+	content:"\e63b"
+}
+.wi-skin:before {
+	content:"\e63c"
+}
+.wi-home:before {
+	content:"\e63d"
+}
+.wi-cache:before {
+	content:"\e63e"
+}
+.wi-userstatistics:before {
+	content:"\e63f"
+}
+.wi-hide:before {
+	content:"\e640"
+}
+.wi-wxapp-pack:before {
+	content:"\e641"
+}
+.wi-wxapp-setting:before {
+	content:"\e642"
 }
 .wi-system-site:before {
 	content:"\e99e"
 }
-.wi-plus:before {
-	content:"\e95c"
-}
-.wi-wxapp-pack:before {
-	content:"\e99d"
-}
-.wi-wxapp-setting:before {
-	content:"\e99c"
-}
 .wi-apply:before {
-	content:"\e99b"
+	content:"\e644"
 }
-.wi-diagnose:before {
-	content:"\e95e"
-}
-.wi-menu-setting:before {
-	content:"\e943"
-}
-.wi-parameter-setting:before {
-	content:"\e944"
+.wi-changing-over:before {
+	content:"\e645"
 }
 .wi-s-template:before {
-	content:"\e98f"
-}
-.wi-version-switch:before {
-	content:"\e95f"
-}
-.wi-system-info:before {
-	content:"\e960"
-}
-.wi-small-routine:before {
-	content:"\e961"
+	content:"\e646"
 }
 .wi-site-setting:before {
-	content:"\e98e"
+	content:"\e647"
+}
+.wi-clock:before {
+	content:"\e648"
 }
 .wi-advertisement:before {
-	content:"\e97f"
-}
-.wi-down-sign:before {
-	content:"\e93d"
-}
-.wi-copy:before {
-	content:"\e963"
+	content:"\e649"
 }
 .wi-remove:before {
-	content:"\e97e"
-}
-.wi-iphone:before {
-	content:"\e97c"
+	content:"\e64a"
 }
 .wi-disabled:before {
-	content:"\e97d"
+	content:"\e64b"
 }
-.wi-send:before {
-	content:"\e97a"
+.wi-iphone:before {
+	content:"\e64c"
 }
-.wi-eye:before {
-	content:"\e97b"
+.wi-plus:before {
+	content:"\e64d"
 }
-.wi-stick-sign:before {
-	content:"\e962"
+.wi-version-switch:before {
+	content:"\e64e"
 }
-.wi-hide:before {
-	content:"\e900"
-}
-.wi-userstatistics:before {
-	content:"\e901"
-}
-.wi-cache:before {
-	content:"\e902"
-}
-.wi-home:before {
-	content:"\e903"
-}
-.wi-skin:before {
-	content:"\e904"
-}
-.wi-notice:before {
-	content:"\e905"
-}
-.wi-update:before {
-	content:"\e906"
-}
-.wi-goods:before {
-	content:"\e907"
-}
-.wi-order:before {
-	content:"\e908"
-}
-.wi-fansmanage:before {
-	content:"\e909"
-}
-.wi-view:before {
-	content:"\e90a"
-}
-.wi-introduction:before {
-	content:"\e90b"
-}
-.wi-template:before {
-	content:"\e90c"
-}
-.wi-compose:before {
-	content:"\e90d"
-}
-.wi-show:before,.ext-apply-list .ext-apply-item.apply-show:before,.cut-list .item.apply-show:before {
-	content:"\e90e"
-}
-.wi-navigation:before {
-	content:"\e90f"
-}
-.wi-cut:before {
-	content:"\e910"
-}
-.wi-search:before {
-	content:"\e911"
-}
-.wi-stick:before {
-	content:"\e912"
-}
-.wi-delete2:before {
-	content:"\e913"
-}
-.wi-copyright:before {
-	content:"\e914"
-}
-.wi-requirement:before {
-	content:"\e915"
-}
-.wi-hint:before {
-	content:"\e916"
-}
-.wi-appmsg:before {
-	content:"\e917"
-}
-.wi-keyword:before {
-	content:"\e918"
-}
-.wi-card:before {
-	content:"\e919"
-}
-.wi-video:before {
-	content:"\e91a"
-}
-.wi-radio:before {
-	content:"\e91b"
-}
-.wi-img:before {
-	content:"\e91c"
-}
-.wi-text:before {
-	content:"\e91d"
-}
-.wi-wechatstatistics:before {
-	content:"\e91e"
-}
-.wi-adgroup:before {
-	content:"\e91f"
-}
-.wi-flow:before {
-	content:"\e920"
-}
-.wi-parameter:before {
-	content:"\e921"
-}
-.wi-appstatistics:before {
-	content:"\e922"
-}
-.wi-fans:before {
-	content:"\e923"
-}
-.wi-redact:before {
-	content:"\e924"
-}
-.wi-qrcode:before {
-	content:"\e925"
-}
-.wi-crontab:before {
-	content:"\e926"
-}
-.wi-custommenu:before {
-	content:"\e927"
-}
-.wi-reply:before {
-	content:"\e928"
-}
-.wi-systemmenu:before {
-	content:"\e929"
-}
-.wi-attachment:before {
-	content:"\e92a"
-}
-.wi-optimize:before {
-	content:"\e92b"
-}
-.wi-bom:before {
-	content:"\e92c"
-}
-.wi-safety:before {
-	content:"\e92d"
-}
-.wi-sql:before {
-	content:"\e92e"
-}
-.wi-log:before {
-	content:"\e92f"
-}
-.wi-file:before {
-	content:"\e930"
-}
-.wi-registersite:before {
-	content:"\e931"
-}
-.wi-article:before {
-	content:"\e932"
-}
-.wi-message:before {
-	content:"\e933"
-}
-.wi-userjurisdiction:before {
-	content:"\e934"
-}
-.wi-user:before {
-	content:"\e935"
-}
-.wi-market:before {
-	content:"\e937"
-}
-.wi-appjurisdiction:before {
-	content:"\e938"
-}
-.wi-appsetting:before {
-	content:"\e939"
-}
-.wi-exploitsetting:before {
-	content:"\e93a"
-}
-.wi-wechat:before {
-	content:"\e93b"
+.wi-diagnose:before {
+	content:"\e64f"
 }
 .wi-setting:before {
-	content:"\e93c"
+	content:"\e650"
+}
+.wi-wechat:before {
+	content:"\e651"
+}
+.wi-exploitsetting:before {
+	content:"\e652"
+}
+.wi-sql:before {
+	content:"\e653"
+}
+.wi-log:before {
+	content:"\e654"
+}
+.wi-safety:before {
+	content:"\e655"
+}
+.wi-optimize:before {
+	content:"\e656"
+}
+.wi-adgroup:before {
+	content:"\e657"
+}
+.wi-attachment:before {
+	content:"\e658"
+}
+.wi-wechatstatistics:before {
+	content:"\e659"
+}
+.wi-img:before {
+	content:"\e65a"
+}
+.wi-text:before {
+	content:"\e65b"
+}
+.wi-radio:before {
+	content:"\e65c"
+}
+.wi-video:before {
+	content:"\e65d"
+}
+.wi-navigation:before {
+	content:"\e65e"
+}
+.wi-show:before,.ext-apply-list .ext-apply-item.apply-show:before,.cut-list .item.apply-show:before {
+	content:"\e65f"
+}
+.wi-compose:before {
+	content:"\e660"
+}
+.wi-template:before {
+	content:"\e661"
+}
+.wi-introduction:before {
+	content:"\e662"
+}
+.wi-view:before {
+	content:"\e663"
+}
+.wi-blacklist:before {
+	content:"\e664"
+}
+.wi-authentication:before {
+	content:"\e665"
+}
+.wi-pirate:before {
+	content:"\e666"
+}
+.wi-test:before {
+	content:"\e667"
+}
+.wi-upload-file:before {
+	content:"\e668"
+}
+.wi-download-circle:before {
+	content:"\e669"
+}
+.wi-setting-circle:before {
+	content:"\e66a"
+}
+.wi-home-nav-circle:before {
+	content:"\e66b"
+}
+.wi-branch:before {
+	content:"\e66c"
+}
+.wi-plugin:before {
+	content:"\e66d"
+}
+.wi-flag-star:before {
+	content:"\e66e"
+}
+.wi-direct:before {
+	content:"\e66f"
+}
+.wi-home-nav:before {
+	content:"\e670"
+}
+.wi-info:before {
+	content:"\e671"
+}
+.wi-rocket:before {
+	content:"\e672"
+}
+.wi-list:before {
+	content:"\e673"
+}
+.wi-manage-menu:before {
+	content:"\e674"
+}
+.wi-cover:before {
+	content:"\e675"
+}
+.wi-personal:before {
+	content:"\e676"
+}
+.wi-independence:before {
+	content:"\e677"
+}
+.wi-signal:before {
+	content:"\e678"
+}
+.wi-export:before {
+	content:"\e679"
+}
+.wi-insert:before {
+	content:"\e67a"
+}
+.wi-d-parameter:before {
+	content:"\e67b"
+}
+.wi-right-sign-s:before {
+	content:"\e67c"
+}
+.wi-limited-time:before {
+	content:"\e67d"
+}
+.wi-payment:before {
+	content:"\e67e"
+}
+.wi-invoice:before {
+	content:"\e67f"
+}
+.wi-folded:before {
+	content:"\e680"
+}
+.wi-goods-setting:before {
+	content:"\e681"
+}
+.wi-v-bussiness:before {
+	content:"\e682"
+}
+.wi-v-authorities:before {
+	content:"\e683"
+}
+.wi-free:before {
+	content:"\e684"
+}
+.wi-upgrade:before {
+	content:"\e685"
+}
+.wi-setting-wxapp:before {
+	content:"\e686"
+}
+.wi-sensitive:before {
+	content:"\e687"
+}
+.wi-scan:before {
+	content:"\e688"
+}
+.wi-refund:before {
+	content:"\e689"
+}
+.wi-file-sign:before {
+	content:"\e68a"
+}
+.wi-system-work:before {
+	content:"\e68b"
+}
+.wi-count-down:before {
+	content:"\e68c"
+}
+.wi-waiting:before {
+	content:"\e68d"
+}
+.wi-step-arrows:before {
+	content:"\e68e"
+}
+.wi-examine:before {
+	content:"\e68f"
+}
+.wi-repair:before {
+	content:"\e690"
+}
+.wi-wxapp-upload:before {
+	content:"\e691"
+}
+.wi-publish:before {
+	content:"\e692"
+}
+.wi-clock-sign:before {
+	content:"\e693"
+}
+.wi-code:before {
+	content:"\e694"
+}
+.wi-help:before {
+	content:"\e695"
+}
+.wi-store:before {
+	content:"\e696"
+}
+.wi-goods-add:before {
+	content:"\e697"
+}
+.wi-statistical:before {
+	content:"\e698"
+}
+.wi-account:before {
+	content:"\e699"
+}
+.wi-sale-record:before {
+	content:"\e69a"
+}
+.wi-pay-setting:before {
+	content:"\e69b"
+}
+.wi-co-founder:before {
+	content:"\e69c"
+}
+.wi-m-home:before {
+	content:"\e69d"
+}
+.wi-m-user:before {
+	content:"\e69e"
+}
+.wi-filter:before {
+	content:"\e69f"
+}
+.wi-angle-up-circle:before {
+	content:"\e6a0"
+}
+.wi-customer-service:before {
+	content:"\e6a1"
+}
+.wi-angle-down-circle:before {
+	content:"\e6a2"
+}
+.wi-categories:before {
+	content:"\e6a3"
+}
+.wi-more:before {
+	content:"\e6a4"
+}
+.wi-white-collar:before {
+	content:"\e6a5"
+}
+.wi-data-synchro:before {
+	content:"\e6a6"
+}
+.wi-wxapp-webpack:before {
+	content:"\e6a7"
+}
+.wi-wxapp-download:before {
+	content:"\e6a8"
+}
+.wi-advert:before {
+	content:"\e6a9"
+}
+.wi-sad:before {
+	content:"\e6aa"
+}
+.wi-wxapp:before {
+	content:"\e6ab"
+}
+.wi-wxapp-apply:before {
+	content:"\e6ac"
+}
+.wi-wx-apply:before {
+	content:"\e6ad"
+}
+.wi-wx-template:before {
+	content:"\e6ae"
+}
+.wi-user-group:before {
+	content:"\e6af"
+}
+.wi-tag:before {
+	content:"\e6b0"
+}
+.wi-step-select:before {
+	content:"\e6b1"
+}
+.wi-step-down:before {
+	content:"\e6b2"
+}
+.wi-step-bottom:before {
+	content:"\e6b3"
+}
+.wi-site:before {
+	content:"\e6b4"
+}
+.wi-share:before {
+	content:"\e6b5"
+}
+.wi-step-project:before {
+	content:"\e6b6"
+}
+.wi-send:before {
+	content:"\e6b7"
+}
+.wi-s-setting:before {
+	content:"\e6b8"
+}
+.wi-service:before {
+	content:"\e6b9"
+}
+.wi-select-tem:before {
+	content:"\e6ba"
+}
+.wi-s-search:before {
+	content:"\e6bb"
+}
+.wi-select-diy:before {
+	content:"\e6bc"
+}
+.wi-select-app:before {
+	content:"\e6bd"
+}
+.wi-right-circle:before {
+	content:"\e6be"
+}
+.wi-s-radio-selected:before {
+	content:"\e6bf"
+}
+.wi-right-sign:before {
+	content:"\e6c0"
+}
+.wi-right:before {
+	content:"\e6c1"
+}
+.wi-s-radio:before {
+	content:"\e6c2"
+}
+.wi-qq:before {
+	content:"\e6c3"
+}
+.wi-photograph:before {
+	content:"\e6c4"
+}
+.wi-pc-apply:before {
+	content:"\e6c5"
+}
+.wi-php:before {
+	content:"\e6c6"
+}
+.wi-phone:before {
+	content:"\e6c7"
+}
+.wi-pc:before {
+	content:"\e6c8"
+}
+.wi-pc-support:before {
+	content:"\e6c9"
+}
+.wi-s-message:before {
+	content:"\e6ca"
+}
+.wi-ip:before {
+	content:"\e6cb"
+}
+.wi-info-sign:before {
+	content:"\e6cc"
+}
+.wi-info-circle:before {
+	content:"\e6cd"
+}
+.wi-we7:before {
+	content:"\e6ce"
+}
+.wi-link:before {
+	content:"\e6cf"
+}
+.wi-index:before {
+	content:"\e6d0"
+}
+.wi-s-img:before {
+	content:"\e6d1"
+}
+.wi-s-home:before {
+	content:"\e6d2"
+}
+.wi-guarantee:before {
+	content:"\e6d3"
+}
+.wi-git:before {
+	content:"\e6d4"
+}
+.wi-frozen:before {
+	content:"\e6d5"
+}
+.wi-eye:before {
+	content:"\e6d6"
+}
+.wi-explain-sign:before {
+	content:"\e6d7"
+}
+.wi-forum:before {
+	content:"\e6d8"
+}
+.wi-explain:before {
+	content:"\e6d9"
+}
+.wi-error-sign:before {
+	content:"\e6da"
+}
+.wi-error:before {
+	content:"\e6db"
+}
+.wi-up-sign:before {
+	content:"\e6dc"
+}
+.wi-error-cricle:before {
+	content:"\e6dd"
+}
+.wi-download:before {
+	content:"\e6de"
+}
+.wi-delete:before {
+	content:"\e6df"
+}
+.wi-developer:before {
+	content:"\e6e0"
+}
+.wi-diy:before {
+	content:"\e6e1"
+}
+.wi-copy:before {
+	content:"\e6e2"
+}
+.wi-telephone:before {
+	content:"\e6e3"
+}
+.wi-check:before {
+	content:"\e6e4"
+}
+.wi-collect:before {
+	content:"\e6e5"
+}
+.wi-bug:before {
+	content:"\e6e6"
+}
+.wi-s-card:before {
+	content:"\e6e7"
+}
+.wi-check-select:before {
+	content:"\e6e8"
+}
+.wi-bom:before {
+	content:"\e6e9"
+}
+.wi-go-sign:before {
+	content:"\e6ea"
+}
+.wi-back-sign:before {
+	content:"\e6eb"
+}
+.wi-back-circle:before {
+	content:"\e6ec"
+}
+.wi-go-circle:before {
+	content:"\e6ed"
+}
+.wi-avail:before {
+	content:"\e6ee"
+}
+.wi-api:before {
+	content:"\e6ef"
+}
+.wi-application:before {
+	content:"\e6f0"
+}
+.wi-angle-left:before {
+	content:"\e6f1"
+}
+.wi-angle-right:before {
+	content:"\e6f2"
+}
+.wi-ad:before {
+	content:"\e6f3"
+}
+.wi-management-platform:before {
+	content:"\e6f4"
+}
+.wi-file-finished:before {
+	content:"\e6f5"
+}
+.wi-divergence:before {
+	content:"\e6f6"
+}
+.wi-one:before {
+	content:"\e6f7"
+}
+.wi-mobile-device:before {
+	content:"\e6f8"
+}
+.wi-stick-sign:before {
+	content:"\e6f9"
+}
+.wi-four:before {
+	content:"\e6fa"
+}
+.wi-three:before {
+	content:"\e6fb"
+}
+.wi-two:before {
+	content:"\e6fc"
+}
+.wi-down-sign:before {
+	content:"\e6fd"
+}
+.wi-pc-circle:before {
+	content:"\e6fe"
+}
+.wi-app:before {
+	content:"\e6ff"
+}
+.wi-s-view:before {
+	content:"\e700"
+}
+.wi-app-apply:before {
+	content:"\e701"
+}
+.wi-home-apply:before {
+	content:"\e702"
+}
+.wi-desktop:before {
+	content:"\e703"
+}
+.wi-warning-complaint:before {
+	content:"\e704"
+}
+.wi-info-list:before {
+	content:"\e705"
+}
+.wi-thirdlogin:before {
+	content:"\e706"
+}
+.wi-oauth:before {
+	content:"\e707"
+}
+.wi-job:before {
+	content:"\e708"
+}
+.wi-sms:before {
+	content:"\e709"
+}
+.wi-bind-domain:before {
+	content:"\e70a"
+}
+.wi-sms-sign:before {
+	content:"\e70b"
 }
 a:hover {
 	color:#428bca;
@@ -5528,7 +5575,7 @@ a:hover {
 }
 .footer {
 	background-color:#b8b9b9;
-	padding:5px 0;
+	padding:10px 0;
 	color:#fff
 }
 .footer .friend-link a {
@@ -10576,6 +10623,107 @@ a:hover {
 	-webkit-transform:translate(57px,-47px) rotate(720deg);
 	-moz-transform:translate(57px,-47px) rotate(720deg)
 }
+.article-list-panel .panel-heading {
+	display:flex;
+	align-items:center;
+	justify-content:flex-end
+}
+.article-list-panel .panel-heading .switch {
+	margin-left:5px
+}
+.article-list-panel .article-list-reply {
+	position:relative
+}
+.article-list-panel .article-list-reply:after {
+	content:'';
+	width:10px;
+	height:10px;
+	background-color:#cf1010;
+	border-radius:50%;
+	position:absolute;
+	top:0;
+	right:-4px
+}
+.article-reply-item {
+	padding:30px;
+	font-weight:400;
+	border-bottom:1px solid #e7e7eb
+}
+.article-reply-item .reply-logo {
+	width:42px;
+	height:42px
+}
+.article-reply-item .reply-people,.article-reply-item .reply-time {
+	color:#999;
+	font-size:14px;
+	margin-bottom:5px
+}
+.article-reply-item .reply-content {
+	font-size:14px;
+	color:#4c4c4c;
+	margin-bottom:5px
+}
+.article-reply-item .media-body {
+	width:10000px;
+	overflow:hidden;
+	zoom:1
+}
+.article-reply-item .media-right a {
+	display:inline-block;
+	width:2em
+}
+.article-reply-item .reply-list {
+	margin-left:82px
+}
+.article-reply-item .reply-item {
+	border-top:1px solid #e7e7eb;
+	padding-top:20px;
+	margin-top:20px
+}
+.article-reply-item .reply-item:last-child {
+	padding-bottom:0
+}
+.article-reply-item .reply-item-head {
+	position:relative;
+	padding-left:15px
+}
+.article-reply-item .reply-item-head:before {
+	content:'';
+	border-left:2px solid #428bca;
+	position:absolute;
+	left:0;
+	top:0;
+	bottom:0
+}
+.article-reply-item .reply-item-content {
+	padding-left:15px
+}
+.article-reply-item .reply-editor {
+	margin-left:82px;
+	margin-top:20px;
+	border-top:1px solid #e7e7eb
+}
+.article-reply-item .reply-editor-head {
+	margin-top:20px;
+	margin-bottom:10px;
+	color:#999;
+	font-size:14px
+}
+.article-reply-item .reply-editor textarea {
+	border-radius:0;
+	border-color:#e7e7eb;
+	resize:none
+}
+.article-reply-item .reply-editor textarea:focus {
+	box-shadow:none;
+	border-radius:0
+}
+.article-reply-item .reply-editor-emoji {
+	margin-top:-1px;
+	border:1px solid #e7e7eb;
+	padding:8px 15px;
+	margin-bottom:20px
+}
 .ext-apply-list {
 	margin-top:-15px;
 	margin-left:-15px;
@@ -11980,6 +12128,143 @@ td.module-img .img .module-img,.select-module .img .module-img,.combo-list-add .
 }
 .welcome-container .apply-list .apply-item:hover span {
 	color:#428bca
+}
+.welcome-system-home {
+	padding:30px;
+	border:1px solid #e7e7eb
+}
+.welcome-system-home .user {
+	margin-bottom:30px
+}
+.welcome-system-home .user .media-body {
+	width:10000px;
+	overflow:hidden;
+	zoom:1
+}
+.welcome-system-home .user .logo {
+	width:60px;
+	height:60px;
+	border-radius:50%
+}
+.welcome-system-home .user .name {
+	font-size:18px;
+	color:#4c4c4c;
+	font-weight:700;
+	margin-bottom:10px
+}
+.welcome-system-home .user .last-time {
+	color:#999
+}
+.welcome-system-home .user .right {
+	width:280px;
+	color:#4c4c4c
+}
+.welcome-system-home .user .right .switch {
+	display:inline-block;
+	vertical-align:-5px
+}
+.welcome-system-home .user .right .wi-info {
+	color:#e64340
+}
+.welcome-system-home .user .right .wi-help {
+	font-size:36px;
+	color:#999;
+	vertical-align:middle;
+	margin-left:40px
+}
+.welcome-system-home .create {
+	margin-left:-1px
+}
+.welcome-system-home .create-item {
+	border-left:1px solid #e7e7eb;
+	font-size:14px;
+	color:#999
+}
+.welcome-system-home .create-item .num {
+	font-size:36px;
+	color:#4c4c4c;
+	padding:0 15px
+}
+.welcome-system-home .message {
+	padding-top:15px;
+	color:#999
+}
+.welcome-system-home .message tr {
+	border-top:0;
+	border-left:0;
+	border-right:0
+}
+.welcome-system-home .message tr td {
+	padding-left:0!important;
+	padding-right:0!important
+}
+.welcome-system-home .message .title {
+	color:#4c4c4c
+}
+.welcome-system-home .message .title:before {
+	content:'•';
+	color:#428bca;
+	margin-right:5px
+}
+.welcome-system-home .app {
+	padding:10px
+}
+.welcome-system-home .app .app-item {
+	float:left;
+	width:20%;
+	text-align:center;
+	padding:10px
+}
+.welcome-system-home .app .app-item .content {
+	border:1px solid #e7e7eb;
+	padding:30px;
+	background-color:#f4f4f4;
+	position:relative
+}
+.welcome-system-home .app .app-item .content:hover .mask {
+	display:block
+}
+.welcome-system-home .app .app-item-logo {
+	width:100px;
+	height:100px;
+	margin-bottom:30px
+}
+.welcome-system-home .app .app-item-footer {
+	display:table
+}
+.welcome-system-home .app .app-item-footer .type {
+	display:table-cell;
+	vertical-align:middle
+}
+.welcome-system-home .app .app-item-footer .type i {
+	color:#ccc;
+	font-size:32px;
+	padding-right:8px;
+	margin-right:8px;
+	border-right:1px solid #e7e7eb
+}
+.welcome-system-home .app .app-item-footer .info {
+	display:table-cell;
+	vertical-align:middle;
+	text-align:left;
+	max-width:100px
+}
+.welcome-system-home .app .app-item-footer .info .version {
+	font-size:10px;
+	color:#999
+}
+.welcome-system-home .tooltip.right .tooltip-arrow {
+	border-right-color:#fff
+}
+.welcome-system-home .tooltip.bottom .tooltip-arrow {
+	border-bottom-color:#fff
+}
+.welcome-system-home .tooltip-inner {
+	background-color:#fff;
+	text-align:left;
+	color:#4c4c4c;
+	max-width:250px;
+	border:1px solid #e7e7eb
 }
 .welcome-container .account-stat .col-sm-4 {
 	color:#757575;
@@ -15533,6 +15818,29 @@ to {
 .batch-img .img-container.add .wi,.batch-img .img-container.add .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .batch-img .img-container.add .ext-apply-item.apply-show:before,.batch-img .img-container.add .cut-list .item.apply-show:before,.cut-list .batch-img .img-container.add .item.apply-show:before {
 	color:#428bca;
 	font-size:18px
+}
+.blacklist-tab {
+	color:#fff
+}
+.blacklist-tab input[type=radio]+label {
+	margin-right:40px;
+	margin-bottom:60px
+}
+.blacklist-tab input[type=radio]+label span.active:after,.blacklist-tab input[type=radio]+label .panel-menu span.list-group-item:hover:not(.list-group-more):after,.panel-menu .blacklist-tab input[type=radio]+label span.list-group-item:hover:not(.list-group-more):after {
+	content:'开启中';
+	background-color:#428bca;
+	color:#fff;
+	padding:3px;
+	border-radius:3px;
+	margin-left:5px;
+	font-size:10px
+}
+.blacklist-alert {
+	display:flex;
+	align-items:center
+}
+.blacklist-alert .info {
+	flex:1
 }
 .sensitive-list {
 	overflow:hidden;

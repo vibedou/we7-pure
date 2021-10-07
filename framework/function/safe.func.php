@@ -34,10 +34,7 @@ function safe_gpc_belong($value, $allow = array(), $default = '') {
 
 
 function safe_gpc_string($value, $default = '') {
-	$badstr = array("\0", "%00", "%3C", "%3E", '<?', '<%', '<?php', '{php');
-	$newstr = array('_', '_', '&lt;', '&gt;', '_', '_', '_', '_');
-	$value  = str_replace($badstr, $newstr, $value);
-
+	$value = safe_bad_str_replace($value);
 	$value  = preg_replace('/&((#(\d{3,5}|x[a-fA-F0-9]{4}));)/', '&\\1', $value);
 
 	if (empty($value) && $default != $value) {
@@ -66,6 +63,8 @@ function safe_gpc_array($value, $default = array()) {
 	foreach ($value as &$row) {
 		if (is_numeric($row)) {
 			$row = safe_gpc_int($row);
+		} elseif (is_array($row)) {
+			$row = safe_gpc_array($row, $default);
 		} else {
 			$row = safe_gpc_string($row);
 		}
@@ -84,9 +83,7 @@ function safe_gpc_html($value, $default = '') {
 	if (empty($value) || !is_string($value)) {
 		return $default;
 	}
-	$badstr = array("\0", "%00", "%3C", "%3E", '<?', '<%', '<?php', '{php');
-	$newstr = array('_', '_', '&lt;', '&gt;', '_', '_', '_', '_');
-	$value  = str_replace($badstr, $newstr, $value);
+	$value = safe_bad_str_replace($value);
 
 	$value = safe_remove_xss($value);
 	if (empty($value) && $value != $default) {
@@ -152,15 +149,6 @@ function safe_gpc_url($value, $strict_domain = true, $default = '') {
 }
 
 
-function safe_url_not_outside($redirect) {
-	global $_W;
-	if (starts_with($redirect, 'http') && !starts_with($redirect, $_W['siteroot'])) {
-		$redirect = $_W['siteroot'];
-	}
-	return $redirect;
-}
-
-
 function safe_remove_xss($val) {
 	$val = preg_replace('/([\x0e-\x19])/', '', $val);
 	$search = 'abcdefghijklmnopqrstuvwxyz';
@@ -213,4 +201,15 @@ function safe_remove_xss($val) {
 		}
 	}
 	return $val;
+}
+
+function safe_bad_str_replace($string) {
+	if (empty($string)) {
+		return '';
+	}
+	$badstr = array("\0", "%00", "%3C", "%3E", '<?', '<%', '<?php', '{php', '../');
+	$newstr = array('_', '_', '&lt;', '&gt;', '_', '_', '_', '_', '.._');
+	$string  = str_replace($badstr, $newstr, $string);
+	
+	return $string;
 }

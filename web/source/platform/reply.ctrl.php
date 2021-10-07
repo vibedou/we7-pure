@@ -35,7 +35,8 @@ if ($m == 'special') {
 		'merchant_order' => '微小店消息',
 		'ShakearoundUserShake' => '摇一摇:开始摇一摇消息',
 		'ShakearoundLotteryBind' => '摇一摇:摇到了红包消息',
-		'WifiConnected' => 'Wifi连接成功消息'
+		'WifiConnected' => 'Wifi连接成功消息',
+		'qr' => '二维码',
 	);
 }
 
@@ -257,11 +258,8 @@ if ($do == 'post') {
 			}
 
 			if (!empty($rid)) {
-				$sql = "DELETE FROM " . tablename('rule_keyword') . " WHERE `rid`=:rid AND `uniacid`=:uniacid";
-				$pars = array();
-				$pars[':rid'] = $rid;
-				$pars[':uniacid'] = $_W['uniacid'];
-				pdo_query($sql, $pars);
+				pdo_delete('rule_keyword', array('rid' => $rid, 'uniacid' => $_W['uniacid']));
+
 				$rowtpl = array(
 					'rid' => $rid,
 					'uniacid' => $_W['uniacid'],
@@ -354,7 +352,7 @@ if ($do == 'post') {
 				unset($installedmodulelist[$key]);
 				continue;
 			}
-			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '微擎团队'));
+			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], ''));
 		}
 		unset($value);
 		foreach ($installedmodulelist as $name => $module) {

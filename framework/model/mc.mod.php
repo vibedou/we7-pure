@@ -125,6 +125,7 @@ function mc_fetch_one($uid) {
 	}
 	$cachekey = cache_system_key(CACHE_KEY_MEMBER_INFO, $uid);
 	$cache = cache_load($cachekey);
+
 	if (!empty($cache)) {
 		return $cache;
 	}
@@ -229,9 +230,14 @@ function mc_oauth_userinfo($acid = 0) {
 	if ($_W['container'] != 'wechat') {
 		return array();
 	}
-	load()->func('tpl');
-	include template('mc/iswxapp', TEMPLATE_INCLUDEPATH);
-	exit;
+		$result = mc_oauth_account_userinfo();
+	if (is_error($result)) {
+		load()->func('tpl');
+		include template('mc/iswxapp', TEMPLATE_INCLUDEPATH);
+		exit;
+	}
+	return $result;
+
 }
 
 function mc_oauth_account_userinfo($url = '') {
@@ -243,7 +249,6 @@ function mc_oauth_account_userinfo($url = '') {
 			$userinfo['nickname'] = stripcslashes($userinfo['nickname']);
 			$userinfo['avatar'] = $userinfo['headimgurl'];
 			$_SESSION['userinfo'] = base64_encode(iserializer($userinfo));
-
 			$fan = mc_fansinfo($_SESSION['openid']);
 			if (!empty($fan)) {
 				$record = array(
@@ -371,8 +376,7 @@ function mc_require($uid, $fields, $pre = '') {
 			`displayorder` DESC";
 	$system_fields = pdo_fetchall($sql, array(':uniacid' => $_W['uniacid']), 'field');
 	if (empty($system_fields)) {
-		$sql = 'SELECT `id`, `field`, `title` FROM ' . tablename('profile_fields');
-		$system_fields = pdo_fetchall($sql, array(), 'field');
+		$system_fields = pdo_getall('profile_fields', array(), array('id', 'field', 'title'), '');
 	}
 
 	$titles = array();
@@ -529,6 +533,7 @@ function mc_credit_update($uid, $credittype, $creditval = 0, $log = array()) {
 		'store_id' => intval($log[4]),
 		'clerk_type' => $clerk_type,
 		'remark' => $log[1],
+		'real_uniacid' => mc_current_real_uniacid()
 	);
 	pdo_insert('mc_credits_record', $data);
 
@@ -744,9 +749,8 @@ function mc_handsel($touid, $fromuid, $handsel, $uniacid = '') {
 	}
 	$credit_value = intval($handsel['credit_value']);
 
-	$sql = 'SELECT id FROM ' . tablename('mc_handsel') . ' WHERE uniacid = :uniacid AND touid = :touid AND fromuid = :fromuid AND module = :module AND sign = :sign AND action = :action';
-	$parm = array(':uniacid' => $uniacid, ':touid' => $touid, ':fromuid' => $fromuid, ':module' => $handsel['module'], ':sign' => $handsel['sign'], ':action' => $handsel['action']);
-	$handsel_exists = pdo_fetch($sql, $parm);
+	$params = array('uniacid' => $uniacid, 'touid' => $touid, 'fromuid' => $fromuid, 'module' => $handsel['module'], 'sign' => $handsel['sign'], 'action' => $handsel['action']);
+	$handsel_exists = pdo_get('mc_handsel', $params);
 	if (!empty($handsel_exists)) {
 		return error(-1, '已经赠送过积分,每个用户只能赠送一次');
 	}
@@ -853,8 +857,8 @@ function mc_group_update($uid = 0) {
 		$user = $_W['member'];
 		$user['openid'] = $_W['openid'];
 	} else {
-		$user = pdo_fetch('SELECT uid, realname, credit1, credit6, groupid FROM ' . tablename('mc_members') . ' WHERE uniacid = :uniacid AND uid = :uid', array(':uniacid' => $_W['uniacid'], ':uid' => $uid));
-		$user['openid'] = pdo_fetchcolumn('SELECT openid FROM ' . tablename('mc_mapping_fans') . ' WHERE acid = :acid AND uid = :uid', array(':acid' => $_W['acid'], ':uid' => $uid));
+		$user = pdo_get('mc_members', array('uniacid' => $_W['uniacid'], 'uid' => $uid), array('uid', ' realname', ' credit1', ' credit6', ' groupid'));
+		$user['openid'] = pdo_getcolumn('mc_mapping_fans', array('acid' => $_W['acid'], 'uid' => $uid), 'openid');
 	}
 	if(empty($user)) {
 		return false;
@@ -1477,7 +1481,15 @@ function mc_init_fans_info($openid, $force_init_member = false){
 		$fans_list = $account_api->fansQueryInfo($openid);
 	}
 	if (empty($fans_list) || is_error($fans_list)) {
-		return true;
+				if ($fans_list['errno'] == '48001') {
+			$fans_list = array(
+				'openid' => $openid,
+				'subscribe_time' => TIMESTAMP,
+				'subscribe' => 1,
+			);
+		} else {
+			return true;
+		}
 	}
 	if (!is_array($openid)) {
 		$fans_list = array($fans_list);
@@ -1489,6 +1501,7 @@ function mc_init_fans_info($openid, $force_init_member = false){
 		}
 
 		$fans_mapping = mc_fansinfo($fans['openid']);
+		unset($fans['remark'], $fans['subscribe_scene'], $fans['qr_scene'], $fans['qr_scene_str']);
 		$fans_update_info = array(
 			'openid' => $fans['openid'],
 			'acid' => $_W['acid'],
@@ -1530,6 +1543,9 @@ function mc_init_fans_info($openid, $force_init_member = false){
 				$fans_update_info['uid'] = $uid;
 			} else {
 				$fans_update_info['uid'] = $fans_mapping['uid'];
+				pdo_update('mc_members', $member_update_info, array('uid' => $fans_mapping['uid']));
+				$cachekey = cache_system_key(CACHE_KEY_MEMBER_INFO, $fans_mapping['uid']);
+				cache_delete($cachekey);
 			}
 		}
 
@@ -1578,15 +1594,18 @@ function mc_insert_fanstag_mapping($fanid, $groupid_list){
 
 
 function mc_batch_insert_fanstag_mapping($fanid_list, $tagid_list){
-	$fanid_list = (array) $fanid_list;
-	$tagid_list = (array) $tagid_list;
+	if (!is_array($fanid_list) || !is_array($tagid_list)) {
+		return false;
+	}
 	$sql = '';
 	foreach ($fanid_list as $fanid) {
 		foreach ($tagid_list as $tagid) {
-			$sql .= "REPLACE INTO " . tablename('mc_fans_tag_mapping') . "(`fanid`, `tagid`) values('$fanid', '$tagid');";
+			$fanid = intval($fanid);
+			$tagid = intval($tagid);
+			pdo_insert('mc_fans_tag_mapping', array('fanid' => $fanid, 'tagid' => $tagid), true);
 		}
 	}
-	pdo_query($sql);
+	return true;
 }
 
 

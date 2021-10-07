@@ -62,7 +62,7 @@ class DB {
 		if(is_string($name)) {
 			$this->link[$name] = $this->pdo;
 		}
-		
+
 		$this->logging($sql);
 	}
 
@@ -91,9 +91,9 @@ class DB {
 		}
 		$statement = $this->prepare($sql);
 		$result = $statement->execute($params);
-		
+
 		$this->logging($sql, $params, $statement->errorInfo());
-		
+
 		$endtime = microtime();
 		$this->performance($sql, $endtime - $starttime);
 		if (!$result) {
@@ -108,9 +108,9 @@ class DB {
 		$starttime = microtime();
 		$statement = $this->prepare($sql);
 		$result = $statement->execute($params);
-		
+
 		$this->logging($sql, $params, $statement->errorInfo());
-		
+
 		$endtime = microtime();
 		$this->performance($sql, $endtime - $starttime);
 		if (!$result) {
@@ -126,9 +126,9 @@ class DB {
 		$starttime = microtime();
 		$statement = $this->prepare($sql);
 		$result = $statement->execute($params);
-		
+
 		$this->logging($sql, $params, $statement->errorInfo());
-		
+
 		$endtime = microtime();
 		$this->performance($sql, $endtime - $starttime);
 		if (!$result) {
@@ -146,7 +146,7 @@ class DB {
 		$result = $statement->execute($params);
 
 		$this->logging($sql, $params, $statement->errorInfo());
-		
+
 		$endtime = microtime();
 		$this->performance($sql, $endtime - $starttime);
 		if (!$result) {
@@ -228,7 +228,6 @@ class DB {
 		$params = array_merge($fields['params'], $condition['params']);
 		$sql = "UPDATE " . $this->tablename($table) . " SET {$fields['fields']}";
 		$sql .= $condition['fields'] ? ' WHERE '.$condition['fields'] : '';
-
 		return $this->query($sql, $params);
 	}
 
@@ -251,7 +250,7 @@ class DB {
 		$sql .= $condition['fields'] ? ' WHERE '.$condition['fields'] : '';
 		return $this->query($sql, $condition['params']);
 	}
-	
+
 	
 	public function exists($tablename, $params = array()) {
 		$row = $this->get($tablename, $params);
@@ -261,7 +260,7 @@ class DB {
 			return true;
 		}
 	}
-	
+
 	
 	public function count($tablename, $params = array(), $cachetime = 30) {
 		$total = pdo_getcolumn($tablename, $params, 'count(*)');
@@ -382,7 +381,7 @@ class DB {
 		}
 		return $this->errors;
 	}
-	
+
 	private function logging($sql, $params = array(), $message = '') {
 		if(PDO_DEBUG) {
 			$info = array();
@@ -536,7 +535,7 @@ class SqlPaser {
 		}
 		return $clean;
 	}
-	
+
 	
 	public static function parseParameter($params, $glue = ',', $alias = '') {
 		$result = array('fields' => ' 1 ', 'params' => array());
@@ -567,7 +566,7 @@ class SqlPaser {
 					$fields = trim($fields);
 					if (is_array($value) && !empty($value)) {
 						$operator = 'IN';
-					} elseif ($value === null) {
+					} elseif ($value === 'NULL') {
 						$operator = 'IS';
 					} else {
 						$operator = '=';
@@ -579,11 +578,11 @@ class SqlPaser {
 				} elseif ($operator == '!=' || $operator == '<>') {
 										if (is_array($value) && !empty($value)) {
 						$operator = 'NOT IN';
-					} elseif ($value === null) {
+					} elseif ($value === 'NULL') {
 						$operator = 'IS NOT';
 					}
 				}
-				
+
 								$select_fields = self::parseFieldAlias($fields, $alias);
 				if (is_array($value) && !empty($value)) {
 					$insql = array();
@@ -597,9 +596,9 @@ class SqlPaser {
 					$split = ' ' . $glue . ' ';
 				} else {
 					$placeholder = self::parsePlaceholder($fields, $suffix);
-					$result['fields'] .= $split . "$select_fields {$operator} " . (is_null($value) ? 'NULL' : $placeholder);
+					$result['fields'] .= $split . "$select_fields {$operator} " . ($value === 'NULL' ? 'NULL' : $placeholder);
 					$split = ' ' . $glue . ' ';
-					if (!is_null($value)) {
+					if ($value !== 'NULL') {
 						$result['params'][$placeholder] = is_array($value) ? '' : $value;
 					}
 				}
@@ -607,17 +606,17 @@ class SqlPaser {
 		}
 		return $result;
 	}
-	
+
 	
 	private static function parsePlaceholder($field, $suffix = '') {
 		static $params_index = 0;
 		$params_index++;
-	
+
 		$illegal_str = array('(', ')', '.', '*');
 		$placeholder = ":{$suffix}" . str_replace($illegal_str, '_', $field) . "_{$params_index}";
 		return $placeholder;
 	}
-	
+
 	private static function parseFieldAlias($field, $alias = '') {
 		if (strexists($field, '.') || strexists($field, '*')) {
 			return $field;
@@ -629,7 +628,7 @@ class SqlPaser {
 		}
 		return $select_fields;
 	}
-	
+
 	
 	public static function parseSelect($field = array(), $alias = '') {
 		if (empty($field) || $field == '*') {
@@ -661,7 +660,7 @@ class SqlPaser {
 		}
 		return " SELECT " . implode(',', $select);
 	}
-	
+
 	public static function parseLimit($limit, $inpage = true) {
 		$limitsql = '';
 		if (empty($limit)) {
@@ -669,7 +668,7 @@ class SqlPaser {
 		}
 		if (is_array($limit)) {
 						if (empty($limit[0]) && !empty($limit[1])) {
-				$limitsql = " LIMIT " . $limit[1];
+				$limitsql = " LIMIT 0, " . $limit[1];
 			} else {
 				$limit[0] = max(intval($limit[0]), 1);
 				!empty($limit[1]) && $limit[1] = max(intval($limit[1]), 1);
@@ -689,20 +688,20 @@ class SqlPaser {
 		}
 		return $limitsql;
 	}
-	
+
 	public static function parseOrderby($orderby, $alias = '') {
 		$orderbysql = '';
 		if (empty($orderby)) {
 			return $orderbysql;
 		}
-	
+
 		if (!is_array($orderby)) {
 			$orderby = explode(',', $orderby);
 		}
 		foreach ($orderby as $i => &$row) {
 			$row = strtolower($row);
 			list($field, $orderbyrule) = explode(' ', $row);
-			
+
 			if ($orderbyrule != 'asc' && $orderbyrule != 'desc') {
 				unset($orderby[$i]);
 			}
@@ -712,7 +711,7 @@ class SqlPaser {
 		$orderbysql = implode(',', $orderby);
 		return !empty($orderbysql) ? " ORDER BY $orderbysql " : '';
 	}
-	
+
 	public static function parseGroupby($statement, $alias = '') {
 		if (empty($statement)) {
 			return $statement;

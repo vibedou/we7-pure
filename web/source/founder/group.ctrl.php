@@ -44,8 +44,8 @@ if ($do == 'post') {
 	if (checksubmit('submit')) {
 		$founder_user_group = array(
 			'id' => intval($_GPC['id']),
-			'name' => $_GPC['name'],
-			'package' => $_GPC['package'],
+			'name' => safe_gpc_string($_GPC['name']),
+			'package' => safe_gpc_array($_GPC['package']),
 			'maxaccount' => intval($_GPC['maxaccount']),
 			'maxwxapp' => intval($_GPC['maxwxapp']),
 			'maxwebapp' => intval($_GPC['maxwebapp']),

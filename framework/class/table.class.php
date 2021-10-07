@@ -46,6 +46,11 @@ abstract class We7Table {
 		return $this->query->getLastQueryTotal();
 	}
 
+	
+	public function count() {
+		return $this->query->count();
+	}
+
 
 	
 	public function fill($field, $value = '') {

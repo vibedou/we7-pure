@@ -7,6 +7,7 @@ defined('IN_IA') or exit('Access Denied');
 
 load()->model('module');
 load()->model('wxapp');
+load()->model('account');
 
 $dos = array('display', 'switch', 'getall_last_switch', 'have_permission_uniacids', 'accounts_dropdown_menu', 'rank');
 $do = in_array($do, $dos) ? $do : 'display';
@@ -15,12 +16,12 @@ if ($do == 'display') {
 	$user_module = array();
 	if (!$_W['isfounder']) {
 		$account_table = table('account');
-		$user_table = table('users');
+		$userspermission_table = table('userspermission');
 		$user_owned_account = $account_table->userOwnedAccount($_W['uid']);
 		if (!empty($user_owned_account) && is_array($user_owned_account)) {
 			foreach ($user_owned_account as $uniacid => $account) {
 				$account_module = uni_modules_by_uniacid($uniacid);
-				$account_user_module = $user_table->userPermission($_W['uid'], $uniacid);
+				$account_user_module = $userspermission_table->userPermission($_W['uid'], $uniacid);
 				if (!empty($account_user_module) && is_array($account_user_module)) {
 					$account_module = array_intersect_key($account_module, $account_user_module);
 				}
@@ -84,7 +85,7 @@ if ($do == 'switch') {
 		$version_info = wxapp_version($version_id);
 	}
 	if (empty($uniacid) && !empty($version_id)) {
-		wxapp_save_switch($version_info['uniacid']);
+		uni_account_save_switch($version_info['uniacid'], WXAPP_TYPE_SIGN);
 		wxapp_update_last_use_version($version_info['uniacid'], $version_id);
 		itoast('', url('wxapp/display/switch', array('module' => $module_name, 'version_id' => $version_id)), 'success');
 	}
@@ -95,7 +96,7 @@ if ($do == 'switch') {
 		if ($version_info['uniacid'] != $uniacid) {
 			itoast('', url('account/display/switch', array('uniacid' => $uniacid, 'module_name' => $module_name, 'version_id' => $version_id)), 'success');
 		} else {
-			wxapp_save_switch($version_info['uniacid']);
+			uni_account_save_switch($version_info['uniacid'], WXAPP_TYPE_SIGN);
 			wxapp_update_last_use_version($version_info['uniacid'], $version_id);
 			itoast('', url('wxapp/display/switch', array('module' => $module_name, 'version_id' => $version_id)), 'success');
 		}
@@ -153,7 +154,6 @@ if ($do == 'accounts_dropdown_menu') {
 	if (empty($module_name)) {
 		exit();
 	}
-	$last_module_info = module_last_switch($module_name);
 	$accounts_list = module_link_uniacid_fetch($_W['uid'], $module_name);
 	if (empty($accounts_list)) {
 		exit();

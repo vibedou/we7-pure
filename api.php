@@ -1,13 +1,12 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
+
 define('IN_API', true);
 require_once './framework/bootstrap.inc.php';
 load()->model('reply');
 load()->model('attachment');
-load()->model('visit');
+
+	load()->model('visit');
+
 load()->app('common');
 load()->classs('wesession');
 $hash = $_GPC['hash'];
@@ -48,7 +47,9 @@ $_W['account']['groupid'] = $_W['uniaccount']['groupid'];
 $_W['account']['qrcode'] = $_W['attachurl'].'qrcode_'.$_W['acid'].'.jpg?time='.$_W['timestamp'];
 $_W['account']['avatar'] = $_W['attachurl'].'headimg_'.$_W['acid'].'.jpg?time='.$_W['timestamp'];
 $_W['attachurl'] = attachment_set_attach_url();
-visit_update_today('web', 'we7_api');
+
+	visit_update_today('web', 'we7_api');
+
 
 $engine = new WeEngine();
 if (!empty($_W['setting']['copyright']['status'])) {
@@ -255,6 +256,14 @@ class WeEngine {
 				);
 				$resp = str_replace(array_keys($mapping), array_values($mapping), $resp);
 			}
+
+			$reply_times_info = (array)$_SESSION['__reply_times'];
+			if ($reply_times_info['content'] == $message['content']) {
+				$new_times = intval($reply_times_info['times']) + 1;
+			} else {
+				$new_times = 1;
+			}
+			$_SESSION['__reply_times'] = array('content' => $message['content'], 'date' => date('Y-m-d'), 'times' => $new_times);
 			ob_start();
 			echo $resp;
 			ob_start();
@@ -419,6 +428,7 @@ class WeEngine {
 
 	
 	private function analyze(&$message) {
+		global $_W;
 		$params = array();
 		if(in_array($message['type'], array('event', 'qr'))) {
 			$params = call_user_func_array(array($this, 'analyze' . $message['type']), array(&$message));
@@ -442,6 +452,11 @@ class WeEngine {
 			}
 		}
 
+		$reply_times_info = (array)$_SESSION['__reply_times'];
+		if (!empty($_W['account']['setting']) && !empty($reply_times_info) && intval($_W['account']['setting']['reply_setting']) > 0 && strtotime($reply_times_info['date']) >= strtotime(date('Y-m-d')) && $reply_times_info['times'] >= $_W['account']['setting']['reply_setting'] && $reply_times_info['content'] == $message['content']) {
+			exit('success');
+		}
+		
 		if(method_exists($this, 'analyze' . $message['type'])) {
 			$temp = call_user_func_array(array($this, 'analyze' . $message['type']), array(&$message));
 			if(!empty($temp) && is_array($temp)){
@@ -490,6 +505,10 @@ class WeEngine {
 	private function analyzeQR(&$message) {
 		global $_W;
 		$params = array();
+		$params = $this->handler($message['type']);
+		if (!empty($params)) {
+			return $params;
+		}
 		$message['type'] = 'text';
 		$message['redirection'] = true;
 		if(!empty($message['scene'])) {
@@ -537,12 +556,7 @@ class WeEngine {
 		if(!isset($message['content'])) {
 			return $pars;
 		}
-				$cachekey = 'we7:' . $_W['uniacid'] . ':keyword:' . md5($message['content']);
-		$keyword_cache = cache_load($cachekey);
-		if (!empty($keyword_cache) && $keyword_cache['expire'] > TIMESTAMP) {
-			return $keyword_cache['data'];
-		}
-		$condition = <<<EOF
+				$condition = <<<EOF
 `uniacid` IN ( 0, {$_W['uniacid']} )
 AND
 (
@@ -582,11 +596,6 @@ EOF;
 			);
 			$pars[] = $params;
 		}
-		$cache = array(
-			'data' => $pars,
-			'expire' => TIMESTAMP + 5 * 60,
-		);
-		cache_write($cachekey, $cache);
 		return $pars;
 	}
 
@@ -599,7 +608,7 @@ EOF;
 			return $this->analyzeClick($message);
 		}
 		if (in_array($message['event'], array('pic_photo_or_album', 'pic_weixin', 'pic_sysphoto'))) {
-			pdo_query("DELETE FROM ".tablename('menu_event')." WHERE createtime < '".($GLOBALS['_W']['timestamp'] - 100)."' OR openid = '{$message['from']}'");
+			pdo_delete('menu_event', array('createtime <' => $GLOBALS['_W']['timestamp'] - 100, 'openid' => $message['from']), 'OR');
 			if (!empty($message['sendpicsinfo']['count'])) {
 				foreach ($message['sendpicsinfo']['piclist'] as $item) {
 					pdo_insert('menu_event', array(
@@ -652,11 +661,11 @@ EOF;
 			$response = ihttp_get($message['picurl']);
 			if (!empty($response)) {
 				$md5 = md5($response['content']);
-				$event = pdo_fetch("SELECT keyword, type FROM ".tablename('menu_event')." WHERE picmd5 = '$md5'");
+				$event = pdo_get('menu_event', array('picmd5' => $md5), array('keyword', 'type'));
 				if (!empty($event['keyword'])) {
 					pdo_delete('menu_event', array('picmd5' => $md5));
 				} else {
-					$event = pdo_fetch("SELECT keyword, type FROM ".tablename('menu_event')." WHERE openid = '{$message['from']}'");
+					$event = pdo_get('menu_event', array('openid' => $message['from']), array('keyword', 'type'));
 				}
 				if (!empty($event)) {
 					$message['content'] = $event['keyword'];

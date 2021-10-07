@@ -49,7 +49,7 @@ function _login($forward = '') {
 			itoast('绑定成功', url('user/profile/bind'), '');
 		}
 	}
-	
+
 	if (is_error($member)) {
 		itoast($member['message'], url('user/login'), '');
 	}
@@ -90,7 +90,6 @@ function _login($forward = '') {
 		if (empty($forward)) {
 			$forward = user_login_forward($_GPC['forward']);
 		}
-				$forward = safe_url_not_outside($forward);
 
 		if ($record['uid'] != $_GPC['__uid']) {
 			isetcookie('__uniacid', '', -7 * 86400);

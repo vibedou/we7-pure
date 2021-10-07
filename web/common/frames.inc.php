@@ -112,7 +112,7 @@ $we7_system_menu['account'] = array(
 				'bind_domain' => array(
 					'title' => '域名绑定',
 					'url' => url('profile/bind-domain'),
-					'icon' => 'wi wi-parameter-setting',
+					'icon' => 'wi wi-bind-domain',
 					'permission_name' => 'profile_bind_domain',
 				),
 				
@@ -125,7 +125,7 @@ $we7_system_menu['account'] = array(
 				'app' => array(
 					'title' => '访问统计',
 					'url' => url('statistics/app'),
-					'icon' => 'wi wi-api',
+					'icon' => 'wi wi-statistical',
 					'permission_name' => 'statistics_app',
 				),
 			),
@@ -243,7 +243,6 @@ $we7_system_menu['phoneapp'] = array(
 			'menu' => array(),
 			'is_display' => true,
 		),
-		
 	),
 );
 
@@ -396,7 +395,7 @@ $we7_system_menu['system'] = array(
 				'system_phoneapp' => array(
 					'title' => 'APP',
 					'url' => url('account/manage', array('account_type' => ACCOUNT_TYPE_PHONEAPP_NORMAL)),
-					'icon' => 'wi wi-wxapp',
+					'icon' => 'wi wi-app',
 					'permission_name' => 'system_phoneapp',
 					'sub_permission' => array(
 					),
@@ -404,7 +403,7 @@ $we7_system_menu['system'] = array(
 				'system_module_phoneapp' => array(
 					'title' => 'APP应用',
 					'url' => url('module/manage-system', array('account_type' => ACCOUNT_TYPE_PHONEAPP_NORMAL)),
-					'icon' => 'wi wi-wxapp-apply',
+					'icon' => 'wi wi-app-apply',
 					'permission_name' => 'system_module_phoneapp',
 				),
 			)
@@ -558,7 +557,7 @@ $we7_system_menu['system'] = array(
 				'system_message_notice' => array(
 					'title' => '消息提醒',
 					'url' => url('message/notice'),
-					'icon' => 'wi wi-article',
+					'icon' => 'wi wi-bell',
 					'permission_name' => 'system_message_notice',
 				)
 			)
@@ -570,7 +569,7 @@ $we7_system_menu['system'] = array(
 				'system_account_analysis' => array(
 					'title' => 	'访问统计',
 					'url' => url('statistics/account'),
-					'icon' => 'wi wi-article',
+					'icon' => 'wi wi-statistical',
 					'permission_name' => 'system_account_analysis',
 				),
 			)
@@ -615,7 +614,8 @@ $we7_system_menu['site'] = array(
 					'url' => url('cloud/diagnose'),
 					'icon' => 'wi wi-diagnose',
 					'permission_name' => 'system_cloud_diagnose',
-				)
+				),
+
 			)
 		),
 		'setting' => array(
@@ -666,13 +666,13 @@ $we7_system_menu['site'] = array(
 				'system_setting_thirdlogin' => array(
 					'title' => '第三方登录配置',
 					'url' => url('system/thirdlogin'),
-					'icon' => 'wi wi-sensitive',
+					'icon' => 'wi wi-thirdlogin',
 					'permission_name' => 'system_setting_thirdlogin',
 				),
 				'system_setting_oauth' => array(
 					'title' => 'oauth全局设置',
 					'url' => url('system/oauth'),
-					'icon' => 'wi wi-sensitive',
+					'icon' => 'wi wi-oauth',
 					'permission_name' => 'system_setting_oauth',
 				),
 			)
@@ -711,6 +711,18 @@ $we7_system_menu['site'] = array(
 					'permission_name' => 'system_utility_bom',
 				),
 			)
+		),
+
+		'backjob'=> array(
+			'title' => '后台任务',
+			'menu'=> array(
+				'system_job'=> array(
+					'title' => '后台任务',
+					'url' => url('system/job/display'),
+					'icon' => 'wi wi-job',
+					'permission_name' => 'system_job',
+				)
+			)
 		)
 	),
 	'founder' => true,
@@ -724,12 +736,12 @@ $we7_system_menu['help'] = array(
 	'blank' => false
 );
 
-	$we7_system_menu['store'] = array(
-		'title' => '商城',
-		'icon' => 'wi wi-store',
-		'url' => url('home/welcome/ext', array('m' => 'store')),
-		'section' => array(),
-	);
+$we7_system_menu['store'] = array(
+	'title' => '商城',
+	'icon' => 'wi wi-store',
+	'url' => url('home/welcome/ext', array('m' => 'store')),
+	'section' => array(),
+);
 
 $we7_system_menu['appmarket'] = array(
 	'title' => '市场',
@@ -738,6 +750,6 @@ $we7_system_menu['appmarket'] = array(
 	'section' => array(),
 	'blank' => true,
 	'founder' => true,
-);
+); 
 
 return $we7_system_menu;

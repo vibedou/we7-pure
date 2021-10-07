@@ -16,6 +16,20 @@ function message_notice_read($id) {
 }
 
 
+function message_notice_all_read($type = '') {
+	global $_W;
+	$message_table = table('message');
+	if (!empty($type)) {
+		$message_table->whereType($type);
+	}
+	if (user_is_founder($_W['uid']) && !user_is_vice_founder($_W['uid'])) {
+		$message_table->fillIsRead(MESSAGE_READ)->whereIsRead(MESSAGE_NOREAD)->save();
+		return true;
+	}
+	$message_table->fillIsRead(MESSAGE_READ)->whereIsRead(MESSAGE_NOREAD)->whereUid($_W['uid'])->save();
+	return true;
+}
+
 
 function message_notice_record($content, $uid, $sign, $type, $extend_message = array()) {
 	$message['message'] = $content;

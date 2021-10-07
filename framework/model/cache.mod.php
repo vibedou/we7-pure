@@ -126,6 +126,7 @@ function cache_build_users_struct() {
 		'bio' => '自我介绍',
 		'interest' => '兴趣爱好',
 		'password' => '密码',
+		'pay_password' => '支付密码',
 	);
 	cache_write('userbasefields', $base_fields);
 	$fields = pdo_getall('profile_fields', array(), array(), 'field');
@@ -143,6 +144,7 @@ function cache_build_users_struct() {
 		$fields['credit6'] = '预留积分类型6';
 		$fields['createtime'] = '加入时间';
 		$fields['password'] = '用户密码';
+		$fields['pay_password'] = '支付密码';
 		cache_write('usersfields', $fields);
 	} else {
 		cache_write('usersfields', $base_fields);
@@ -157,9 +159,8 @@ function cache_build_frame_menu() {
 		$system_displayoder = 1;
 		foreach ($system_menu as $menu_name => $menu) {
 			$system_menu[$menu_name]['is_system'] = true;
-			$system_menu[$menu_name]['is_display'] = empty($system_menu_db[$menu_name]) || !empty($system_menu_db[$menu_name]['is_display']) ? true : false;
+			$system_menu[$menu_name]['is_display'] = !empty($system_menu_db[$menu_name]['is_display']) ? true : ((isset($system_menu[$menu_name]['is_display']) && empty($system_menu[$menu_name]['is_display']) || !empty($system_menu_db[$menu_name])) ? false : true);
 			$system_menu[$menu_name]['displayorder'] = !empty($system_menu_db[$menu_name]) ? intval($system_menu_db[$menu_name]['displayorder']) : ++$system_displayoder;
-
 			foreach ($menu['section'] as $section_name => $section) {
 				$displayorder = max(count($section['menu']), 1);
 
@@ -201,7 +202,7 @@ function cache_build_frame_menu() {
 				$system_menu[$menu_name]['section'][$section_name]['menu'] = iarray_sort($system_menu[$menu_name]['section'][$section_name]['menu'], 'displayorder', 'desc');
 			}
 		}
-		$add_top_nav = pdo_getall('core_menu', array('group_name' => 'frame', 'is_system <>' => 1), array('title', 'url', 'permission_name', 'displayorder'));
+		$add_top_nav = pdo_getall('core_menu', array('group_name' => 'frame', 'is_system <>' => 1), array('title', 'url', 'permission_name', 'displayorder', 'icon'));
 		if (!empty($add_top_nav)) {
 			foreach ($add_top_nav as $menu) {
 				$menu['url'] = strexists($menu['url'], 'http') ?  $menu['url'] : $_W['siteroot'] . $menu['url'];
@@ -279,48 +280,82 @@ function cache_build_uninstalled_module() {
 	$installed_module = pdo_fetchall($sql, array(), 'name');
 
 	$uninstallModules = array('recycle' => array(), 'uninstalled' => array());
-	$recycle_modules = pdo_getall('modules_recycle', array(), array(), 'modulename');
-	$recycle_modules = array_keys($recycle_modules);
-	$cloud_module = cloud_m_query();
+	$recycle_modules = $cloud_api->post('cache', 'get', array('key' => cache_system_key('recycle_module:')));
+	$recycle_modules = !empty($recycle_modules['data']) ? $recycle_modules['data'] : array();
+	if (empty($recycle_modules)) {
+		$recycle_modules = pdo_getall('modules_recycle', array(), array('modulename'), 'modulename');
+		$cloud_api->post('cache', 'set', array('key' => cache_system_key('recycle_module:'), 'value' => $recycle_modules));
+	}
 
-	if (!empty($cloud_module) && !is_error($cloud_module)) {
-		foreach ($cloud_module as $module) {
-			$upgrade_support_module = false;
-			$wxapp_support = !empty($module['site_branch']['wxapp_support']) && is_array($module['site_branch']['bought']) && in_array('wxapp', $module['site_branch']['bought']) ? $module['site_branch']['wxapp_support'] : 1;
-			$app_support = !empty($module['site_branch']['app_support']) && is_array($module['site_branch']['bought']) && in_array('app', $module['site_branch']['bought']) ? $module['site_branch']['app_support'] : 1;
-			if ($wxapp_support ==  1 && $app_support == 1) {
-				$app_support = 2;
-			}
-			if (!empty($installed_module[$module['name']]) && ($installed_module[$module['name']]['app_support'] != $app_support || $installed_module[$module['name']]['wxapp_support'] != $wxapp_support)) {
-				$upgrade_support_module = true;
-			}
-			if (!in_array($module['name'], array_keys($installed_module)) || $upgrade_support_module) {
-				$status = in_array($module['name'], $recycle_modules) ? 'recycle' : 'uninstalled';
-				if (!empty($module['id'])) {
-					$cloud_module_info = array (
-						'from' => 'cloud',
-						'name' => $module['name'],
-						'version' => $module['version'],
-						'title' => $module['title'],
-						'thumb' => $module['thumb'],
-						'wxapp_support' => $wxapp_support,
-						'app_support' => $app_support,
-						'main_module' => empty($module['main_module']) ? '' : $module['main_module'],
-						'upgrade_support' => $upgrade_support_module
-					);
-					if ($upgrade_support_module) {
-						if ($wxapp_support == 2 && $installed_module[$module['name']]['wxapp_support'] != 2) {
-							$uninstallModules[$status]['wxapp'][$module['name']] = $cloud_module_info;
-						}
-						if ($app_support == 2 && $installed_module[$module['name']]['app_support'] != 2) {
-							$uninstallModules[$status]['app'][$module['name']] = $cloud_module_info;
-						}
-					} else {
-						if ($wxapp_support == 2) {
-							$uninstallModules[$status]['wxapp'][$module['name']] = $cloud_module_info;
-						}
-						if ($app_support == 2) {
-							$uninstallModules[$status]['app'][$module['name']] = $cloud_module_info;
+
+//	$bought_module = cloud_m_bought();
+	$bought_count_page = ceil(count($bought_module) / 200);
+	for ($i = 0; $i < $bought_count_page; $i++) {
+		$cloud_bought_module = array_slice($bought_module, $i * 200, 200);
+		$cloud_module = cloud_m_query($cloud_bought_module);
+		if (!empty($cloud_module) && !is_error($cloud_module)) {
+			foreach ($cloud_module as $module) {
+				$upgrade_support_module = false;
+				$wxapp_support = !empty($module['site_branch']['wxapp_support']) && is_array($module['site_branch']['bought']) && in_array('wxapp', $module['site_branch']['bought']) ? $module['site_branch']['wxapp_support'] : 1;
+				$app_support = !empty($module['site_branch']['app_support']) && is_array($module['site_branch']['bought']) && in_array('app', $module['site_branch']['bought']) ? $module['site_branch']['app_support'] : 1;
+				$webapp_support = !empty($module['site_branch']['webapp_support']) && is_array($module['site_branch']['bought']) && in_array('webapp', $module['site_branch']['bought']) ? $module['site_branch']['webapp_support'] : MODULE_NOSUPPORT_WEBAPP;
+				$welcome_support = !empty($module['site_branch']['system_welcome_support']) && is_array($module['site_branch']['bought']) && in_array('system_welcome', $module['site_branch']['bought']) ? $module['site_branch']['system_welcome_support'] : MODULE_NONSUPPORT_SYSTEMWELCOME;
+				$phoneapp_support = !empty($module['site_branch']['phoneapp_support']) && is_array($module['site_branch']['bought']) && in_array('phoneapp', $module['site_branch']['bought']) ? $module['site_branch']['phoneapp_support'] : MODULE_NOSUPPORT_PHONEAPP;
+				if ($wxapp_support ==  MODULE_NONSUPPORT_WXAPP && $app_support == MODULE_NONSUPPORT_ACCOUNT && $webapp_support == MODULE_NOSUPPORT_WEBAPP && $welcome_support == MODULE_NONSUPPORT_SYSTEMWELCOME && $phoneapp_support == MODULE_NOSUPPORT_PHONEAPP) {
+					$app_support = MODULE_SUPPORT_ACCOUNT;
+				}
+				if (!empty($installed_module[$module['name']]) && ($installed_module[$module['name']]['app_support'] != $app_support || $installed_module[$module['name']]['wxapp_support'] != $wxapp_support || $installed_module[$module['name']]['webapp_support'] != $webapp_support || $installed_module[$module['name']]['welcome_support'] != $welcome_support || $installed_module[$module['name']]['phoneapp_support'] != $phoneapp_support)) {
+					$upgrade_support_module = true;
+				}
+				if (!in_array($module['name'], array_keys($installed_module)) || $upgrade_support_module) {
+					$status = !empty($recycle_modules[$module['name']]) ? 'recycle' : 'uninstalled';
+					if (!empty($module['id'])) {
+						$cloud_module_info = array (
+							'from' => 'cloud',
+							'name' => $module['name'],
+							'version' => $module['version'],
+							'title' => $module['title'],
+							'thumb' => $module['thumb'],
+							'wxapp_support' => $wxapp_support,
+							'app_support' => $app_support,
+							'webapp_support' => $webapp_support,
+							'phoneapp_support' => $phoneapp_support,
+							'welcome_support' => $welcome_support,
+							'main_module' => empty($module['main_module']) ? '' : $module['main_module'],
+							'upgrade_support' => $upgrade_support_module
+						);
+						if ($upgrade_support_module) {
+							if ($wxapp_support == MODULE_SUPPORT_WXAPP && $installed_module[$module['name']]['wxapp_support'] != MODULE_SUPPORT_WXAPP) {
+								$uninstall_modules[$status]['wxapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($app_support == MODULE_SUPPORT_ACCOUNT && $installed_module[$module['name']]['app_support'] != MODULE_SUPPORT_ACCOUNT) {
+								$uninstall_modules[$status]['app'][$module['name']] = $cloud_module_info;
+							}
+							if ($webapp_support == MODULE_SUPPORT_WEBAPP && $installed_module[$module['name']]['webapp_support'] != MODULE_SUPPORT_WEBAPP) {
+								$uninstall_modules[$status]['webapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($phoneapp_support == MODULE_SUPPORT_PHONEAPP && $installed_module[$module['name']]['phoneapp_support'] != MODULE_SUPPORT_PHONEAPP) {
+								$uninstall_modules[$status]['phoneapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($welcome_support == MODULE_SUPPORT_SYSTEMWELCOME && $installed_module[$module['name']]['welcome_support'] != MODULE_SUPPORT_SYSTEMWELCOME) {
+								$uninstall_modules[$status]['system_welcome'][$module['name']] = $cloud_module_info;
+							}
+						} else {
+							if ($wxapp_support == MODULE_SUPPORT_WXAPP) {
+								$uninstall_modules[$status]['wxapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($app_support == MODULE_SUPPORT_WXAPP) {
+								$uninstall_modules[$status]['app'][$module['name']] = $cloud_module_info;
+							}
+							if ($webapp_support == MODULE_SUPPORT_WEBAPP) {
+								$uninstall_modules[$status]['webapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($phoneapp_support == MODULE_SUPPORT_PHONEAPP) {
+								$uninstall_modules[$status]['phoneapp'][$module['name']] = $cloud_module_info;
+							}
+							if ($welcome_support == MODULE_SUPPORT_SYSTEMWELCOME) {
+								$uninstall_modules[$status]['system_welcome'][$module['name']] = $cloud_module_info;
+							}
 						}
 					}
 				}
@@ -333,6 +368,9 @@ function cache_build_uninstalled_module() {
 	$module_file = glob($path . '*');
 	if (is_array($module_file) && !empty($module_file)) {
 		foreach ($module_file as $modulepath) {
+			if (!is_dir($modulepath)) {
+				continue;
+			}
 			$upgrade_support_module = false;
 			$modulepath = str_replace($path, '', $modulepath);
 			$manifest = ext_module_manifest($modulepath);
@@ -341,7 +379,7 @@ function cache_build_uninstalled_module() {
 			}
 			$main_module = empty($manifest['platform']['main_module']) ? '' : $manifest['platform']['main_module'];
 			$manifest = ext_module_convert($manifest);
-			if (!empty($installed_module[$modulepath]) && ($manifest['app_support'] != $installed_module[$modulepath]['app_support'] || $manifest['wxapp_support'] != $installed_module[$modulepath]['wxapp_support'])) {
+			if (!empty($installed_module[$modulepath]) && ($manifest['app_support'] != $installed_module[$modulepath]['app_support'] || $manifest['wxapp_support'] != $installed_module[$modulepath]['wxapp_support'] || $manifest['welcome_support'] != $installed_module[$modulepath]['welcome_support'] || $manifest['phoneapp_support'] != $installed_module[$modulepath]['phoneapp_support'])) {
 				$upgrade_support_module = true;
 			}
 			if (!in_array($manifest['name'], array_keys($installed_module)) || $upgrade_support_module) {
@@ -353,23 +391,44 @@ function cache_build_uninstalled_module() {
 					'title' => $manifest['title'],
 					'app_support' => $manifest['app_support'],
 					'wxapp_support' => $manifest['wxapp_support'],
+					'webapp_support' => $manifest['webapp_support'],
+					'phoneapp_support' => $manifest['phoneapp_support'],
+					'welcome_support' => $manifest['welcome_support'],
 					'main_module' => $main_module,
 					'upgrade_support' => $upgrade_support_module
 				);
-				$module_type = in_array($manifest['name'], $recycle_modules) ? 'recycle' : 'uninstalled';
+				$module_type = !empty($recycle_modules[$manifest['name']]) ? 'recycle' : 'uninstalled';
 				if ($upgrade_support_module) {
 					if ($module_info['app_support'] == 2 && $installed_module[$module_info['name']]['app_support'] != 2) {
-						$uninstallModules['uninstalled']['app'][$manifest['name']] = $module_info;
+						$uninstall_modules['uninstalled']['app'][$manifest['name']] = $module_info;
 					}
 					if ($module_info['wxapp_support'] == 2 && $installed_module[$module_info['name']]['wxapp_support'] != 2) {
-						$uninstallModules['uninstalled']['wxapp'][$manifest['name']] = $module_info;
+						$uninstall_modules['uninstalled']['wxapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['webapp_support'] == MODULE_SUPPORT_WEBAPP && $installed_module[$module_info['name']]['webapp_support'] != MODULE_SUPPORT_WEBAPP) {
+						$uninstall_modules['uninstalled']['webapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['phoneapp_support'] == MODULE_SUPPORT_PHONEAPP && $installed_module[$module_info['name']]['phoneapp_support'] != MODULE_SUPPORT_PHONEAPP) {
+						$uninstall_modules['uninstalled']['phoneapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['welcome_support'] == MODULE_SUPPORT_SYSTEMWELCOME && $installed_module[$module_info['name']]['welcome_support'] != MODULE_SUPPORT_SYSTEMWELCOME) {
+						$uninstall_modules['uninstalled']['system_welcome'][$manifest['name']] = $module_info;
 					}
 				} else {
 					if ($module_info['app_support'] == 2) {
-						$uninstallModules[$module_type]['app'][$manifest['name']] = $module_info;
+						$uninstall_modules[$module_type]['app'][$manifest['name']] = $module_info;
 					}
 					if ($module_info['wxapp_support'] == 2) {
-						$uninstallModules[$module_type]['wxapp'][$manifest['name']] = $module_info;
+						$uninstall_modules[$module_type]['wxapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['webapp_support'] == MODULE_SUPPORT_WEBAPP) {
+						$uninstall_modules[$module_type]['webapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['phoneapp_support'] == MODULE_SUPPORT_PHONEAPP) {
+						$uninstall_modules[$module_type]['phoneapp'][$manifest['name']] = $module_info;
+					}
+					if ($module_info['welcome_support'] == MODULE_SUPPORT_SYSTEMWELCOME) {
+						$uninstall_modules[$module_type]['system_welcome'][$manifest['name']] = $module_info;
 					}
 				}
 			}
@@ -377,9 +436,12 @@ function cache_build_uninstalled_module() {
 	}
 	$cache = array(
 		'cloud_m_count' => $cloud_m_count['module_quantity'],
-		'modules' => $uninstallModules,
-		'app_count' => count($uninstallModules['uninstalled']['app']),
-		'wxapp_count' => count($uninstallModules['uninstalled']['wxapp'])
+		'modules' => $uninstall_modules,
+		'app_count' => count($uninstall_modules['uninstalled']['app']),
+		'wxapp_count' => count($uninstall_modules['uninstalled']['wxapp']),
+		'webapp_count' => count($uninstall_modules['uninstalled']['webapp']),
+		'phoneapp_count' => count($uninstall_modules['uninstalled']['phoneapp']),
+		'welcome_count' => count($uninstall_modules['uninstalled']['system_welcome'])
 	);
 	cache_write(cache_system_key('module:all_uninstall'), $cache, CACHE_EXPIRE_LONG);
 	return $cache;
@@ -402,9 +464,9 @@ function cache_build_proxy_wechatpay_account() {
 			$account = account_fetch($uniaccount['default_acid']);
 			$account_setting = pdo_get('uni_settings', array ('uniacid' => $account['uniacid']));
 			$payment = iunserializer($account_setting['payment']);
-			if (is_array($account) && !empty($account['key']) && !empty($account['secret']) && in_array($account['level'], array (4)) && 
+			if (is_array($account) && !empty($account['key']) && !empty($account['secret']) && in_array($account['level'], array (4)) &&
 				is_array($payment) && !empty($payment) && intval($payment['wechat']['switch']) == 1) {
-					
+
 				if ((!is_bool ($payment['wechat']['switch']) && $payment['wechat']['switch'] != 4) || (is_bool ($payment['wechat']['switch']) && !empty($payment['wechat']['switch']))) {
 					$borrow[$account['uniacid']] = $account['name'];
 				}
@@ -454,6 +516,9 @@ function cache_build_cloud_upgrade_module() {
 				if (!empty($cloud_m_info['branches'])) {
 					$best_branch_id = 0;
 					foreach ($cloud_m_info['branches'] as $branch) {
+						if (empty($branch['status']) || empty($branch['show'])) {
+							continue;
+						}
 						if ($best_branch_id == 0) {
 							$best_branch_id = $branch['id'];
 						} else {

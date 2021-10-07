@@ -50,6 +50,7 @@ function refund_create_order($tid, $module, $fee = 0, $reason = '') {
 
 
 function refund($refund_id) {
+	load()->classs('pay');
 	global $_W;
 	$refundlog = pdo_get('core_refundlog', array('id' => $refund_id));
 	$paylog = pdo_get('core_paylog', array('uniacid' => $_W['uniacid'], 'uniontid' => $refundlog['uniontid']));

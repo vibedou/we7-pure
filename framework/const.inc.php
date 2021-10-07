@@ -23,6 +23,12 @@ define('ACCOUNT_TYPE_OFFCIAL_AUTH', 3);
 define('ACCOUNT_TYPE_APP_NORMAL', 4);
 define('ACCOUNT_TYPE_WEBAPP_NORMAL', 5);
 define('ACCOUNT_TYPE_PHONEAPP_NORMAL', 6);
+define('ACCOUNT_TYPE_APP_AUTH', 7);
+
+define('ACCOUNT_TYPE_SIGN', 'account');
+define('WXAPP_TYPE_SIGN', 'wxapp');
+define('WEBAPP_TYPE_SIGN', 'webapp');
+define('PHONEAPP_TYPE_SIGN', 'phoneapp');
 
 
 define('ACCOUNT_OAUTH_LOGIN', 3);
@@ -161,3 +167,19 @@ define('FILE_NO_UNIACID', -1);
 
 define('OAUTH_TYPE_BASE', 1);
 define('OAUTH_TYPE_USERINFO', 2);
+
+define('ARTICLE_COMMENT_DEFAULT', 0);
+define('ARTICLE_NOCOMMENT', 1);
+define('ARTICLE_COMMENT', 2);
+define('ARTICLE_COMMENT_NOREAD', 1);
+define('ARTICLE_COMMENT_READ', 2);
+
+define('COMMENT_STATUS_OFF', 0);
+define('COMMENT_STATUS_ON', 1);
+
+define('WELCOME_DISPLAY_TYPE', 0);
+define('LASTVISIT_DISPLAY_TYPE', 1);
+define('ACCOUNT_DISPLAY_TYPE', 2);
+define('WXAPP_DISPLAY_TYPE', 3);
+define('WEBAPP_DISPLAY_TYPE', 4);
+define('PHONEAPP_DISPLAY_TYPE', 5);

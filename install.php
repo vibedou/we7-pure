@@ -623,7 +623,7 @@ function tpl_frame() {
 					<a href="http://www.we7.cc">关于微擎</a> &nbsp; &nbsp; <a href="http://bbs.we7.cc">微擎帮助</a> &nbsp; &nbsp; <a href="http://www.we7.cc">购买授权</a>
 				</div>
 				<div class="text-center">
-					Powered by <a href="http://www.we7.cc"><b>微擎</b></a> v1.7.0 &copy; 2017 <a href="http://www.we7.cc">www.we7.cc</a>
+					Powered by <a href="http://www.we7.cc"><b>微擎</b></a> v1.4.4 &copy; 2017 <a href="http://www.we7.cc">www.we7.cc</a>
 				</div>
 			</div>
 		</div>

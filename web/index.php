@@ -1,8 +1,5 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 20180202150514 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
+
 define('IN_SYS', true);
 require '../framework/bootstrap.inc.php';
 require IA_ROOT . '/web/common/bootstrap.sys.inc.php';
@@ -39,7 +36,10 @@ if (($_W['setting']['copyright']['status'] == 1) && empty($_W['isfounder']) && $
 		exit();
 	}
 	isetcookie('__session', '', - 10000);
-	message('站点已关闭，关闭原因：' . $_W['setting']['copyright']['reason'], url('account/welcome'), 'info');
+	
+		message('站点已关闭，关闭原因：' . $_W['setting']['copyright']['reason'], url('user/login'), 'info');
+	
+	
 }
 
 $controllers = array();
@@ -135,7 +135,7 @@ function _calc_current_frames(&$frames) {
 			if (empty($frame['menu'])) {
 				continue;
 			}
-			foreach ($frame['menu'] as &$menu) {
+			foreach ($frame['menu'] as $key => &$menu) {
 				$query = parse_url($menu['url'], PHP_URL_QUERY);
 				parse_str($query, $urls);
 				if (empty($urls)) {
@@ -153,7 +153,7 @@ function _calc_current_frames(&$frames) {
 					$get['do'] = $do;
 				}
 				$diff = array_diff_assoc($urls, $get);
-				if (empty($diff)) {
+				if (empty($diff) || $get['c'] == 'profile' && $get['a'] == 'reply-setting' && $key == 'platform_reply') {
 					$menu['active'] = ' active';
 				}
 			}
