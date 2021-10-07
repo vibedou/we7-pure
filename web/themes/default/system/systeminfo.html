@@ -26,20 +26,20 @@
 		<tr>
 			<td class="text-left">微擎程序版本</td>
 			<td class="text-left">WeEngine {php echo IMS_VERSION;} Release {php echo IMS_RELEASE_DATE;} &nbsp; &nbsp;
-				<a href="http://bbs.rewlkj.com" target="_blank" style="color: #428bca;">查看最新版本</a>
+
 			</td>
 		</tr>
 		<tr>
 			<td class="text-left">产品系列</td>
 			<td class="text-left">
 				{if IMS_FAMILY == 'v'}
-				您的产品是开源版, 没有购买商业授权, 不能用于商业用途
+				您的产品是商业版
 				{elseif IMS_FAMILY == 's'}
-				您的产品是授权版
+				您的产品是商业版
 				{elseif IMS_FAMILY == 'x'}
 				您的产品是商业版
 				{else}
-				您的产品是单版
+				您的产品是商业版
 				{/if}
 			</td>
 		</tr>
@@ -76,6 +76,7 @@
 			<td class="text-left">{$info['attach']['size']}</td>
 		</tr>
 	</table>
+
 	{if $_W['isfounder']}
 	<table class="table we7-table table-hover site-list">
 		<col width="150px" />
@@ -84,12 +85,20 @@
 		<tr>
 			<td class="text-left">版权所有</td>
 			<td>
-				<a href="http://bbs.rewlkj.com/" target="_blank" style="color: #428bca;"><b>WE7</b></a>
+				<a href="http://www.we7.cc/" target="_blank" style="color: #428bca;"><b>We7 Team</b></a>
 			</td>
 		</tr>
 		<tr>
-			<th>交流群</th>
-			<td><a target="_blank" href="http://shang.qq.com/wpa/qunwpa?idkey=c82b0a5668dc23ac0b922d1cf546effac23677905c2c93ff50ffbb20114b5379">瑞恩社区</a></td>
+			<td class="text-left">交流群</td>
+			<td>
+				<a target="_blank" href="http://shang.qq.com/wpa/qunwpa?idkey=c82b0a5668dc23ac0b922d1cf546effac23677905c2c93ff50ffbb20114b5379" style="color: #428bca;">瑞恩社区</a>
+			</td>
+		</tr>
+		<tr>
+			<td class="text-left">相关链接</td>
+			<td>
+				<a href="http://bbs.rewlkj.com/" class="lightlink2" target="_blank" style="color: #428bca;">讨论区</a>
+			</td>
 		</tr>
 	</table>
 	{/if}

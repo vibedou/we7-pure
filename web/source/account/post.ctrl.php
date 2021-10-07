@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -27,7 +27,11 @@ $acid = $defaultaccount['acid'];
 
 $state = permission_account_user_role($_W['uid'], $uniacid);
 $dos = array('base', 'sms', 'modules_tpl');
-$role_permission = in_array($state, array(ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER));
+
+
+	$role_permission = in_array($state, array(ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER));
+
+
 if ($role_permission) {
 	$do = in_array($do, $dos) ? $do : 'base';
 } elseif ($state == ACCOUNT_MANAGE_NAME_MANAGER) {
@@ -172,7 +176,6 @@ if($do == 'base') {
 	$account['highest_visit'] = empty($statistics_setting['statistics']['founder']) ? 0 : $statistics_setting['statistics']['founder'];
 	$uniaccount = array();
 	$uniaccount = pdo_get('uni_account', array('uniacid' => $uniacid));
-	$account_api = uni_site_store_buy_goods($uniacid, STORE_TYPE_API);
 
 	template('account/manage-base' . ACCOUNT_TYPE_TEMPLATE);
 }
@@ -229,7 +232,6 @@ if($do == 'sms') {
 }
 
 if($do == 'modules_tpl') {
-
 	$unigroups = uni_groups(array(), true);
 	$uni_groups = uni_groups();
 	$owner = account_owner($uniacid);
@@ -351,9 +353,12 @@ if($do == 'modules_tpl') {
 	$extend['modules'] = $current_module_names = iunserializer($extend['modules']);
 	$extend['templates'] = iunserializer($extend['templates']);
 	$canmodify = false;
-	if ($_W['role'] == ACCOUNT_MANAGE_NAME_FOUNDER && !in_array($owner['uid'], $founders) || $_W['role'] == ACCOUNT_MANAGE_NAME_VICE_FOUNDER && $owner['uid'] != $_W['uid']) {
-		$canmodify = true;
-	}
+	
+		if ($_W['role'] == ACCOUNT_MANAGE_NAME_FOUNDER && !in_array($owner['uid'], $founders) || $_W['role'] == ACCOUNT_MANAGE_NAME_VICE_FOUNDER && $owner['uid'] != $_W['uid']) {
+			$canmodify = true;
+		}
+	
+	
 	if (!empty($extend['modules'])) {
 		foreach ($extend['modules'] as $module_key => $module_val) {
 			$extend['modules'][$module_key] = module_fetch($module_val);
@@ -362,34 +367,7 @@ if($do == 'modules_tpl') {
 	if (!empty($extend['templates'])) {
 		$extend['templates'] = pdo_getall('site_templates', array('id' => $extend['templates']), array('id', 'name', 'title'));
 	}
-	$account_buy_modules = uni_site_store_buy_goods($uniacid);
-	if (!empty($account_buy_modules) && is_array($account_buy_modules)) {
-		foreach ($account_buy_modules as &$module) {
-			$module = module_fetch($module);
-			$module['goods_id'] = pdo_getcolumn('site_store_goods', array('module' => $module['name']), 'id');
-			$module['expire_time'] = pdo_getcolumn('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $module['goods_id']), 'max(endtime)');
-		}
-	}
 
-	unset($module);
 
-	$store = table('store');
-	$account_buy_group = uni_site_store_buy_goods($uniacid, STORE_TYPE_PACKAGE);
-	$account_buy_package = array();
-	if (is_array($account_buy_group) && !empty($account_buy_group)) {
-		foreach ($account_buy_group as $group) {
-			$account_buy_package[$group] = $uni_groups[$group];
-			$account_buy_package[$group]['goods_id'] = pdo_getcolumn('site_store_goods', array('module_group' => $group), 'id');
-			$account_buy_package[$group]['expire_time'] = pdo_getcolumn('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $account_buy_package[$group]['goods_id']), 'max(endtime)');
-			if (TIMESTAMP > $account_buy_package[$group]['expire_time']) {
-				$account_buy_package[$group]['expire'] = true;
-			} else {
-				$account_buy_package[$group]['expire'] = false;
-				$account_buy_package[$group]['near_expire'] = strtotime('-1 week', $account_buy_package[$group]['expire_time']) < time() ? true : false;
-			}
-			$account_buy_package[$group]['expire_time'] = date('Y-m-d', $account_buy_package[$group]['expire_time']);
-		}
-	}
-	unset($group);
 	template('account/manage-modules-tpl' . ACCOUNT_TYPE_TEMPLATE);
 }

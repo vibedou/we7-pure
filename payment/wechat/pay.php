@@ -1,8 +1,5 @@
 <?php
-/**
- * [WECHAT 2018]
- * [WECHAT  a free software]
- */
+
 define('IN_MOBILE', true);
 require '../../framework/bootstrap.inc.php';
 require '../../app/common/bootstrap.app.inc.php';

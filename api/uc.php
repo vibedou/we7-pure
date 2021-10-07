@@ -3,6 +3,7 @@
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
+
 error_reporting(0);
 
 define('UC_CLIENT_VERSION', '1.6.0');

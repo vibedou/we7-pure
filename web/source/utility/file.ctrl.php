@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -135,7 +135,7 @@ if ($do == 'upload') {
 
 	$filename = file_random_name(ATTACHMENT_ROOT . '/' . $setting['folder'], $ext);
 
-	$file = file_upload($_FILES['file'], $type, $setting['folder'] . $filename);
+	$file = file_upload($_FILES['file'], $type, $setting['folder'] . $filename, true);
 
 	if (is_error($file)) {
 		$result['message'] = $file['message'];
@@ -361,7 +361,7 @@ if ($do == 'wechat_upload') {
 	}
 
 	$filename = file_random_name(ATTACHMENT_ROOT .'/'. $setting['folder'], $ext);
-	$file = file_wechat_upload($_FILES['file'], $type, $setting['folder'] . $filename);
+	$file = file_wechat_upload($_FILES['file'], $type, $setting['folder'] . $filename, true);
 	if (is_error($file)) {
 		$result['message'] = $file['message'];
 		die(json_encode($result));
@@ -513,7 +513,7 @@ if ($do == 'module') {
 	$enable_modules = array();
 	$installedmodulelist = uni_modules(false);
 	foreach ($installedmodulelist as $k => $value) {
-		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '维吧社区'));
+		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], ''));
 	}
 	foreach ($installedmodulelist as $name => $module) {
 		if ($module['issystem']) {

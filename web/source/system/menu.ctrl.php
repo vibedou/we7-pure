@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
  
 defined('IN_IA') or exit('Access Denied');
@@ -11,7 +11,7 @@ $do = in_array($do, $dos) ? $do : 'display';
 $_W['page']['title'] = '系统管理 - 菜单设置';
 
 $system_menu = cache_load('system_frame');
-$system_top_menu = array('account', 'wxapp', 'module', 'help', 'advertisement', 'site', 'system', 'store');
+$system_top_menu = array('account', 'wxapp', 'module', 'help', 'advertisement', 'site', 'system');
 
 if(empty($system_menu)) {
 	cache_build_frame_menu();

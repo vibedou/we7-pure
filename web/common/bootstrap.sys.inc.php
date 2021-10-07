@@ -1,11 +1,13 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 load()->model('user');
 load()->func('tpl');
 load()->model('permission');
+load()->model('attachment');
+
 $_W['token'] = token();
 $session = json_decode(authcode($_GPC['__session']), true);
 if (is_array($session)) {
@@ -42,22 +44,5 @@ if (!empty($_W['uid'])) {
 	$_W['role'] = permission_account_user_role($_W['uid'], $_W['uniacid']);
 }
 $_W['template'] = !empty($_W['setting']['basic']['template']) ? $_W['setting']['basic']['template'] : 'default';
-
-$_W['attachurl'] = $_W['attachurl_local'] = $_W['siteroot'] . $_W['config']['upload']['attachdir'] . '/';
-if (!empty($_W['setting']['remote'][$_W['uniacid']]['type'])) {
-	$remote = $_W['setting']['remote'][$_W['uniacid']];
-} else {
-	$remote = $_W['setting']['remote'];
-}
-if (!empty($remote['type'])) {
-	if ($remote['type'] == ATTACH_FTP) {
-		$_W['attachurl'] = $_W['attachurl_remote'] = $remote['ftp']['url'] . '/';
-	} elseif ($remote['type'] == ATTACH_OSS) {
-		$_W['attachurl'] = $_W['attachurl_remote'] = $remote['alioss']['url'] . '/';
-	} elseif ($remote['type'] == ATTACH_QINIU) {
-		$_W['attachurl'] = $_W['attachurl_remote'] = $remote['qiniu']['url'] . '/';
-	} elseif ($remote['type'] == ATTACH_COS) {
-		$_W['attachurl'] = $_W['attachurl_remote'] = $remote['cos']['url'] . '/';
-	}
-}
+$_W['attachurl'] = attachment_set_attach_url();
 load()->func('compat.biz');

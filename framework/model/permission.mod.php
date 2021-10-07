@@ -1,14 +1,14 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
 
 function permission_build() {
-	global $_W;
-	$we7_file_permission = require IA_ROOT . '/web/common/permission.inc.php';
+	global $_W, $acl;
+	$we7_file_permission = $acl;
 	$permission_frames = require IA_ROOT . '/web/common/frames.inc.php';
 	if (!in_array($_W['role'], array(ACCOUNT_MANAGE_NAME_OPERATOR, ACCOUNT_MANAGE_NAME_MANAGER)) || empty($_W['uniacid'])) {
 		return $we7_file_permission;
@@ -80,6 +80,17 @@ function permission_get_nameandurl($permission) {
 				'action' => $url_query_array['a'],
 				'permission_name' => $permission_name['permission_name']
 			);
+			if (!empty($permission_name['sub_permission'])) {
+				foreach ($permission_name['sub_permission'] as $key => $sub_permission_name) {
+					$sub_url_query_array = url_params($sub_permission_name['url']);
+					$result[] = array(
+						'url' => $sub_permission_name['url'],
+						'controller' => $sub_url_query_array['c'],
+						'action' => $sub_url_query_array['a'],
+						'permission_name' => $sub_permission_name['permission_name'],
+					);
+				}
+			}
 		}
 	}
 	return $result;
@@ -142,6 +153,7 @@ function permission_account_user_role($uid = 0, $uniacid = 0) {
 		} elseif ($role == ACCOUNT_MANAGE_NAME_CLERK) {
 			$role = ACCOUNT_MANAGE_NAME_CLERK;
 		}
+		return $role;
 	} else {
 		$roles = $user_table->userOwnedAccountRole($uid);
 		if (in_array(ACCOUNT_MANAGE_NAME_VICE_FOUNDER, $roles)) {
@@ -299,8 +311,20 @@ function permission_update_account_user($uid, $uniacid, $data) {
 	return $result;
 }
 
+
+
 function permission_check_account_user($permission_name, $show_message = true, $action = '') {
-	global $_W, $_GPC;
+	global $_W, $_GPC, $acl;
+	$see_more_info = $acl['see_more_info'];
+	if (strpos($permission_name, 'see_') === 0) {
+		$can_see_more = false;
+		if (defined('FRAME') && FRAME == 'system') {
+			$can_see_more = in_array($permission_name, $see_more_info[$_W['highest_role']]) ? true : false;
+		} else {
+			$can_see_more = in_array($permission_name, $see_more_info[$_W['role']]) ? true : false;
+		}
+		return $can_see_more;
+	}
 	$user_has_permission = permission_account_user_permission_exist();
 	if (empty($user_has_permission)) {
 		return true;

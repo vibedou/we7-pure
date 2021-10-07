@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 load()->model('wxapp');
@@ -11,6 +11,7 @@ $_W['page']['title'] = '小程序列表';
 
 $dos = array('display', 'switch', 'rank', 'home');
 $do = in_array($do, $dos) ? $do : 'display';
+
 if ($do == 'rank' || $do == 'switch') {
 	$uniacid = intval($_GPC['uniacid']);
 	if (!empty($uniacid)) {
@@ -88,10 +89,11 @@ if ($do == 'home') {
 		if (empty($version_id) || empty($module_info)) {
 			itoast('版本信息错误');
 		}
-		$url = url('home/welcome/ext/', array('m' => $module_name, 'version_id' => $version_id));
+		$url = url('home/welcome/ext/', array('m' => $module_name));
 		if (!empty($module_info['account']['uniacid'])) {
 			uni_account_switch($module_info['account']['uniacid'], $url);
 		} else {
+			$url .= '&version_id=' . $version_id;
 			wxapp_switch($version_info['uniacid'], $url);
 		}
 	}

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -57,7 +57,7 @@ function module_entries($name, $types = array(), $rid = 0, $args = null) {
 	load()->func('communication');
 
 	global $_W;
-	$ts = array('rule', 'cover', 'menu', 'home', 'profile', 'shortcut', 'function', 'mine');
+	$ts = array('rule', 'cover', 'menu', 'home', 'profile', 'shortcut', 'function', 'mine', 'welcome');
 	if(empty($types)) {
 		$types = $ts;
 	} else {
@@ -108,6 +108,10 @@ function module_entries($name, $types = array(), $rid = 0, $args = null) {
 			if($bind['entry'] == 'shortcut') {
 				$url = murl("entry", array('eid' => $bind['eid']));
 			}
+			if($bind['entry'] == 'welcome') {
+				$url = wurl("site/entry", array('eid' => $bind['eid']));
+			}
+
 			if(empty($bind['icon'])) {
 				$bind['icon'] = 'fa fa-puzzle-piece';
 			}
@@ -249,6 +253,7 @@ function module_save_group_package($package) {
 }
 
 function module_fetch($name) {
+	load()->object('cloudapi');
 	global $_W;
 	$cachekey = cache_system_key(CACHE_KEY_MODULE_INFO, $name);
 	$module = cache_load($cachekey);
@@ -321,11 +326,6 @@ function module_get_all_unistalled($status, $cache = true)  {
 	$status = $status == 'recycle' ? 'recycle' : 'uninstalled';
 	$cloud_api = new CloudApi();
 	$uninstallModules = cache_load(cache_system_key('module:all_uninstall'));
-	if (!is_error($uninstallModules)) {
-		$uninstallModules = $uninstallModules['data'];
-	} else {
-		return $uninstallModules;
-	}
 	if (!$cache && $status == 'uninstalled') {
 		$get_cloud_m_count = $cloud_api->get('site', 'stat', array('module_quantity' => 1), 'json');
 		$cloud_m_count = $get_cloud_m_count['module_quantity'];
@@ -396,6 +396,7 @@ function module_permission_fetch($name) {
 
 function module_uninstall($module_name, $is_clean_rule = false) {
 	global $_W;
+	load()->object('cloudapi');
 	if (empty($_W['isfounder'])) {
 		return error(1, '您没有卸载模块的权限！');
 	}
@@ -410,7 +411,6 @@ function module_uninstall($module_name, $is_clean_rule = false) {
 	if (!empty($module['plugin_list'])) {
 		pdo_delete('modules_plugin', array('main_module' => $module_name));
 	}
-	pdo_delete('modules_recycle', array('modulename' => $module_name));
 
 	pdo_delete('uni_account_modules', array('module' => $module_name));
 	cache_delete(cache_system_key('module:all_uninstall'));
@@ -425,6 +425,7 @@ function module_uninstall($module_name, $is_clean_rule = false) {
 
 function module_execute_uninstall_script($module_name) {
 	global $_W;
+	load()->object('cloudapi');
 	load()->model('cloud');
 	if (empty($_W['isfounder'])) {
 		return error(1, '您没有卸载模块的权限！');
@@ -457,6 +458,11 @@ function module_execute_uninstall_script($module_name) {
 		}
 	}
 	pdo_delete('modules_recycle', array('modulename' => $module_name));
+	$cloudapi = new CloudApi();
+	$recycle_module = $cloudapi->post('cache', 'get', array('key' => cache_system_key('recycle_module:')));
+	$recycle_module = !empty($recycle_module['data']) ? $recycle_module['data'] : array();
+	unset($recycle_module[$module_name]);
+	$cloudapi->post('cache', 'set', array('key' => cache_system_key('recycle_module:'), 'value' => $recycle_module));
 	cache_delete(cache_system_key('module:all_uninstall'));
 	return true;
 }

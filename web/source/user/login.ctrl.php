@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 define('IN_GW', true);
@@ -14,12 +14,12 @@ if (checksubmit() || $_W['isajax']) {
 	_login($_GPC['referer']);
 }
 
-$support_login_types = OAuth2Client::supportLoginType();
-if (in_array($_GPC['login_type'], $support_login_types)) {
+if (in_array($_GPC['login_type'], array('qq', 'wechat'))) {
 	_login($_GPC['referer']);
 }
 
 $setting = $_W['setting'];
+$_GPC['login_type'] = !empty($_GPC['login_type']) ? $_GPC['login_type'] : (!empty($_W['setting']['copyright']['login_type']) ? 'mobile': 'system');
 $login_urls = user_support_urls();
 template('user/login');
 
@@ -34,12 +34,23 @@ function _login($forward = '') {
 		$_GPC['login_type'] = 'system';
 	}
 
-	$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->we7user();
+	if (!empty($_W['user']) && in_array($_GPC['login_type'], array('qq', 'wechat'))) {
+		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->bind();
+	} else {
+		$member = OAuth2Client::create($_GPC['login_type'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appid'], $_W['setting']['thirdlogin'][$_GPC['login_type']]['appsecret'])->login();
+	}
 
+	if (!empty($_W['user'])) {
+		if (is_error($member)) {
+			itoast($member['message'], url('user/profile/bind'), '');
+		} else {
+			itoast('绑定成功', url('user/profile/bind'), '');
+		}
+	}
+	
 	if (is_error($member)) {
 		itoast($member['message'], url('user/login'), '');
 	}
-
 	$record = user_single($member);
 	if (!empty($record)) {
 		if ($record['status'] == USER_STATUS_CHECK || $record['status'] == USER_STATUS_BAN) {
@@ -49,11 +60,15 @@ function _login($forward = '') {
 		$_W['isfounder'] = user_is_founder($record['uid']);
 		$_W['user'] = $record;
 
-		if (empty($_W['isfounder']) || user_is_vice_founder()) {
-			if (!empty($record['endtime']) && $record['endtime'] < TIMESTAMP) {
-				itoast('您的账号有效期限已过，请联系网站管理员解决！', '', '');
+		
+			if (empty($_W['isfounder']) || user_is_vice_founder()) {
+				if (!empty($record['endtime']) && $record['endtime'] < TIMESTAMP) {
+					itoast('您的账号有效期限已过，请联系网站管理员解决！', '', '');
+				}
 			}
-		}
+		
+
+		
 		if (!empty($_W['siteclose']) && empty($_W['isfounder'])) {
 			itoast('站点已关闭，关闭原因：' . $_W['setting']['copyright']['reason'], '', '');
 		}
@@ -73,6 +88,7 @@ function _login($forward = '') {
 		if (empty($forward)) {
 			$forward = user_login_forward($_GPC['forward']);
 		}
+				$forward = check_url_not_outside_link($forward);
 
 		if ($record['uid'] != $_GPC['__uid']) {
 			isetcookie('__uniacid', '', -7 * 86400);
@@ -80,6 +96,7 @@ function _login($forward = '') {
 		}
 		$failed = pdo_get('users_failed_login', array('username' => trim($_GPC['username']), 'ip' => CLIENT_IP));
 		pdo_delete('users_failed_login', array('id' => $failed['id']));
+		user_account_expire_message_record();
 		itoast("欢迎回来，{$record['username']}。", $forward, 'success');
 	} else {
 		if (empty($failed)) {
@@ -87,6 +104,6 @@ function _login($forward = '') {
 		} else {
 			pdo_update('users_failed_login', array('count' => $failed['count'] + 1, 'lastupdate' => TIMESTAMP), array('id' => $failed['id']));
 		}
-		itoast('登录失败，请检查您输入的用户名和密码！', '', '');
+		itoast('登录失败，请检查您输入的账号和密码！', '', '');
 	}
 }

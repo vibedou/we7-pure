@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -12,6 +12,11 @@ load()->object('cloudapi');
 $_W['page']['title'] = '更新缓存 - 设置 - 系统管理';
 
 if (checksubmit('submit', true)) {
+	$cloud_api = new CloudApi();
+	$cloud_cache_key = array(
+		'key' => array(cache_system_key('module:all_uninstall'), cache_system_key('user_modules:' . $_W['uid']))
+	);
+	$cloud_api->post('cache', 'delete', $cloud_cache_key);
 	$account_ticket_cache = cache_read('account:ticket');
 	pdo_delete('core_cache');
 	cache_clean();

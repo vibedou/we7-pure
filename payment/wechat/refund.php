@@ -3,6 +3,7 @@
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
+
 require '../../framework/bootstrap.inc.php';
 load()->web('common');
 $input = file_get_contents('php://input');
@@ -35,6 +36,9 @@ if (!empty($input)) {
 }
 
 $account = pdo_get('account_wechats', array('key' => $wechat_data['appid']));
+if (empty($account)) {
+	$account = pdo_get('account_wxapp', array('key' => $wechat_data['appid']));
+}
 $_W['uniacid'] = $account['uniacid'];
 
 $setting = uni_setting_load('payment', $_W['uniacid']);

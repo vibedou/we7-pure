@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -82,6 +82,7 @@ function wxapp_support_wxapp_modules() {
 	global $_W;
 	load()->model('user');
 	$modules = user_modules($_W['uid']);
+	$wxapp_modules = array();
 	if (!empty($modules)) {
 		foreach ($modules as $module) {
 			if ($module['wxapp_support'] == MODULE_SUPPORT_WXAPP) {
@@ -89,6 +90,10 @@ function wxapp_support_wxapp_modules() {
 			}
 		}
 	}
+	$store_table = table('store');
+	$store_table->searchWithEndtime();
+	$buy_wxapp_modules = $store_table->searchAccountBuyGoods($_W['uniacid'], STORE_TYPE_WXAPP_MODULE);
+	$wxapp_modules = array_merge($buy_wxapp_modules, $wxapp_modules);
 	if (empty($wxapp_modules)) {
 		return array();
 	}
@@ -100,6 +105,7 @@ function wxapp_support_wxapp_modules() {
 	}
 	return $wxapp_modules;
 }
+
 
 
 function wxapp_support_uniacid_modules() {
@@ -239,8 +245,8 @@ function wxapp_update_last_use_version($uniacid, $version_id) {
 				$uniacid => array('uniacid' => $uniacid,'version_id' => $version_id)
 			);
 	}
-	isetcookie('__uniacid', $uniacid);
-	isetcookie('__wxappversionids', json_encode($cookie_val));
+	isetcookie('__uniacid', $uniacid, 7 * 86400);
+	isetcookie('__wxappversionids', json_encode($cookie_val), 7 * 86400);
 	return true;
 }
 
@@ -254,8 +260,26 @@ function wxapp_version($version_id) {
 	}
 
 	$version_info = pdo_get('wxapp_versions', array('id' => $version_id));
-	if (empty($version_info)) {
+	$version_info = wxapp_version_detail_info($version_info);
+	return $version_info;
+}
+
+
+function wxapp_version_by_version($version) {
+	global $_W;
+	$version_info = array();
+	$version = trim($version);
+	if (empty($version)) {
 		return $version_info;
+	}
+	$version_info = pdo_get('wxapp_versions', array('uniacid' => $_W['uniacid'], 'version' => $version));
+	$version_info = wxapp_version_detail_info($version_info);
+	return $version_info;
+}
+
+function wxapp_version_detail_info($version_info) {
+	if (empty($version_info)) {
+		return array();
 	}
 	if (!empty($version_info['modules'])) {
 		$version_info['modules'] = iunserializer($version_info['modules']);
@@ -294,7 +318,7 @@ function wxapp_save_switch($uniacid) {
 		$cache_lastaccount['wxapp'] = $uniacid;
 	}
 	cache_write($cache_key, $cache_lastaccount);
-	isetcookie('__uniacid', $uniacid);
+	isetcookie('__uniacid', $uniacid, 7 * 86400);
 	isetcookie('__switch', $_GPC['__switch'], 7 * 86400);
 	return true;
 }
@@ -419,6 +443,8 @@ function wxapp_code_generate($version_id) {
 	$siteurl = $_W['siteroot'].'app/index.php';
 	if(!empty($account_wxapp_info['appdomain'])) {
 		$siteurl = $account_wxapp_info['appdomain'];
+	}
+	if (!starts_with($siteurl, 'https')) { 		return error(1, '小程序域名必须为https');
 	}
 	$appid = $account_wxapp_info['key'];
 	$siteinfo = array(

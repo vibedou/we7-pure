@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -324,6 +324,10 @@ function site_article($params = array()) {
 			$pars[':pcate'] = $cid;
 			$pars[':ccate'] = ARTICLE_CCATE;
 		}
+	} else {
+		$category_list = pdo_getall('site_category', array('uniacid' => $_W['uniacid'], 'multiid' => $multiid), array(), 'id');
+		$category_list = implode(',', array_keys($category_list));
+		$condition .= " AND pcate IN (". $category_list .") OR ccate IN (". $category_list .") OR pcate = 0 AND ccate = 0";
 	}
 	if ($iscommend == 'true') {
 		$condition .= " AND iscommend = '1'";

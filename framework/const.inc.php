@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 
 defined('IN_IA') or exit('Access Denied');
@@ -125,3 +125,13 @@ define('ARTICLE_CCATE', 0);
 
 define('USER_REGISTER_TYPE_QQ', 1);
 define('USER_REGISTER_TYPE_WECHAT', 2);
+define('USER_REGISTER_TYPE_MOBILE', 3);
+
+define('MESSAGE_ORDER_TYPE', 1);
+define('MESSAGE_ACCOUNT_EXPIRE_TYPE', 2);
+define('MESSAGE_WECHAT_EXPIRE_TYPE', 5);
+define('MESSAGE_WORKORDER_TYPE', 3);
+define('MESSAGE_REGISTER_TYPE', 4);
+
+define('MESSAGE_NOREAD', 1);
+define('MESSAGE_READ', 2);

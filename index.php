@@ -1,8 +1,4 @@
 <?php
-/**
- * [WECHAT 2018]
- * [WECHAT  a free software]
- */
 
 require './framework/bootstrap.inc.php';
 

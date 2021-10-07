@@ -9,9 +9,12 @@ load()->model('account');
 
 $dos = array('display', 'recover', 'delete');
 $do = in_array($do, $dos) ? $do : 'display';
-if ($_W['role'] != ACCOUNT_MANAGE_NAME_OWNER && $_W['role'] != ACCOUNT_MANAGE_NAME_FOUNDER) {
-	itoast('无权限操作！', referer(), 'error');
-}
+
+	if (!in_array($_W['role'], array(ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER))) {
+		itoast('无权限操作！', referer(), 'error');
+	}
+
+
 $_W['page']['title'] = $account_typename . '回收站 - ' . $account_typename;
 
 if ($do == 'display') {
@@ -87,9 +90,12 @@ if($do == 'delete') {
 	$uniacid = intval($_GPC['uniacid']);
 	$acid = intval($_GPC['acid']);
 	$state = permission_account_user_role($_W['uid'], $uniacid);
-	if($state != ACCOUNT_MANAGE_NAME_FOUNDER && $state != ACCOUNT_MANAGE_NAME_OWNER) {
-		itoast('没有权限！', referer(), 'error');
-	}
+	
+		if (!in_array($state, array(ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER))) {
+			itoast('没有权限！', referer(), 'error');
+		}
+	
+	
 	account_delete($acid);
 	itoast('删除成功！', referer(), 'success');
 }

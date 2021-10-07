@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -22,20 +22,6 @@ class StoreModuleSite extends WeModuleSite {
 		return true;
 	}
 
-	public function getTypeName($type) {
-		$sign = array(
-			STORE_TYPE_MODULE => '应用模块',
-			STORE_TYPE_ACCOUNT => '公众号个数',
-			STORE_TYPE_WXAPP => '小程序个数',
-			STORE_TYPE_WXAPP_MODULE => '小程序模块',
-			STORE_TYPE_PACKAGE => '应用权限组',
-			STORE_TYPE_API => '应用访问流量(API)',
-			STORE_TYPE_ACCOUNT_RENEW => '公众号续费',
-			STORE_TYPE_WXAPP_RENEW => '小程序续费'
-		);
-		return $sign[$type];
-	}
-
 	public function payResult($params) {
 		global $_W;
 		if($params['result'] == 'success' && $params['from'] == 'notify') {
@@ -43,14 +29,6 @@ class StoreModuleSite extends WeModuleSite {
 			if(!empty($order)) {
 				$goods = pdo_get('site_store_goods', array('id' => $order['goodsid']));
 				pdo_update('site_store_order', array('type' => 3), array('id' => $params['tid']));
-				if (in_array($goods['type'], array(STORE_TYPE_ACCOUNT_RENEW, STORE_TYPE_WXAPP_RENEW))) {
-					$account_type = $goods['type'] == STORE_TYPE_ACCOUNT_RENEW ? 'uniacid' : 'wxapp';
-					$account_num = $goods['type'] == STORE_TYPE_ACCOUNT_RENEW ? $goods['account_num'] : $goods['wxapp_num'];
-					$account_info = uni_fetch($order[$account_type]);
-					$account_endtime = strtotime('+' . $order['duration'] * $account_num . $goods['unit'], max(TIMESTAMP, $account_info['endtime']));
-					pdo_update('account', array('endtime' => $account_endtime), array('uniacid' => $order[$account_type]));
-					cache_delete("uniaccount:{$order[$account_type]}");
-				}
 				cache_delete(cache_system_key($order['uniacid'] . ':site_store_buy_' . $goods['type']));
 				cache_build_account_modules($order['uniacid']);
 			}
@@ -107,7 +85,6 @@ class StoreModuleSite extends WeModuleSite {
 		$this->storeIsOpen();
 		global $_GPC, $_W;
 		load()->model('module');
-		load()->model('system');
 
 		$operates = array('display', 'change_price', 'delete');
 		$operate = $_GPC['operate'];
@@ -123,11 +100,6 @@ class StoreModuleSite extends WeModuleSite {
 		}
 
 		if ($operate == 'display') {
-			if (user_is_founder($_W['uid']) && !user_is_vice_founder($_W['uid'])) {
-				$message_id = $_GPC['message_id'];
-				system_message_notice_read($message_id);
-			}
-
 			$pindex = max(1, intval($_GPC['page']));
 			$psize = 15;
 
@@ -151,7 +123,7 @@ class StoreModuleSite extends WeModuleSite {
 					$order['createtime'] = date('Y-m-d H:i:s', $order['createtime']);
 					$order['goods_info'] = store_goods_info($order['goodsid']);
 					$order['abstract_amount'] = $order['duration'] * $order['goods_info']['price'];
-					if (!empty($order['goods_info']) && ($order['goods_info']['type'] == STORE_TYPE_MODULE || $order['goods_info']['type'] == STORE_TYPE_WXAPP_MODULE)) {
+					if (!empty($order['goods_info']) && $order['goods_info']['type'] == STORE_TYPE_MODULE) {
 						$order['goods_info']['module_info'] = module_fetch($order['goods_info']['module']);
 					}
 				}
@@ -464,10 +436,7 @@ class StoreModuleSite extends WeModuleSite {
 			if (!empty($user_account) && is_array($user_account)) {
 				foreach ($user_account as $key => $account) {
 					$default_account = uni_fetch($account['uniacid']);
-					if (in_array($goods['type'],  array(STORE_TYPE_MODULE, STORE_TYPE_ACCOUNT_RENEW)) && !in_array($default_account['type'], array(ACCOUNT_TYPE_OFFCIAL_NORMAL, ACCOUNT_TYPE_OFFCIAL_AUTH)) || in_array($goods['type'], array(STORE_TYPE_WXAPP_MODULE, STORE_TYPE_WXAPP_RENEW)) && $default_account['type'] != 4) {
-						unset($user_account[$key]);
-					}
-					if (in_array($goods['type'], array(STORE_TYPE_ACCOUNT_RENEW, STORE_TYPE_WXAPP_RENEW)) && $default_account['endtime'] <= 0) {
+					if ($goods['type'] == STORE_TYPE_MODULE && !in_array($default_account['type'], array(ACCOUNT_TYPE_OFFCIAL_NORMAL, ACCOUNT_TYPE_OFFCIAL_AUTH)) || $goods['type'] == STORE_TYPE_WXAPP_MODULE && $default_account['type'] != 4) {
 						unset($user_account[$key]);
 					}
 					if ($goods['type'] == STORE_TYPE_PACKAGE && !empty($module_groups[$goods['module_group']]['wxapp']) && $default_account['type'] == 4) {
@@ -478,9 +447,7 @@ class StoreModuleSite extends WeModuleSite {
 			reset($user_account);
 			reset($wxapp_account_list);
 			$default_account = current($user_account);
-			$default_account = !empty($_GPC['uniacid']) ? $_GPC['uniacid'] : $default_account['uniacid'];
 			$default_wxapp = current($wxapp_account_list);
-			$default_wxapp = !empty($_GPC['wxapp']) ? $_GPC['wxapp'] : $default_wxapp['uniacid'];
 			if (in_array($goods['type'], array(STORE_TYPE_MODULE, STORE_TYPE_WXAPP_MODULE)) && empty($user_account)) {
 				$type_name = $goods['type'] == STORE_TYPE_MODULE ? '公众号' : '小程序';
 				itoast("您没有可操作的{$type_name}，请先创建{$type_name}后购买模块.", referer(), 'info');
@@ -520,7 +487,7 @@ class StoreModuleSite extends WeModuleSite {
 			}
 			$user_account = table('account')->userOwnedAccount();
 			$goods_info = store_goods_info($goodsid);
-			if (in_array($goods_info['type'], array(STORE_TYPE_PACKAGE, STORE_TYPE_MODULE, STORE_TYPE_WXAPP_MODULE, STORE_TYPE_API, STORE_TYPE_ACCOUNT_RENEW, STORE_TYPE_WXAPP_RENEW))) {
+			if (in_array($goods_info['type'], array(STORE_TYPE_PACKAGE, STORE_TYPE_MODULE, STORE_TYPE_WXAPP_MODULE, STORE_TYPE_API))) {
 				if (empty($uniacid)) {
 					iajax(-1, '请选择公众号！');
 				}
@@ -550,20 +517,7 @@ class StoreModuleSite extends WeModuleSite {
 				$history_order_endtime = pdo_getcolumn('site_store_order', array('goodsid' => $goodsid, 'buyerid' => $_W['uid']), 'max(endtime)');
 				$order['endtime'] = strtotime('+' . $duration . $goods_info['unit'],  max($history_order_endtime, time()));
 			}
-			if (in_array($goods_info['type'], array(STORE_TYPE_WXAPP, STORE_TYPE_WXAPP_RENEW))) {
-				$order['wxapp'] = $order['uniacid'];
-				$order['uniacid'] = 0;
-			}
 			pdo_insert ('site_store_order', $order);
-			$type_name = $this->getTypeName($goods_info['type']);
-			$message_notice_log = array(
-				'message' => $_W['user']['username'] . date("Y-m-d H:i:s") . '在商城购买了' . $type_name . ', 支付金额' . $order['amount'],
-				'uid' => $_W['uid'],
-				'sign' => $orderid,
-				'type' => MESSAGE_ORDER_TYPE,
-				'create_time' => TIMESTAMP
-			);
-			pdo_insert('message_notice_log', $message_notice_log);
 			$store_orderid = pdo_insertid();
 			$pay_log = array(
 				'type' => $_GPC['type'],
@@ -580,7 +534,6 @@ class StoreModuleSite extends WeModuleSite {
 		if ($operate == 'pay_order') {
 			$orderid = intval ($_GPC['orderid']);
 			$order = pdo_get ('site_store_order', array ('id' => $orderid));
-			$goods = pdo_get ('site_store_goods', array ('id' => $order['goodsid']));
 			if (empty($order)) {
 				itoast ('订单不存在', referer (), 'info');
 			}
@@ -591,14 +544,6 @@ class StoreModuleSite extends WeModuleSite {
 				if ($order['amount'] == 0) {
 					pdo_update('site_store_order', array('type' => 3), array('id' => $order['id']));
 					pdo_update('core_paylog', array('status' => 1), array('uniontid' => $order['orderid']));
-					if (in_array($goods['type'], array(STORE_TYPE_ACCOUNT_RENEW, STORE_TYPE_WXAPP_RENEW))) {
-						$account_type = $goods['type'] == STORE_TYPE_ACCOUNT_RENEW ? 'uniacid' : 'wxapp';
-						$account_num = $goods['type'] == STORE_TYPE_ACCOUNT_RENEW ? $goods['account_num'] : $goods['wxapp_num'];
-						$account_info = uni_fetch($order[$account_type]);
-						$account_endtime = strtotime('+' . $order['duration'] * $account_num . $goods['unit'], max(TIMESTAMP, $account_info['endtime']));
-						pdo_update('account', array('endtime' => $account_endtime), array('uniacid' => $order[$account_type]));
-						cache_delete("uniaccount:{$order[$account_type]}");
-					}
 					cache_delete(cache_system_key($order['uniacid'] . ':site_store_buy_modules'));
 					cache_build_account_modules($order['uniacid']);
 					itoast('支付成功!', $this->createWebUrl('orders', array('direct' => 1)), 'success');
@@ -606,6 +551,7 @@ class StoreModuleSite extends WeModuleSite {
 			}
 			$setting = setting_load ('store_pay');
 
+			$goods = pdo_get ('site_store_goods', array ('id' => $order['goodsid']));
 			$core_paylog = pdo_get('core_paylog', array('module' => 'store', 'status' => 0, 'module' => 'store', 'uniontid' => $order['orderid'], 'tid' => $order['id']));
 			if ($core_paylog['type'] == 'wechat') {
 				$wechat_setting = $setting['store_pay']['wechat'];
@@ -683,18 +629,6 @@ class StoreModuleSite extends WeModuleSite {
 						'url' => $this->createWebUrl('goodsbuyer', array('direct' => 1,  'type' => STORE_TYPE_PACKAGE)),
 						'icon' => 'wi wi-appjurisdiction',
 						'type' => STORE_TYPE_PACKAGE,
-					),
-					'store_goods_account_renew' => array(
-						'title' => '公众号续费',
-						'url' => $this->createWebUrl('goodsbuyer', array('direct' => 1,  'type' => STORE_TYPE_ACCOUNT_RENEW)),
-						'icon' => 'wi wi-appjurisdiction',
-						'type' => STORE_TYPE_ACCOUNT_RENEW,
-					),
-					'store_goods_wxapp_renew' => array(
-						'title' => '小程序续费',
-						'url' => $this->createWebUrl('goodsbuyer', array('direct' => 1,  'type' => STORE_TYPE_WXAPP_RENEW)),
-						'icon' => 'wi wi-appjurisdiction',
-						'type' => STORE_TYPE_WXAPP_RENEW,
 					),
 				),
 			),

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 load()->func('communication');
 load()->model('attachment');
@@ -10,13 +10,13 @@ $dos = array('display', 'save', 'test_setting');
 $do = in_array($do, $dos) ? $do : 'display';
 $_W['page']['title'] = '远程附件 - 公众号选项';
 
-$remote = $_W['setting']['remote'];
+$remote = $_W['setting']['remote_complete_info'][$_W['uniacid']];
 if ($do == 'save'){
 	$remote_data = array(
 		'type' => $_GPC['type'],
 		'qiniu' => array(
 			'accesskey' => $_GPC['qiniu']['accesskey'],
-			'secretkey' => strexists($_GPC['qiniu']['secretkey'], '*') ? $remote[$_W['uniacid']]['qiniu']['secretkey'] : trim($_GPC['qiniu']['secretkey']),
+			'secretkey' => strexists($_GPC['qiniu']['secretkey'], '*') ? $remote['qiniu']['secretkey'] : trim($_GPC['qiniu']['secretkey']),
 			'bucket' => $_GPC['qiniu']['bucket'],
 			'url' => $_GPC['qiniu']['url'],
 		)
@@ -42,15 +42,15 @@ if ($do == 'save'){
 			itoast ($message, referer (), 'info');
 		}
 	}
-	$remote[$_W['uniacid']] = $remote_data;
-	setting_save($remote, 'remote');
+	$_W['setting']['remote_complete_info'][$_W['uniacid']] = $remote_data;
+	setting_save($_W['setting']['remote_complete_info'], 'remote');
 	itoast('保存成功', '', 'success');
 }
 
 if ($do == 'test_setting') {
 	$type = $_GPC['type'];
 	if ($type == ATTACH_QINIU) {
-		$_GPC['secretkey'] = strexists($_GPC['secretkey'], '*') ? $remote[$_W['uniacid']]['qiniu']['secretkey'] : $_GPC['secretkey'];
+		$_GPC['secretkey'] = strexists($_GPC['secretkey'], '*') ? $remote['qiniu']['secretkey'] : $_GPC['secretkey'];
 		$auth= attachment_qiniu_auth(trim($_GPC['accesskey']), trim($_GPC['secretkey']), trim($_GPC['bucket']));
 		if (is_error($auth)) {
 			iajax(-1, '配置失败，请检查配置。注：请检查存储区域是否选择的是和bucket对应<br/>的区域', '');

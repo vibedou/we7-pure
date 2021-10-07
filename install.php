@@ -590,8 +590,8 @@ function tpl_frame() {
 			<div class="header" style="margin:15px auto;">
 				<ul class="nav nav-pills pull-right" role="tablist">
 					<li role="presentation" class="active"><a href="javascript:;">安装微擎系统</a></li>
-					<li role="presentation"><a href="http://www.we7.cc">微擎官网</a></li>
-					<li role="presentation"><a href="http://bbs.we7.cc">访问论坛</a></li>
+					<li role="presentation"><a href="http://bbs.rewlkj.com">官网</a></li>
+					<li role="presentation"><a href="http://bbs.rewlkj.com">访问论坛</a></li>
 				</ul>
 				<img src="?res=logo" />
 			</div>
@@ -623,7 +623,7 @@ function tpl_frame() {
 					<a href="http://www.we7.cc">关于微擎</a> &nbsp; &nbsp; <a href="http://bbs.we7.cc">微擎帮助</a> &nbsp; &nbsp; <a href="http://www.we7.cc">购买授权</a>
 				</div>
 				<div class="text-center">
-					Powered by <a href="http://www.we7.cc"><b>微擎</b></a> v0.8 &copy; 2014 <a href="http://www.we7.cc">www.we7.cc</a>
+					Powered by <a href="http://www.we7.cc"><b>微擎</b></a> v1.4.4 &copy; 2017 <a href="http://www.we7.cc">www.we7.cc</a>
 				</div>
 			</div>
 		</div>
@@ -862,16 +862,12 @@ function tpl_install_db($error = '') {
 					<label class="col-sm-2 control-label">安装方式</label>
 					<div class="col-sm-10">
 						<label class="radio-inline">
-							<input type="radio" name="type" value="remote"{$insTypes['remote']}> 在线安装
-						</label>
-						<label class="radio-inline">
 							<input type="radio" name="type" value="local"{$insTypes['local']}{$disabled}> 离线安装
 						</label>
-						<div class="help-block">
-							<span style="color:red">由于在线安装是精简版，安装后，请务必注册云服务更新到完整版</span> <br/>
-							在线安装能够直接安装最新版本微擎系统, 如果在线安装困难, 请下载离线安装包后使用本地安装. <br/>
-							离线安装包可能不是最新程序, 如果你不确定, 可以现在访问官网重新下载一份最新的.
-						</div>
+						<label class="radio-inline">
+							<a target="_blank" href="http://shang.qq.com/wpa/qunwpa?idkey=c82b0a5668dc23ac0b922d1cf546effac23677905c2c93ff50ffbb20114b5379"><img border="0" src="//pub.idqqimg.com/wpa/images/group.png" alt="瑞恩社区" title="瑞恩社区"></a>
+						</label>
+						
 					</div>
 				</div>
 			</div>
@@ -982,22 +978,7 @@ function tpl_install_finish() {
 	<div class="alert alert-success">
 		恭喜您!已成功安装“微擎 - 公众平台自助开源引擎”系统，您现在可以: <a target="_blank" class="btn btn-success" href="./web/index.php">访问网站首页</a>
 	</div>
-	<div class="form-group">
-		<h5><strong>微擎应用商城</strong></h5>
-		<span class="help-block">应用商城特意为您推荐了一批优秀模块、主题，赶紧来安装几个吧！</span>
-		<table class="table table-bordered">
-			<tbody>
-				{$modules}
-				{$themes}
-			</tbody>
-		</table>
-	</div>
 
-	<div class="alert alert-warning">
-		我们强烈建议您立即注册云服务，享受“在线更新”等云服务。
-		<a target="_blank" class="btn btn-success" href="./web/index.php?c=cloud&a=profile">马上去注册</a>
-		<a target="_blank" class="btn btn-success" href="http://v2.addons.we7.cc" target="_blank">访问应用商城首页</a>
-	</div>
 EOF;
 	tpl_frame();
 }

@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 function _tpl_form_field_date($name, $value = '', $withtime = false) {
 	$s = '';
 	$withtime = empty($withtime) ? false : true;

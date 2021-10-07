@@ -57,24 +57,11 @@
 			</td>
 		</tr>
 		<tr>
-			<td class="table-label">月访问总次数</td>
-			<td ng-if="account.highest_visit"><span ng-bind="account.highest_visit"></span><span class="color-gray"> 次 / 月</span></td>
-			<td ng-if="!account.highest_visit">不限次数</span></td>
-			<td>
-				{if user_is_founder($_W['uid'])}
-				<div class="link-group"><a href="javascript:;" data-toggle="modal" data-target="#visit" ng-click="editInfo('highest_visit', account.highest_visit)">修改</a></div>
-				{/if}
-			</td>
-		</tr>
-		<tr>
 			<td class="table-label">到期时间</td>
 			<td><span ng-bind="account.end"></span><span class="color-gray">（随该公众号主管理员的到期时间，未设置主管理员时默认为创始人）</span></td>
 			<td>
 				<div class="link-group" ng-if="founder || owner">
 					<a href="javascript:;" data-toggle="modal" data-target="#endtype" ng-click="editInfo('endtype', account.endtype)">修改</a>
-					{if $account['endtime'] > 0}
-					<a href="{php echo url('site/entry/goodsbuyer', array('direct' => 1, 'm' => 'store', 'type' => STORE_TYPE_ACCOUNT_RENEW))}">续费</a>
-					{/if}
 				</div>
 			</td>
 		</tr>
@@ -182,26 +169,6 @@
 				</div>
 				<div class="modal-footer">
 					<button type="button" class="btn btn-primary" data-dismiss="modal" ng-click="httpChange('endtime')">确定</button>
-					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="modal fade" id="visit" tabindex="-1" role="dialog" aria-hidden="true">
-		<div class="we7-modal-dialog modal-dialog we7-form">
-			<div class="modal-content">
-				<div class="modal-header">
-					<button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
-					<div class="modal-title">修改访问总次数（单位：月）</div>
-				</div>
-				<div class="modal-body">
-					<div class="form-group">
-						<input type="number" step="1" ng-model="middleAccount.highest_visit" class="form-control" placeholder="每月访问总次数" />
-						<span class="help-block">设置为0，表示无任何限制</span>
-					</div>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-primary" data-dismiss="modal" ng-click="httpChange('highest_visit')">确定</button>
 					<button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
 				</div>
 			</div>
@@ -368,19 +335,19 @@
 </div>
 <script>
 	angular.module('accountApp').value('config', {
-				founder : {if $_W['isfounder']}true{else}false{/if},
-			owner : {if $state == 'owner'}true{else}false{/if},
+		founder : {if $_W['isfounder']}true{else}false{/if},
+		owner : {if $state == 'owner'}true{else}false{/if},
 		account: {php echo !empty($account) ? json_encode($account) : 'null'},
 		uniaccount: {php echo !empty($uniaccount) ? json_encode($uniaccount) : 'null'},
 		headimgsrc: "{php echo $headimgsrc}",
-				qrcodeimgsrc: "{php echo $qrcodeimgsrc}",
-				authstate: "{php echo $_W['setting']['platform']['authstate']}",
-				authurl: {php echo !empty($authurl) ? json_encode($authurl) : 'null'},
+		qrcodeimgsrc: "{php echo $qrcodeimgsrc}",
+		authstate: "{php echo $_W['setting']['platform']['authstate']}",
+		authurl: {php echo !empty($authurl) ? json_encode($authurl) : 'null'},
 		links: {
 			basePost: "{php echo url('account/post/base', array('acid' => $acid, 'uniacid' => $uniacid))}",
-					siteroot: "{php echo $_W['siteroot']}",
+			siteroot: "{php echo $_W['siteroot']}",
 		},
 	});
-		angular.bootstrap($('#js-account-manage-base'), ['accountApp']);
+	angular.bootstrap($('#js-account-manage-base'), ['accountApp']);
 </script>
 {template 'common/footer'}

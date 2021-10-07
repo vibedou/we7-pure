@@ -1,9 +1,5 @@
 <?php
 
-/**
- * [WECHAT 2018]
- * [WECHAT  a free software]
- */
 function cache_build_template() {
 	load()->func('file');
 	rmdirs(IA_ROOT . '/data/tpl', true);

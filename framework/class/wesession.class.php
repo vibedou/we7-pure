@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 class WeSession implements SessionHandlerInterface {
 	
 	public static $uniacid;

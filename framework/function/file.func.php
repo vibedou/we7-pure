@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -99,7 +99,7 @@ function rmdirs($path, $clean = false) {
 }
 
 
-function file_upload($file, $type = 'image', $name = '') {
+function file_upload($file, $type = 'image', $name = '', $compress = false) {
 	$harmtype = array('asp', 'php', 'jsp', 'js', 'css', 'php3', 'php4', 'php5', 'ashx', 'aspx', 'exe', 'cgi');
 	if (empty($file)) {
 		return error(-1, '没有上传内容');
@@ -137,6 +137,11 @@ function file_upload($file, $type = 'image', $name = '') {
 	if (!empty($limit) && $limit * 1024 < filesize($file['tmp_name'])) {
 		return error(-4, "上传的文件超过大小限制，请上传小于 {$limit}k 的文件");
 	}
+
+	if ($type == 'image' && $compress) {
+				file_image_quality($file['tmp_name'], $file['tmp_name'], $ext);
+	}
+
 	$result = array();
 	if (empty($name) || $name == 'auto') {
 		$uniacid = intval($_W['uniacid']);
@@ -174,7 +179,11 @@ function file_wechat_upload($file, $type = 'image', $name = '') {
 	if (in_array(strtolower($ext), $harmtype)) {
 		return error(-3, '不允许上传此类文件');
 	}
-	
+
+	if($type == 'image') {
+				file_image_quality($file['tmp_name'], $file['tmp_name'], $ext);
+	}
+
 	$result = array();
 	if (empty($name) || $name == 'auto') {
 		$uniacid = intval($_W['uniacid']);
@@ -707,4 +716,28 @@ function file_is_image($url) {
 }
 
 
+function file_image_quality($src, $to_path, $ext) {
+	global $_W;
+		if (!function_exists('gd_info')) {
+		return;
+	}
+		$quality = intval($_W['setting']['upload']['image']['zip_percentage']);
+	if ($quality <= 0 || $quality >= 100) {
+		return ;
+	}
+	
+		if (filesize($src) > 5120) {
+		return ;
+	}
 
+	
+	$resource = null;
+	switch ($ext) {
+		case 'jpg' : $quality = intval(0.75*$quality); $resource = imagecreatefromjpeg($src);  imagejpeg($resource, $to_path, $quality);  break;
+		case 'jpeg': $quality = intval(0.75*$quality); $resource = imagecreatefromjpeg($src); imagejpeg($resource, $to_path, $quality);  break;
+		case 'png' : $quality = round(abs((100-$quality)/11.111111)); $resource = imagecreatefrompng($src); imagepng($resource, $to_path, $quality); break;
+	}
+	if ($resource) {
+		imagedestroy($resource);
+	}
+}

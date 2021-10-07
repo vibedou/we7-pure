@@ -1,7 +1,7 @@
 <?php
 /**
- * [WECHAT 2018]
- * [WECHAT  a free software]
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -122,14 +122,4 @@ function system_template_ch_name() {
 		'classical' => '经典',
 	);
 	return $result;
-}
-
-
-function system_message_notice_read($id) {
-	$id = intval($id);
-	if (empty($id)) {
-		return true;
-	}
-	pdo_update('message_notice_log', array('is_read' => MESSAGE_READ), array('id' => $id));
-	return true;
 }
