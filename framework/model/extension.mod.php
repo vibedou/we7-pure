@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 function ext_module_convert($manifest) {
 	if (!empty($manifest['platform']['supports'])) {
 		$app_support = in_array('app', $manifest['platform']['supports']) ? 2 : 1;

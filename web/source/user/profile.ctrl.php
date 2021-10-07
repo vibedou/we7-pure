@@ -73,7 +73,7 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 			break;
 		case 'username':
 			$founders = explode(',', $_W['config']['setting']['founder']);
-			if (in_array($uid, $founders)) {
+			if (in_array($uid, $founders) && !in_array($_W['uid'], $founders)) {
 				iajax(1, '用户名不可与网站创始人同名！', '');
 			}
 			$username = trim($_GPC['username']);
@@ -95,7 +95,7 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 			break;
 		case 'password':
 			if ($_GPC['newpwd'] !== $_GPC['renewpwd']) iajax(2, '两次密码不一致！', '');
-			if (!$_W['isfounder']) {
+			if (!$_W['isfounder'] && empty($user['register_type'])) {
 				$pwd = user_hash($_GPC['oldpwd'], $user['salt']);
 				if ($pwd != $user['password']) iajax(3, '原密码不正确！', '');
 			}

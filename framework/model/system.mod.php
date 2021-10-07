@@ -123,3 +123,13 @@ function system_template_ch_name() {
 	);
 	return $result;
 }
+
+
+function system_message_notice_read($id) {
+	$id = intval($id);
+	if (empty($id)) {
+		return true;
+	}
+	pdo_update('message_notice_log', array('is_read' => MESSAGE_READ), array('id' => $id));
+	return true;
+}

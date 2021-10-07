@@ -65,16 +65,22 @@ $auth = sha1($sl . $paylog['uniacid'] . $_W['config']['setting']['authkey']);
 if($auth != $_GPC['auth']) {
 	exit('参数传输错误.');
 }
-$host = $jueqiymf['site'];$uid = $paylog['module'];	
+$host = $jueqiymf['url'];
+$uid = $paylog['module'];	
 $selfOrdernum = $params['tid'];
 $openId = $_W['fans']['from_user'];
 
-$customerId = $jueqiymf['customerid'];$money = $params['fee'];
+$customerId = $jueqiymf['mchid'];
+$money = $params['fee'];
 ksort($params, SORT_STRING);
 $string1 = '';
 foreach ($params as $k => $v) {
 	$string1 .= "&{$k}={$v}";
 }
-$notifyUrl =base64_encode(urlencode(($_W['siteroot'] . '/payment/jueqiymf/notify.php?1=1'.$string1)));$successUrl =base64_encode(urlencode(($_W['siteroot'] . '/payment/jueqiymf/pay.php?i='.$_W['uniacid'].'&done=1'.$string1)));$goodsName=$params['title'];$url=$host.'/index.php?s=/Home/linewq/m_pay';$url=$url.'/selfOrdernum/'.$selfOrdernum.'/openId/'.$openId.'/customerId/'.$customerId.'/money/'.$money.'/notifyUrl/'.$notifyUrl.'/successUrl/'.$successUrl.'/uid/'.$uid.'/goodsName/'.$goodsName.'/remark/'.$remark;
+$notifyUrl =base64_encode(urlencode(($_W['siteroot'] . '/payment/jueqiymf/notify.php?1=1'.$string1)));
+$successUrl =base64_encode(urlencode(($_W['siteroot'] . '/payment/jueqiymf/pay.php?i='.$_W['uniacid'].'&done=1'.$string1)));
+$goodsName=$params['title'];
+$url=$host.'/index.php?s=/Home/linewq/m_pay';
+$url=$url.'/selfOrdernum/'.$selfOrdernum.'/openId/'.$openId.'/customerId/'.$customerId.'/money/'.$money.'/notifyUrl/'.$notifyUrl.'/successUrl/'.$successUrl.'/uid/'.$uid.'/goodsName/'.$goodsName.'/remark/'.$remark;
 header('location:'.$url);
 exit;

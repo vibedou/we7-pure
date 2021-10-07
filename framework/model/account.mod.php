@@ -5,80 +5,6 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
-function uni_user_account_permission($uid = 0) {
-	global $_W;
-	$uid = intval($uid);
-	if ($uid <= 0) {
-		$user = $_W['user'];
-	} else {
-		load()->model('user');
-		$user = user_single($uid);
-	}
-	if (user_is_vice_founder($user['uid']) && empty($uid)) {
-		$role = ACCOUNT_MANAGE_NAME_VICE_FOUNDER;
-		$group = pdo_get('users_founder_group', array('id' => $user['groupid']));
-		$group_num = uni_owner_account_nums($user['uid'], $role);
-		$uniacid_limit = max((intval($group['maxaccount']) - $group_num['account_num']), 0);
-		$wxapp_limit = max((intval($group['maxwxapp']) - $group_num['wxapp_num']), 0);
-	} else {
-		$role = ACCOUNT_MANAGE_NAME_OWNER;
-		$group = pdo_get('users_group', array('id' => $user['groupid']));
-		$group_num = uni_owner_account_nums($user['uid'], $role);
-		$uniacid_limit = max((intval($group['maxaccount']) - $group_num['account_num']), 0);
-		$wxapp_limit = max((intval($group['maxwxapp']) - $group_num['wxapp_num']), 0);
-		if (empty($_W['isfounder'])) {
-			if (!empty($user['owner_uid'])) {
-				$role = ACCOUNT_MANAGE_NAME_VICE_FOUNDER;
-				$group_id = pdo_getcolumn('users', array('uid' => $user['owner_uid']), 'groupid');
-				$group_vice = pdo_get('users_founder_group', array('id' => $group_id));
-				$account_vice_num = uni_owner_account_nums($user['owner_uid'], $role);
-
-				$uniacid_limit_vice = max((intval($group_vice['maxaccount']) - $account_vice_num['account_num']), 0);
-				$wxapp_limit_vice = max((intval($group_vice['maxwxapp']) - $account_vice_num['wxapp_num']), 0);
-
-				$uniacid_limit = min($uniacid_limit, $uniacid_limit_vice);
-				$wxapp_limit = min($wxapp_limit, $wxapp_limit_vice);
-
-				$group['maxaccount'] = min(intval($group['maxaccount']), intval($group_vice['maxaccount']));
-				$group['maxwxapp'] = min(intval($group['maxwxapp']), intval($group_vice['maxwxapp']));
-			}
-		}
-	}
-	$data = array(
-		'group_name' => $group['name'],
-		'vice_group_name' => $group_vice['name'],
-		'maxaccount' => $group['maxaccount'],
-		'uniacid_num' => $group_num['account_num'],
-		'uniacid_limit' => $uniacid_limit,
-		'maxwxapp' => $group['maxwxapp'],
-		'wxapp_num' => $group_num['wxapp_num'],
-		'wxapp_limit' => $wxapp_limit,
-	);
-	return $data;
-}
-
-function uni_create_permission($uid, $type = ACCOUNT_TYPE_OFFCIAL_NORMAL) {
-	$groupid = pdo_fetchcolumn('SELECT groupid FROM ' . tablename('users') . ' WHERE uid = :uid', array(':uid' => $uid));
-	$groupdata = pdo_fetch('SELECT maxaccount, maxsubaccount, maxwxapp FROM ' . tablename('users_group') . ' WHERE id = :id', array(':id' => $groupid));
-	$list = pdo_fetchall('SELECT d.type, count(*) AS count FROM (SELECT u.uniacid, a.default_acid FROM ' . tablename('uni_account_users') . ' as u RIGHT JOIN '. tablename('uni_account').' as a  ON a.uniacid = u.uniacid  WHERE u.uid = :uid AND u.role = :role ) AS c LEFT JOIN '.tablename('account').' as d ON c.default_acid = d.acid WHERE d.isdeleted = 0 GROUP BY d.type', array(':uid' => $uid, ':role' => 'owner'));
-	foreach ($list as $item) {
-		if ($item['type'] == ACCOUNT_TYPE_APP_NORMAL) {
-			$wxapp_num = $item['count'];
-		} else {
-			$account_num = $item['count'];
-		}
-	}
-		if ($type == ACCOUNT_TYPE_OFFCIAL_NORMAL || $type == ACCOUNT_TYPE_OFFCIAL_AUTH) {
-		if ($account_num >= $groupdata['maxaccount']) {
-			return error('-1', '您所在的用户组最多只能创建' . $groupdata['maxaccount'] . '个主公众号');
-		}
-	} elseif ($type == ACCOUNT_TYPE_APP_NORMAL) {
-		if ($wxapp_num >= $groupdata['maxwxapp']) {
-			return error('-1', '您所在的用户组最多只能创建' . $groupdata['maxwxapp'] . '个小程序');
-		}
-	}
-	return true;
-}
 
 function uni_owned($uid = 0, $is_uni_fetch = true) {
 	global $_W;
@@ -217,7 +143,7 @@ function uni_site_store_buy_goods($uniacid, $type = STORE_TYPE_MODULE) {
 	} else {
 		$site_store_buy_goods = $store_table->searchAccountBuyGoods($uniacid, $type);
 		$setting = uni_setting_load('statistics', $uniacid);
-		$use_number = intval($setting['statistics']['use']);
+		$use_number = isset($setting['statistics']['use']) ? intval($setting['statistics']['use']) : 0;
 		$site_store_buy_goods = $site_store_buy_goods - $use_number;
 	}
 	cache_write($cachekey, $site_store_buy_goods);
@@ -487,7 +413,9 @@ function uni_setting_save($name, $value) {
 		pdo_insert('uni_settings', array($name => $value, 'uniacid' => $_W['uniacid']));
 	}
 	$cachekey = "unisetting:{$_W['uniacid']}";
+	$account_cachekey = "uniaccount:{$_W['uniacid']}";
 	cache_delete($cachekey);
+	cache_delete($account_cachekey);
 	return true;
 }
 
@@ -502,7 +430,7 @@ function uni_setting_load($name = '', $uniacid = 0) {
 		if (!empty($unisetting)) {
 			$serialize = array('site_info', 'stat', 'oauth', 'passport', 'uc', 'notify',
 				'creditnames', 'default_message', 'creditbehaviors', 'payment',
-				'recharge', 'tplnotice', 'mcplugin', 'statistics');
+				'recharge', 'tplnotice', 'mcplugin', 'statistics', 'bind_domain');
 			foreach ($unisetting as $key => &$row) {
 				if (in_array($key, $serialize) && !empty($row)) {
 					$row = (array)iunserializer($row);
@@ -579,51 +507,6 @@ function uni_user_account_role($uniacid, $uid, $role) {
 	return pdo_insert('uni_account_users', $vice_account);
 }
 
-
-function uni_permission($uid = 0, $uniacid = 0) {
-	global $_W;
-	load()->model('user');
-	$role = '';
-	$uid = empty($uid) ? $_W['uid'] : intval($uid);
-
-	if (user_is_founder($uid) && !user_is_vice_founder($uid)) {
-		return ACCOUNT_MANAGE_NAME_FOUNDER;
-	}
-
-	if (user_is_vice_founder($uid)) {
-		return ACCOUNT_MANAGE_NAME_VICE_FOUNDER;
-	}
-
-	if (!empty($uniacid)) {
-		$role = pdo_getcolumn('uni_account_users', array('uid' => $uid, 'uniacid' => $uniacid), 'role');
-		if ($role == ACCOUNT_MANAGE_NAME_OWNER) {
-			$role = ACCOUNT_MANAGE_NAME_OWNER;
-		} elseif ($role == ACCOUNT_MANAGE_NAME_VICE_FOUNDER) {
-			$role = ACCOUNT_MANAGE_NAME_VICE_FOUNDER;
-		} elseif ($role == ACCOUNT_MANAGE_NAME_MANAGER) {
-			$role = ACCOUNT_MANAGE_NAME_MANAGER;
-		} elseif ($role == ACCOUNT_MANAGE_NAME_OPERATOR) {
-			$role = ACCOUNT_MANAGE_NAME_OPERATOR;
-		} elseif ($role == ACCOUNT_MANAGE_NAME_CLERK) {
-			$role = ACCOUNT_MANAGE_NAME_CLERK;
-		}
-	} else {
-		$roles = pdo_getall('uni_account_users', array('uid' => $uid), array('role'), 'role');
-		$roles = array_keys($roles);
-		if (in_array(ACCOUNT_MANAGE_NAME_VICE_FOUNDER, $roles)) {
-			$role = ACCOUNT_MANAGE_NAME_VICE_FOUNDER;
-		} elseif (in_array(ACCOUNT_MANAGE_NAME_OWNER, $roles)) {
-			$role = ACCOUNT_MANAGE_NAME_OWNER;
-		} elseif (in_array(ACCOUNT_MANAGE_NAME_MANAGER, $roles)) {
-			$role = ACCOUNT_MANAGE_NAME_MANAGER;
-		} elseif (in_array(ACCOUNT_MANAGE_NAME_OPERATOR, $roles)) {
-			$role = ACCOUNT_MANAGE_NAME_OPERATOR;
-		} elseif (in_array(ACCOUNT_MANAGE_NAME_CLERK, $roles)) {
-			$role = ACCOUNT_MANAGE_NAME_CLERK;
-		}
-	}
-	return $role;
-}
 
 function uni_user_see_more_info($user_type, $see_more = false) {
 	global $_W;
@@ -1055,32 +938,11 @@ function uni_account_member_fields($uniacid) {
 	return $account_member_fields;
 }
 
-if (function_exists('cache_system_key')) {
-	function cache_system_key($cache_key) {
-		$args = func_get_args();
-		switch (func_num_args()) {
-			case 1:
-				break;
-			case 2:
-				$cache_key = sprintf($cache_key, $args[1]);
-				break;
-			case 3:
-				$cache_key = sprintf($cache_key, $args[1], $args[2]);
-				break;
-			case 4:
-				$cache_key = sprintf($cache_key, $args[1], $args[2], $args[3]);
-				break;
-			case 5:
-				$cache_key = sprintf($cache_key, $args[1], $args[2], $args[3], $args[4]);
-				break;
-			case 6:
-				$cache_key = sprintf($cache_key, $args[1], $args[2], $args[3], $args[4], $args[5]);
-				break;
-		}
-		$cache_key = 'we7:' . $cache_key;
-		if (strlen($cache_key) > CACHE_KEY_LENGTH) {
-			trigger_error('Cache name is over the maximum length');
-		}
-		return $cache_key;
-	}
+
+
+function uni_account_global_oauth() {
+	load()->model('setting');
+	$oauth = setting_load('global_oauth');
+	$oauth = !empty($oauth['global_oauth']) ? $oauth['global_oauth'] : '';
+	return $oauth;
 }

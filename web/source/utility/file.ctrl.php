@@ -27,7 +27,9 @@ $type  =  $_GPC['upload_type'];$type = in_array($type, array('image','audio','vi
 $option = array();
 $option = array_elements(array('uploadtype', 'global', 'dest_dir'), $_POST);
 $option['width'] = intval($option['width']);
-$option['global'] = $_GPC['global'];if (!empty($option['global']) && empty($_W['isfounder'])) {
+$option['global'] = $_GPC['global'];
+
+if (!empty($option['global']) && empty($_W['isfounder'])) {
 	$result['message'] = '没有向 global 文件夹上传文件的权限.';
 	die(json_encode($result));
 }
@@ -52,7 +54,6 @@ $uniacid = intval($_W['uniacid']);
 if(isset($_GPC['uniacid'])) { 	$requniacid = intval($_GPC['uniacid']);
 	attachment_reset_uniacid($requniacid);	$uniacid = intval($_W['uniacid']);
 }
-
 
 if (!empty($option['global'])) {
 	$setting['folder'] = "{$type}s/global/";
@@ -131,8 +132,11 @@ if ($do == 'upload') {
 	$ext = strtolower($ext);
 	$size = intval($_FILES['file']['size']);
 	$originname = $_FILES['file']['name'];
+
 	$filename = file_random_name(ATTACHMENT_ROOT . '/' . $setting['folder'], $ext);
+
 	$file = file_upload($_FILES['file'], $type, $setting['folder'] . $filename);
+
 	if (is_error($file)) {
 		$result['message'] = $file['message'];
 		die(json_encode($result));
@@ -180,6 +184,9 @@ if ($do == 'fetch' || $do == 'upload') {
 	} else {
 		$size = filesize($fullname);
 		$info['size'] = sizecount($size);
+	}
+	if (!empty($_W['setting']['remote'][$_W['uniacid']]['type'])) {
+		$_W['setting']['remote'] = $_W['setting']['remote'][$_W['uniacid']];
 	}
 	if (!empty($_W['setting']['remote']['type'])) {
 		$remotestatus = file_remote_upload($pathname);
@@ -506,7 +513,7 @@ if ($do == 'module') {
 	$enable_modules = array();
 	$installedmodulelist = uni_modules(false);
 	foreach ($installedmodulelist as $k => $value) {
-		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '若晨社区'));
+		$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '维吧社区'));
 	}
 	foreach ($installedmodulelist as $name => $module) {
 		if ($module['issystem']) {
@@ -588,6 +595,7 @@ if ($do == 'image') {
 	} else {
 		$page = $_GPC['page'];
 		$page_index = max(1, $page);
+		$conditions['uniacid'] = $uniacid;
 		$conditions['type'] = 'image';
 		$conditions['module_upload_dir'] = $module_upload_dir;
 		$material_list = pdo_getslice('wechat_attachment', $conditions, array($page_index, $page_size), $total, array(), '', 'createtime DESC');

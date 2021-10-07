@@ -10,6 +10,19 @@ require IA_ROOT . '/web/common/bootstrap.sys.inc.php';
 load()->web('common');
 load()->web('template');
 load()->func('file');
+load()->model('account');
+load()->model('setting');
+load()->model('user');
+
+$state = urldecode($_GPC['state']);
+if (!empty($state)) {
+	$login_type = explode('=', $state);
+	if (in_array($login_type[1], array('qq', 'wechat'))) {
+		$controller = 'user';
+		$action = 'login';
+		$_GPC['login_type'] = $login_type[1];
+	}
+}
 
 if (empty($_W['isfounder']) && !empty($_W['user']) && ($_W['user']['status'] == USER_STATUS_CHECK || $_W['user']['status'] == USER_STATUS_BAN)) {
 	message('您的账号正在审核或是已经被系统禁止，请联系网站管理员解决！');
@@ -91,9 +104,7 @@ if ($_W['role'] != ACCOUNT_MANAGE_NAME_FOUNDER && version_compare($_W['setting']
 			itoast('', url('wxapp/display'), 'info');
 		}
 	}
-	if (function_exists('permission_build')) {
-		$acl = permission_build();
-	}
+	$acl = permission_build();
 	if (empty($acl[$controller][$_W['role']]) || (!in_array($controller.'*', $acl[$controller][$_W['role']]) && !in_array($action, $acl[$controller][$_W['role']]))) {
 		message('不能访问, 需要相应的权限才能访问！');
 	}

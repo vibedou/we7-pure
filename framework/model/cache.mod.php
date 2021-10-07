@@ -47,9 +47,10 @@ function cache_build_account_modules($uniacid = 0) {
 		cache_delete(cache_system_key("unimodules:{$uniacid}:1"));
 		cache_delete(cache_system_key("unimodules:{$uniacid}:"));
 		$owner_uid = pdo_getcolumn('uni_account_users', array('role' => 'owner'), 'uid');
-		cache_delete(cache_system_key("user_modules:" . $owner_uid));
+		cache_delete(cache_system_key("user_modules:{$owner_uid}:"));
 	}
 }
+
 
 function cache_build_account($uniacid = 0) {
 	global $_W;
@@ -274,7 +275,8 @@ function cache_build_uninstalled_module() {
 	load()->func('file');
 	$cloud_api = new CloudApi();
 	$cloud_m_count = $cloud_api->get('site', 'stat', array('module_quantity' => 1), 'json');
-	$installed_module = pdo_getall('modules', array(), array(), 'name');
+	$sql = 'SELECT * FROM '. tablename('modules') . " as a LEFT JOIN" . tablename('modules_recycle') . " as b ON a.name = b.modulename WHERE b.modulename is NULL";
+	$installed_module = pdo_fetchall($sql, array(), 'name');
 
 	$uninstallModules = array('recycle' => array(), 'uninstalled' => array());
 	$recycle_modules = pdo_getall('modules_recycle', array(), array(), 'modulename');
@@ -379,7 +381,7 @@ function cache_build_uninstalled_module() {
 		'app_count' => count($uninstallModules['uninstalled']['app']),
 		'wxapp_count' => count($uninstallModules['uninstalled']['wxapp'])
 	);
-	cache_write('we7:module:all_uninstall', $cache, CACHE_EXPIRE_LONG);
+	cache_write(cache_system_key('module:all_uninstall'), $cache, CACHE_EXPIRE_LONG);
 	return $cache;
 }
 

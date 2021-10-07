@@ -48,7 +48,7 @@ if($do == 'list') {
 	} else {
 		$installedmodulelist = uni_modules(false);
 		foreach ($installedmodulelist as $k => $value) {
-			$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '若晨社区'));
+			$installedmodulelist[$k]['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '维吧社区'));
 		}
 		foreach($installedmodulelist as $name => $module) {
 			if($module['issystem']) {

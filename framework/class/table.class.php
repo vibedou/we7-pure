@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 abstract class We7Table {
 	protected $query;
 	

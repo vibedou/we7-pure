@@ -22,10 +22,7 @@ function message($msg, $redirect = '', $type = '', $tips = false, $extend = arra
 	if($redirect == 'referer') {
 		$redirect = referer();
 	}
-	if (function_exists('check_url_not_outside_link')) {
-		// 只能跳到本域名下
-		$forward = check_url_not_outside_link($forward);
-	}
+		$redirect = check_url_not_outside_link($redirect);
 
 	if($redirect == '') {
 		$type = in_array($type, array('success', 'error', 'info', 'warning', 'ajax', 'sql')) ? $type : 'info';
@@ -121,7 +118,7 @@ function checklogin() {
 
 function checkaccount() {
 	global $_W;
-	if (empty($_W['uniacid'])) {
+	if (empty($_W['uniacid']) || (!empty($_W['account']) && !in_array($_W['account']['type'], array(ACCOUNT_TYPE_OFFCIAL_NORMAL, ACCOUNT_TYPE_OFFCIAL_AUTH)) && !defined('IN_MODULE'))) {
 		itoast('', url('account/display'), 'info');
 	}
 }
@@ -129,7 +126,7 @@ function checkaccount() {
 
 function checkwxapp() {
 	global $_W;
-	if (empty($_W['uniacid'])) {
+	if (empty($_W['uniacid']) || (!empty($_W['account']) && $_W['account']['type'] != ACCOUNT_TYPE_APP_NORMAL)) {
 		itoast('', url('wxapp/display'), 'info');
 	}
 }
@@ -157,12 +154,9 @@ function buildframes($framename = ''){
 	}
 	$frames = cache_load('system_frame');
 	if(empty($frames)) {
-		cache_build_frame_menu();
-		$frames = cache_load('system_frame');
+		$frames = cache_build_frame_menu();
 	}
-	if (!function_exists('permission_account_user_permission_exist')) {
-		return $frames;
-	}
+
 		$modules = uni_modules(false);
 	$sysmodules = system_modules();
 	$status = permission_account_user_permission_exist($_W['uid'], $_W['uniacid']);
@@ -577,7 +571,7 @@ $(function() {
 				'<div class="alert alert-info">'+
 					'<i class="wi wi-info-sign"></i>'+
 					'<button type="button" class="close" data-dismiss="alert"><span aria-hidden="true" class="wi wi-error-sign"></span><span class="sr-only">Close</span></button>'+
-					'<a href="{$url}" target="_blank">请尽快完善您在云服务平台的站点注册信息。</a>'+
+					'<a href="{$url}" target="_blank">请尽快完善您在维吧云服务平台的站点注册信息。</a>'+
 				'</div>'+
 			'</div>'+
 		'</div>';

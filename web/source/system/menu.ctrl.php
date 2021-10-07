@@ -3,7 +3,7 @@
  * [WECHAT 2018]
  * [WECHAT  a free software]
  */
-
+ 
 defined('IN_IA') or exit('Access Denied');
 
 $dos = array('display', 'post', 'display_status', 'delete', 'change_displayorder');

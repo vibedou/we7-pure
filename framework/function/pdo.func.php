@@ -5,7 +5,6 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
-
 function pdo() {
 	global $_W;
 	static $db;

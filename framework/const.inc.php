@@ -122,3 +122,6 @@ define('STORE_GOODS_STATUS_DELETE', 2);
 
 define('ARTICLE_PCATE', 0);
 define('ARTICLE_CCATE', 0);
+
+define('USER_REGISTER_TYPE_QQ', 1);
+define('USER_REGISTER_TYPE_WECHAT', 2);

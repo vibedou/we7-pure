@@ -3,7 +3,9 @@
  * [WECHAT 2018]
  * [WECHAT  a free software]
  */
+
 require './framework/bootstrap.inc.php';
+
 $host = $_SERVER['HTTP_HOST'];
 if (!empty($host)) {
 	$bindhost = pdo_fetch("SELECT * FROM ".tablename('site_multi')." WHERE bindhost = :bindhost", array(':bindhost' => $host));

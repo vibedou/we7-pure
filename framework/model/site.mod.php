@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 function site_cover($coverparams = array()) {
 	$where = '';
 	$params = array(':uniacid' => $coverparams['uniacid'], ':module' => $coverparams['module']);

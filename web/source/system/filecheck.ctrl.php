@@ -1,4 +1,8 @@
 <?php
+/**
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
+ */
 defined('IN_IA') or exit('Access Denied');
 
 load()->func('file');
@@ -7,7 +11,6 @@ load()->func('communication');
 
 $dos = array('check');
 $do = in_array($do, $dos) ? $do : '';
-
 $_W['page']['title'] = '系统文件校验 - 常用系统工具 - 系统管理';
 
 if ($do == 'check') {
@@ -16,7 +19,7 @@ if ($do == 'check') {
 
 	$params = _cloud_build_params();
 	$params['method'] = 'application.build';
-	$response = cloud_request(CLOUD_GATEWAY_URL_NORMAL, $params);
+	$response = cloud_request('http://v2.addons.we7.cc/gateway.php', $params);
 	$file = IA_ROOT . '/data/application.build';
 	$cloud_data = _cloud_shipping_parse($response, $file);
 

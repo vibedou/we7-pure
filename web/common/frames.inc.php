@@ -105,6 +105,12 @@ $we7_system_menu['account'] = array(
 					'icon' => 'wi wi-pay-setting',
 					'permission_name' => 'profile_pay_setting',
 				),
+				'bind_domain' => array(
+					'title' => '域名绑定',
+					'url' => url('profile/bind-domain'),
+					'icon' => 'wi wi-parameter-setting',
+					'permission_name' => 'profile_bind_domain',	
+				),
 			),
 		),
 		'statistics' => array(
@@ -167,10 +173,16 @@ $we7_system_menu['wxapp'] = array(
 					'icon' => 'wi wi-examine',
 					'permission_name' => 'wxapp_front_download',
 				),
-				'platform_material_delete' => array(
-					'title' => '删除图片',
+				'platform_material' => array(
+					'title' => '素材管理',
 					'is_display' => 0,
+					'permission_name' => 'platform_material',
+					'sub_permission' => array(
+						array(
+							'title' => '删除',
 					'permission_name' => 'platform_material_delete',
+						),
+					),
 				),
 			)
 		)
@@ -458,7 +470,7 @@ $we7_system_menu['site'] = array(
 					'permission_name' => 'system_cloud_upgrade',
 				),
 				'system_cloud_register' => array(
-					'title' => '模块升级',
+					'title' => '模块更新',
 					'url' => url('cloud/profile'),
 					'icon' => 'wi wi-registersite',
 					'permission_name' => 'system_cloud_register',
@@ -515,6 +527,18 @@ $we7_system_menu['site'] = array(
 					'url' => url('system/sensitiveword'),
 					'icon' => 'wi wi-sensitive',
 					'permission_name' => 'system_setting_sensitiveword',
+				),
+				'system_setting_thirdlogin' => array(
+					'title' => '第三方登录配置',
+					'url' => url('system/thirdlogin'),
+					'icon' => 'wi wi-sensitive',
+					'permission_name' => 'system_setting_thirdlogin',
+				),
+				'system_setting_oauth' => array(
+					'title' => 'oauth全局设置',
+					'url' => url('system/oauth'),
+					'icon' => 'wi wi-sensitive',
+					'permission_name' => 'system_setting_oauth',
 				),
 			)
 		),

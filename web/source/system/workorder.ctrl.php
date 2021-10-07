@@ -1,9 +1,13 @@
 <?php
-defined('IN_IA') or exit('Access Denied');
 
+/**
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
+ */
+
+defined('IN_IA') or exit('Access Denied');
 load()->classs('cloudapi');
-if($do == 'display') {
-	$siteurl = $_W['siteroot'];
+if($do == 'display') { 	$siteurl = $_W['siteroot'];
 	$cloud = new CloudApi();
 	$data = $cloud->get('system','workorder', array('do'=>'siteworkorder'), 'json');
 	if(is_error($data)) {
@@ -13,8 +17,7 @@ if($do == 'display') {
 	template('system/workorder');
 }
 
-if($do == 'module') {
-
+if($do == 'module') { 
 	$name = trim($_GPC['name']);
 	if(empty($name)){
 		itoast('模块参数错误');
@@ -34,9 +37,7 @@ if($do == 'module') {
 	if(is_error($data)) {
 		echo json_encode(array('errno'=>0, 'message'=>'无权限进入工单系统'));
 	}
-	$iframe_url = $data['data']['url'].'&'.$param;
-	echo json_encode(array('errno'=>0, 'message'=>'', 'data'=> ['url'=>$iframe_url]));
+	$iframe_url = $data['data']['url'] . '&' . $param;
+	echo json_encode(array('errno'=>0, 'message'=>'', 'data'=>array('url'=>$iframe_url)));
 
 }
-
-

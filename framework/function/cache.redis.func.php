@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 function cache_redis() {
 	global $_W;
 	static $redisobj;

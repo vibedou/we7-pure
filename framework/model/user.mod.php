@@ -374,8 +374,12 @@ function user_account_detail_info($uid) {
 function user_modules($uid) {
 	global $_W;
 	load()->model('module');
-	$cachekey = cache_system_key("user_modules:" . $uid);
-	$modules = cache_load($cachekey);
+	$modules =cache_load(cache_system_key('user_modules:' . $uid));
+	if (!is_error($modules)) {
+		$modules = $modules['data'];
+	} else {
+		return $modules;
+	}
 	if (empty($modules)) {
 		$user_info = user_single(array ('uid' => $uid));
 
@@ -398,10 +402,10 @@ function user_modules($uid) {
 			}
 			$packageids = $user_group_info['package'];
 
-						if (!empty($packageids) && in_array('-1', $packageids)) {
+			if (!empty($packageids) && in_array('-1', $packageids)) {
 				$module_list = pdo_getall('modules', array(), array('name'), 'name', array('mid DESC'));
 			} else {
-								$package_group = pdo_getall('uni_group', array('id' => $packageids));
+				$package_group = pdo_getall('uni_group', array('id' => $packageids));
 				if (!empty($package_group)) {
 					$package_group_module = array();
 					foreach ($package_group as $row) {
@@ -447,9 +451,8 @@ function user_modules($uid) {
 				}
 			}
 		}
-		cache_write($cachekey, $modules);
+		cache_write(cache_system_key('user_modules:' . $uid), $modules);
 	}
-
 	$module_list = array();
 	if (!empty($modules)) {
 		foreach ($modules as $module) {
@@ -747,10 +750,13 @@ function user_detail_formate($profile) {
 
 function user_expire_notice() {
 	load()->model('cloud');
+	load()->model('setting');
+	$setting_sms_sign = setting_load('site_sms_sign');
+	$day = !empty($setting_sms_sign['site_sms_sign']['day']) ? $setting_sms_sign['site_sms_sign']['day'] : 1;
 
 	$user_table = table('users');
 	$user_table->searchWithMobile();
-	$user_table->searchWithEndtime();
+	$user_table->searchWithEndtime($day);
 	$user_table->searchWithSendStatus();
 	$users_expire = $user_table->searchUsersList();
 
@@ -773,4 +779,65 @@ function user_expire_notice() {
 		}
 	}
 	return true;
+}
+
+
+function user_support_urls() {
+	global $_W;
+	load()->classs('oauth2/oauth2client');
+	$types = OAuth2Client::supportLoginType();
+	$login_urls = array();
+	foreach ($types as $type) {
+		if (!empty($_W['setting']['thirdlogin'][$type]['authstate'])) {
+			$login_urls[$type] = OAuth2Client::create($type, $_W['setting']['thirdlogin'][$type]['appid'], $_W['setting']['thirdlogin'][$type]['appsecret'])->showLoginUrl();
+		}
+	}
+	if (empty($login_urls)) {
+		$login_urls['system'] = true;
+	}
+	return $login_urls;
+}
+
+
+function user_third_info_register($user_info) {
+	global $_W;
+	$user_id = pdo_getcolumn('users', array('openid' => $user_info['openid']), 'uid');
+	$username = strip_emoji($user_info['nickname']);
+	if (empty($user_id)) {
+		$status = !empty($_W['setting']['register']['verify']) ? 1 : 2;
+		$groupid = intval($_W['setting']['register']['groupid']);
+		$salt = random(8);
+		pdo_insert('users', array('groupid' => $groupid, 'type' => USER_TYPE_COMMON, 'salt' => $salt,'joindate' => TIMESTAMP, 'status' => $status, 'starttime' => TIMESTAMP, 'register_type' => $user_info['register_type'], 'openid' => $user_info['openid']));
+		$user_id = pdo_insertid();
+		pdo_update('users', array('username' => $username . $user_id . rand(999,99999), 'password' => user_hash('', $salt)), array('uid' => $user_id));
+		pdo_insert('users_profile', array('uid' => $user_id, 'createtime' => TIMESTAMP, 'nickname' => $username, 'avatar' => $user_info['avatar'], 'gender' => $user_info['gender'], 'resideprovince' => $user_info['province'], 'residecity' => $user_info['city'], 'birthyear' => $user_info['year']));
+	} else {
+		pdo_update('users', array('username' => $username . $user_id . rand(999,99999)), array('uid' => $user_id));
+		pdo_update('users_profile', array('nickname' => $username, 'avatar' => $user_info['avatar'], 'gender' => $user_info['gender'], 'resideprovince' => $user_info['province'], 'residecity' => $user_info['city'], 'birthyear' => $user_info['year']), array('uid' => $user_id));
+	}
+	return $user_id;
+}
+
+
+function user_borrow_oauth_account_list() {
+	global $_W;
+	$user_have_accounts = uni_user_accounts($_W['uid']);
+	$oauth_accounts = array();
+	$jsoauth_accounts = array();
+	if(!empty($user_have_accounts)) {
+		foreach($user_have_accounts as $account) {
+			if(!empty($account['key']) && !empty($account['secret'])) {
+				if (in_array($account['level'], array(ACCOUNT_SERVICE_VERIFY))) {
+					$oauth_accounts[$account['acid']] = $account['name'];
+				}
+				if (in_array($account['level'], array(ACCOUNT_SUBSCRIPTION_VERIFY, ACCOUNT_SERVICE_VERIFY))) {
+					$jsoauth_accounts[$account['acid']] = $account['name'];
+				}
+			}
+		}
+	}
+	return array(
+		'oauth_accounts' => $oauth_accounts,
+		'jsoauth_accounts' => $jsoauth_accounts
+	);
 }

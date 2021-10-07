@@ -862,8 +862,16 @@ function tpl_install_db($error = '') {
 					<label class="col-sm-2 control-label">安装方式</label>
 					<div class="col-sm-10">
 						<label class="radio-inline">
+							<input type="radio" name="type" value="remote"{$insTypes['remote']}> 在线安装
+						</label>
+						<label class="radio-inline">
 							<input type="radio" name="type" value="local"{$insTypes['local']}{$disabled}> 离线安装
 						</label>
+						<div class="help-block">
+							<span style="color:red">由于在线安装是精简版，安装后，请务必注册云服务更新到完整版</span> <br/>
+							在线安装能够直接安装最新版本微擎系统, 如果在线安装困难, 请下载离线安装包后使用本地安装. <br/>
+							离线安装包可能不是最新程序, 如果你不确定, 可以现在访问官网重新下载一份最新的.
+						</div>
 					</div>
 				</div>
 			</div>

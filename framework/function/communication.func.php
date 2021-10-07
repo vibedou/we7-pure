@@ -1,9 +1,10 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
+
 
 function ihttp_request($url, $post = '', $extra = array(), $timeout = 60) {
 			if (function_exists('curl_init') && function_exists('curl_exec') && $timeout > 0) {
@@ -17,7 +18,7 @@ function ihttp_request($url, $post = '', $extra = array(), $timeout = 60) {
 		$error = curl_error($ch);
 		curl_close($ch);
 		if ($errno || empty($data)) {
-			return error(1, $error);
+			return error($errno, $error);
 		} else {
 			return ihttp_response_parse($data);
 		}
@@ -231,10 +232,8 @@ function ihttp_parse_url($url, $set_default_port = false) {
 		$urlset['scheme'] = $current_url['scheme'];
 		$urlset['path'] = $current_url['path'] . 'web/' . str_replace('./', '', $urlset['path']);
 		$urlset['ip'] = '127.0.0.1';
-	} else {
-		if (! ihttp_allow_host($urlset['host'])) {
-			return error(1, 'host非法');
-		}
+	} else if (! ihttp_allow_host($urlset['host'])){
+		return error(1, 'host 非法');
 	}
 	
 	if ($set_default_port && empty($urlset['port'])) {
@@ -258,6 +257,7 @@ function ihttp_allow_host($host) {
 	}
 	return true;
 }
+
 
 function ihttp_build_curl($url, $post, $extra, $timeout) {
 	if (!function_exists('curl_init') || !function_exists('curl_exec')) {
@@ -415,7 +415,7 @@ function ihttp_email($to, $subject, $body, $global = false) {
 
 	if (empty($mailer)) {
 		if (!class_exists('PHPMailer')) {
-			require IA_ROOT . '/framework/library/phpmailer/PHPMailerAutoload.php';
+			load()->library('phpmailer');
 		}
 		$mailer = new PHPMailer();
 		global $_W;

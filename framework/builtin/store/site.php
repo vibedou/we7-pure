@@ -22,6 +22,20 @@ class StoreModuleSite extends WeModuleSite {
 		return true;
 	}
 
+	public function getTypeName($type) {
+		$sign = array(
+			STORE_TYPE_MODULE => '应用模块',
+			STORE_TYPE_ACCOUNT => '公众号个数',
+			STORE_TYPE_WXAPP => '小程序个数',
+			STORE_TYPE_WXAPP_MODULE => '小程序模块',
+			STORE_TYPE_PACKAGE => '应用权限组',
+			STORE_TYPE_API => '应用访问流量(API)',
+			STORE_TYPE_ACCOUNT_RENEW => '公众号续费',
+			STORE_TYPE_WXAPP_RENEW => '小程序续费'
+		);
+		return $sign[$type];
+	}
+
 	public function payResult($params) {
 		global $_W;
 		if($params['result'] == 'success' && $params['from'] == 'notify') {
@@ -93,6 +107,7 @@ class StoreModuleSite extends WeModuleSite {
 		$this->storeIsOpen();
 		global $_GPC, $_W;
 		load()->model('module');
+		load()->model('system');
 
 		$operates = array('display', 'change_price', 'delete');
 		$operate = $_GPC['operate'];
@@ -108,6 +123,11 @@ class StoreModuleSite extends WeModuleSite {
 		}
 
 		if ($operate == 'display') {
+			if (user_is_founder($_W['uid']) && !user_is_vice_founder($_W['uid'])) {
+				$message_id = $_GPC['message_id'];
+				system_message_notice_read($message_id);
+			}
+
 			$pindex = max(1, intval($_GPC['page']));
 			$psize = 15;
 
@@ -131,7 +151,7 @@ class StoreModuleSite extends WeModuleSite {
 					$order['createtime'] = date('Y-m-d H:i:s', $order['createtime']);
 					$order['goods_info'] = store_goods_info($order['goodsid']);
 					$order['abstract_amount'] = $order['duration'] * $order['goods_info']['price'];
-					if (!empty($order['goods_info']) && $order['goods_info']['type'] == STORE_TYPE_MODULE) {
+					if (!empty($order['goods_info']) && ($order['goods_info']['type'] == STORE_TYPE_MODULE || $order['goods_info']['type'] == STORE_TYPE_WXAPP_MODULE)) {
 						$order['goods_info']['module_info'] = module_fetch($order['goods_info']['module']);
 					}
 				}
@@ -535,6 +555,15 @@ class StoreModuleSite extends WeModuleSite {
 				$order['uniacid'] = 0;
 			}
 			pdo_insert ('site_store_order', $order);
+			$type_name = $this->getTypeName($goods_info['type']);
+			$message_notice_log = array(
+				'message' => $_W['user']['username'] . date("Y-m-d H:i:s") . '在商城购买了' . $type_name . ', 支付金额' . $order['amount'],
+				'uid' => $_W['uid'],
+				'sign' => $orderid,
+				'type' => MESSAGE_ORDER_TYPE,
+				'create_time' => TIMESTAMP
+			);
+			pdo_insert('message_notice_log', $message_notice_log);
 			$store_orderid = pdo_insertid();
 			$pay_log = array(
 				'type' => $_GPC['type'],

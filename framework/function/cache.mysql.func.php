@@ -5,6 +5,7 @@
  */
 defined('IN_IA') or exit('Access Denied');
 
+
 function cache_read($key) {
 	$cachedata = pdo_getcolumn('core_cache', array('key' => $key), 'value');
 	if (empty($cachedata)) {

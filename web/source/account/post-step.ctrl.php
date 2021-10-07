@@ -18,7 +18,13 @@ $account_info = permission_user_account_num();
 
 if($step == 1) {
 		if (!$_W['isfounder']) {
-				if (empty($account_info['uniacid_limit'])) {
+				$max_tsql = "SELECT COUNT(*) FROM " . tablename('uni_account'). " as a LEFT JOIN". tablename('account'). " as b ON a.default_acid = b.acid LEFT JOIN ". tablename('uni_account_users')." as c ON a.uniacid = c.uniacid WHERE a.default_acid <> 0 AND c.uid = :uid AND b.isdeleted <> 1";
+		$max_pars[':uid'] = $_W['uid'];
+		$max_total = pdo_fetchcolumn($max_tsql, $max_pars);
+
+
+		$maxaccount = pdo_fetchcolumn('SELECT `maxaccount` FROM '. tablename('users_group') .' WHERE id = :groupid', array(':groupid' => $_W['user']['groupid']));
+		if($max_total >= $maxaccount) {
 			$authurl = "javascript:alert('您所在会员组最多只能添加 {$maxaccount} 个公众号);";
 		}
 	}
@@ -62,7 +68,10 @@ if($step == 1) {
 				'title_initial' => get_first_pinyin($name),
 				'groupid' => 0,
 			);
-						$check_uniacname = pdo_get('uni_account', array('name' => $name), 'name');
+						$account_table = table('account');
+			$account_table->searchWithTitle($name);
+			$account_table->searchWithType(ACCOUNT_TYPE_OFFCIAL_NORMAL);
+			$check_uniacname = $account_table->searchAccountList();
 			if (!empty($check_uniacname)) {
 				itoast('该公众号名称已经存在', '', '');
 			}

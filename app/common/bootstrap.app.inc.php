@@ -6,6 +6,7 @@
 defined('IN_IA') or exit('Access Denied');
 load()->model('mc');
 load()->model('app');
+load()->model('account');
 $_W['uniacid'] = intval($_GPC['i']);
 if(empty($_W['uniacid'])) {
 	$_W['uniacid'] = intval($_GPC['weid']);
@@ -26,6 +27,9 @@ $_W['acid'] = $_W['uniaccount']['acid'];
 $isdel_account = pdo_get('account', array('isdeleted' => 1, 'acid' => $_W['acid']));
 if (!empty($isdel_account)) {
 	exit('指定公众号已被删除');
+}
+if (!empty($_W['account']['setting']['bind_domain']) && !empty($_W['account']['setting']['bind_domain']['domain']) && strpos($_W['siteroot'], $_W['account']['setting']['bind_domain']['domain']) === false) {
+	itoast('', $_W['account']['setting']['bind_domain']['domain']. $_SERVER['REQUEST_URI']);
 }
 $_W['session_id'] = '';
 if (isset($_GPC['state']) && !empty($_GPC['state']) && strexists($_GPC['state'], 'we7sid-')) {
@@ -167,5 +171,21 @@ if ($_W['container'] == 'wechat') {
 		}
 	}
 	unset($jsauth_acid, $account_api);
+}
+
+$_W['attachurl'] = $_W['attachurl_local'] = $_W['siteroot'] . $_W['config']['upload']['attachdir'] . '/';
+if (!empty($_W['setting']['remote'][$_W['uniacid']]['type'])) {
+	$_W['setting']['remote'] = $_W['setting']['remote'][$_W['uniacid']];
+}
+if (!empty($_W['setting']['remote']['type'])) {
+	if ($_W['setting']['remote']['type'] == ATTACH_FTP) {
+		$_W['attachurl'] = $_W['attachurl_remote'] = $_W['setting']['remote']['ftp']['url'] . '/';
+	} elseif ($_W['setting']['remote']['type'] == ATTACH_OSS) {
+		$_W['attachurl'] = $_W['attachurl_remote'] = $_W['setting']['remote']['alioss']['url'] . '/';
+	} elseif ($_W['setting']['remote']['type'] == ATTACH_QINIU) {
+		$_W['attachurl'] = $_W['attachurl_remote'] = $_W['setting']['remote']['qiniu']['url'] . '/';
+	} elseif ($_W['setting']['remote']['type'] == ATTACH_COS) {
+		$_W['attachurl'] = $_W['attachurl_remote'] = $_W['setting']['remote']['cos']['url'] . '/';
+	}
 }
 load()->func('compat.biz');

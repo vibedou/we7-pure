@@ -349,7 +349,7 @@ if ($do == 'post') {
 			if ($value['type'] == 'system') {
 				unset($installedmodulelist[$key]);
 			}
-			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '微擎社区'));
+			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '维吧社区'));
 		}
 		unset($value);
 		foreach ($installedmodulelist as $name => $module) {
