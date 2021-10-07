@@ -6,20 +6,23 @@
 defined('IN_IA') or exit('Access Denied');
 
 
-function stat_visit_info($type, $module = '', $daterange = array(), $is_system_stat = false) {
+function stat_visit_info($type, $time_type, $module = '', $daterange = array(), $is_system_stat = false) {
 	global $_W;
 	$result = array();
-	if (empty($type)) {
+	if (empty($type) || empty($time_type) || !empty($type) && !in_array($type, array('web', 'app', 'api', 'all'))) {
 		return $result;
 	}
 	$params = array();
+	if ($type != 'all') {
+		$params['type'] = $type;
+	}
 	if (empty($is_system_stat)) {
 		$params['uniacid'] = $_W['uniacid'];
 	}
 	if (!empty($module)) {
 		$params['module'] = $module;
 	}
-	switch ($type) {
+	switch ($time_type) {
 		case 'today':
 			$params['date'] = date('Ymd');
 			break;
@@ -36,7 +39,7 @@ function stat_visit_info($type, $module = '', $daterange = array(), $is_system_s
 			break;
 		case 'daterange':
 			if (empty($daterange)) {
-				return stat_visit_info('month', $module, array(), $is_system_stat);
+				return stat_visit_info($type, 'month', $module, array(), $is_system_stat);
 			}
 			$params['date >='] = date('Ymd', strtotime($daterange['start']));
 			$params['date <='] = date('Ymd', strtotime($daterange['end']));
@@ -50,9 +53,9 @@ function stat_visit_info($type, $module = '', $daterange = array(), $is_system_s
 }
 
 
-function stat_visit_info_byuniacid($type, $module = '', $daterange = array(), $is_system_stat = false) {
+function stat_visit_app_byuniacid($time_type, $module = '', $daterange = array(), $is_system_stat = false) {
 	$result = array();
-	$visit_info = stat_visit_info($type, $module, $daterange, $is_system_stat);
+	$visit_info = stat_visit_info('app', $time_type, $module, $daterange, $is_system_stat);
 	if (empty($visit_info)) {
 		return $result;
 	}
@@ -90,9 +93,9 @@ function stat_visit_info_byuniacid($type, $module = '', $daterange = array(), $i
 }
 
 
-function stat_visit_info_bydate($type, $module = '', $daterange = array(), $is_system_stat = false) {
+function stat_visit_app_bydate($time_type, $module = '', $daterange = array(), $is_system_stat = false) {
 	$result = array();
-	$visit_info = stat_visit_info($type, $module, $daterange, $is_system_stat);
+	$visit_info = stat_visit_info('app', $time_type, $module, $daterange, $is_system_stat);
 	if (empty($visit_info)) {
 		return $result;
 	}
@@ -119,6 +122,19 @@ function stat_visit_info_bydate($type, $module = '', $daterange = array(), $is_s
 	return $result;
 }
 
+
+function stat_visit_all_bydate($time_type, $daterange = array(), $is_system_stat = false) {
+	$result = array();
+	$visit_info = stat_visit_info('all', $time_type, '', $daterange, $is_system_stat);
+	if (empty($visit_info)) {
+		return $result;
+	} else {
+		foreach ($visit_info as $visit) {
+			$result[$visit['date']] += $visit['count'];
+		}
+	}
+	return $result;
+}
 
 
 function stat_all_visit_statistics($type, $data) {

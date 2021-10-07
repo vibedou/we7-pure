@@ -148,6 +148,7 @@ if ($do == 'post') {
 		$row = pdo_fetch("SELECT * FROM ".tablename('qrcode')." WHERE uniacid = {$_W['uniacid']} AND id = '{$id}'");
 		$rid = pdo_get('rule_keyword', array('uniacid' => $_W['uniacid'], 'content' => $row['keyword']), array('rid'));
 		$rid = $rid['rid'];
+				$setting_keyword = $row['keyword'];
 	}
 	template('platform/qr-post');
 }

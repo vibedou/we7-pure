@@ -179,6 +179,13 @@ function buildframes($framename = ''){
 				}
 			}
 		} elseif (!empty($modules)) {
+
+			if (user_is_vice_founder()) {
+				$modules = uni_modules_by_uniacid($_W['uniacid']);
+				$user_module = user_modules($_W['uid']);
+				$modules = array_intersect_assoc($modules, $user_module);
+			}
+
 			$new_modules = array_reverse($modules);
 			$i = 0;
 			foreach ($new_modules as $module) {
@@ -256,6 +263,7 @@ function buildframes($framename = ''){
 	} else {
 		if (user_is_vice_founder()) {
 			$frames['system']['section']['article']['is_display'] = false;
+			$frames['system']['section']['welcome']['is_display'] = false;
 			$frames['system']['section']['wxplatform']['menu']['system_platform']['is_display'] = false;
 			$frames['system']['section']['user']['menu']['system_user_founder_group']['is_display'] = false;
 		}
@@ -341,6 +349,13 @@ function buildframes($framename = ''){
 				'title' => "<i class='fa fa-cog'></i> 权限设置",
 				'url' => url('module/permission', array('m' => $modulename, 'version_id' => $version_id)),
 				'is_display' => 1,
+			);
+		}
+		if ($_W['isfounder'] || $_W['role'] == ACCOUNT_MANAGE_NAME_OWNER) {
+			$frames['account']['section']['platform_module_common']['menu']['platform_module_default_entry'] = array(
+					'title' => "<i class='fa fa-cog'></i> 默认入口",
+					'url' => url('module/default-entry', array('m' => $modulename, 'version_id' => $version_id)),
+					'is_display' => 1,
 			);
 		}
 		if($entries['home'] && !empty($_W['account']) && in_array($_W['account']['type'], array(ACCOUNT_TYPE_OFFCIAL_NORMAL, ACCOUNT_TYPE_OFFCIAL_AUTH))) {
@@ -455,7 +470,7 @@ function buildframes($framename = ''){
 				}
 				if (!empty($wxapp_section['menu']) && $wxapp_section_id != 'wxapp_module') {
 					foreach ($wxapp_section['menu'] as $wxapp_menu_id => $wxapp_menu) {
-						if ($wxapp_section_id == 'platform_manage_menu' || $wxapp_section_id == 'wxapp_entrance') {
+						if ($wxapp_section_id == 'wxapp_profile' || $wxapp_section_id == 'wxapp_entrance') {
 							$frames['wxapp']['section'][$wxapp_section_id]['menu'][$wxapp_menu_id]['url'] .= 'version_id=' . $version_id;
 						}
 						if (!in_array('wxapp*', $wxapp_permission) && !in_array($wxapp_menu['permission_name'], $wxapp_permission)) {
@@ -596,7 +611,7 @@ $(function() {
 				'<div class="alert alert-info">'+
 					'<i class="wi wi-info-sign"></i>'+
 					'<button type="button" class="close" data-dismiss="alert"><span aria-hidden="true" class="wi wi-error-sign"></span><span class="sr-only">Close</span></button>'+
-					'<a href="{$url}" target="_blank">请尽快完善您在微擎云服务平台的站点注册信息。</a>'+
+//					'<a href="{$url}" target="_blank">请尽快完善您在微擎云服务平台的站点注册信息。</a>'+
 				'</div>'+
 			'</div>'+
 		'</div>';

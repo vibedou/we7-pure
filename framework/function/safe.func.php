@@ -34,8 +34,8 @@ function safe_gpc_belong($value, $allow = array(), $default = '') {
 
 
 function safe_gpc_string($value, $default = '') {
-	$badstr = array("\0", "%00", "%3C", "%3E", '{php');
-	$newstr = array('', '', '&lt;', '&gt;', '_');
+	$badstr = array("\0", "%00", "%3C", "%3E", '<?', '<%', '<?php', '{php');
+	$newstr = array('_', '_', '&lt;', '&gt;', '_', '_', '_', '_');
 	$value  = str_replace($badstr, $newstr, $value);
 
 	$value  = preg_replace('/&((#(\d{3,5}|x[a-fA-F0-9]{4}));)/', '&\\1', $value);
@@ -85,7 +85,7 @@ function safe_gpc_html($value, $default = '') {
 		return $default;
 	}
 	$badstr = array("\0", "%00", "%3C", "%3E", '<?', '<%', '<?php', '{php');
-	$newstr = array('', '', '&lt;', '&gt;', '_', '_', '_', '_');
+	$newstr = array('_', '_', '&lt;', '&gt;', '_', '_', '_', '_');
 	$value  = str_replace($badstr, $newstr, $value);
 
 	$value = safe_remove_xss($value);

@@ -1,8 +1,5 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
+
 defined('IN_IA') or exit('Access Denied');
 
 load()->model('module');
@@ -18,11 +15,11 @@ if ($do == 'design_method') {
 	$uniacid = intval($_GPC['uniacid']);
 	template('wxapp/design-method');
 }
-
 if ($do == 'post') {
 	$uniacid = intval($_GPC['uniacid']);
 	$design_method = intval($_GPC['design_method']);
 	$create_type = intval($_GPC['create_type']);
+
 	$version_id  = intval($_GPC['version_id']);
 	$isedit  =  $version_id > 0 ? 1 : 0;
 	if ($isedit) {
@@ -43,8 +40,8 @@ if ($do == 'post') {
 		if ($design_method == WXAPP_TEMPLATE && empty($_GPC['choose']['modules'])) {
 			iajax(2, '请选择要打包的模块应用', url('wxapp/post'));
 		}
-		if (!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}$/', trim($_GPC['version']))) {
-			iajax('-1', '版本号错误，只能是数字、点，数字最多两位，例如 1.01');
+		if (!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}(\.[0-9]{1,2})?$/', trim($_GPC['version']))) {
+			iajax('-1', '版本号错误，只能是数字、点，数字最多2位，例如 1.1.1 或1.2');
 		}
 				if (empty($uniacid)) {
 			if (empty($_GPC['name'])) {
@@ -83,7 +80,10 @@ if ($do == 'post') {
 						'type' => 0
 		);
 		
-			$wxapp_version['type'] = ($create_type == WXAPP_CREATE_MODULE) ? WXAPP_CREATE_MODULE : WXAPP_CREATE_DEFAULT;
+			if (!in_array($create_type, array(WXAPP_CREATE_DEFAULT, WXAPP_CREATE_MODULE, WXAPP_CREATE_MUTI_MODULE))) {
+				$create_type = WXAPP_CREATE_DEFAULT;
+			}
+			$wxapp_version['type'] = $create_type;
 		
 				if ($design_method == WXAPP_TEMPLATE) {
 			$multi_data = array(
@@ -152,6 +152,21 @@ if ($do == 'post') {
 
 if ($do == 'get_wxapp_modules') {
 	$wxapp_modules = wxapp_support_wxapp_modules();
+	foreach ($wxapp_modules as $name => $module) {
+		if ($module['issystem']) {
+			$path = '/framework/builtin/'.$module['name'];
+		} else {
+			$path = '../addons/'.$module['name'];
+		}
+		$icon = $path.'/icon-custom.jpg';
+		if (!file_exists($cion)) {
+			$icon = $path.'/icon.jpg';
+			if (!file_exists($icon)) {
+				$icon = './resource/images/nopic-small.jpg';
+			}
+		}
+		$module['logo'] = $icon;
+	}
 	iajax(0, $wxapp_modules, '');
 }
 

@@ -67,4 +67,34 @@ class ModuleTable extends We7Table {
 	public function modulesWxappList() {
 		return $this->query->from('modules')->where('wxapp_support', MODULE_SUPPORT_WXAPP)->getall('mid');
 	}
+
+	public function moduleLinkUniacidInfo($module_name) {
+		if (empty($module_name)) {
+			return array();
+		}
+		$result = $this->query->from('uni_account_modules')->where('module', $module_name)->getall();
+		if (!empty($result)) {
+			foreach ($result as $key => $value) {
+				$result[$key]['settings'] = iunserializer($value['settings']);
+				if (empty($result[$key]['settings']) || empty($result[$key]['settings']['link_uniacid'])) {
+					unset($result[$key]);
+				}
+			}
+			return $result;
+		}
+		return array();
+	}
+
+	public function uniAccountModuleInfo($module_name) {
+		global $_W;
+		if (empty($module_name)) {
+			return array();
+		}
+		$result = $this->query->from('uni_account_modules')->where('module', $module_name)->where('uniacid', $_W['uniacid'])->get();
+		if (!empty($result)) {
+			$result['settings'] = iunserializer($result['settings']);
+			return $result;
+		}
+		return array();
+	}
 }

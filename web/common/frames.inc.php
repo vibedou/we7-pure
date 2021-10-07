@@ -21,7 +21,7 @@ $we7_system_menu['account'] = array(
 					'icon' => 'wi wi-reply',
 					'permission_name' => 'platform_reply',
 					'sub_permission' => array(
-																																																																													),
+					),
 				),
 				'platform_menu' => array(
 					'title' => '自定义菜单',
@@ -35,7 +35,7 @@ $we7_system_menu['account'] = array(
 					'icon' => 'wi wi-qrcode',
 					'permission_name' => 'platform_qr',
 					'sub_permission' => array(
-																																																					),
+					),
 				),
 				'platform_material' => array(
 					'title' => '素材/编辑器',
@@ -60,7 +60,7 @@ $we7_system_menu['account'] = array(
 					'icon' => 'wi wi-home',
 					'permission_name' => 'platform_site',
 					'sub_permission' => array(
-																																																					),
+					),
 				)
 			),
 		),
@@ -100,6 +100,13 @@ $we7_system_menu['account'] = array(
 					'url' => url('profile/payment'),
 					'icon' => 'wi wi-pay-setting',
 					'permission_name' => 'profile_pay_setting',
+				),
+				'app_module_link' => array(
+					'title' => "数据同步",
+					'url' => url('profile/module-link-uniacid'),
+					'is_display' => 1,
+					'icon' => 'wi wi-data-synchro',
+					'permission_name' => 'profile_app_module_link_uniacid',
 				),
 				
 				'bind_domain' => array(
@@ -150,17 +157,17 @@ $we7_system_menu['wxapp'] = array(
 			'menu' => array(),
 			'is_display' => true,
 		),
-		'platform_manage_menu' => array(
-			'title' => '管理',
+		'wxapp_profile' => array(
+			'title' => '配置',
 			'menu' => array(
-				'module_link' => array(
+				'wxapp_module_link' => array(
 					'title' => "数据同步",
 					'url' => url('wxapp/module-link-uniacid'),
 					'is_display' => 1,
 					'icon' => 'wi wi-data-synchro',
 					'permission_name' => 'wxapp_module_link_uniacid',
 				),
-				'wxapp_profile' => array(
+				'wxapp_payment' => array(
 					'title' => '支付参数',
 					'url' => url('wxapp/payment'),
 					'is_display' => 1,
@@ -210,7 +217,19 @@ $we7_system_menu['webapp'] = array(
 					'permission_name' => 'mc_member',
 				)
 			),
-		)
+		),
+		'webapp' => array(
+			'title' => '配置',
+			'menu' => array(
+				'webapp_module_link' => array(
+					'title' => "数据同步",
+					'url' => url('webapp/module-link-uniacid'),
+					'is_display' => 1,
+					'icon' => 'wi wi-data-synchro',
+					'permission_name' => 'webapp_module_link_uniacid',
+				),
+			),
+		),
 	),
 );
 
@@ -664,7 +683,6 @@ $we7_system_menu['site'] = array(
 	'founder' => true,
 );
 
-
 $we7_system_menu['help'] = array(
 	'title' => '帮助',
 	'icon' => 'wi wi-market',
@@ -672,7 +690,6 @@ $we7_system_menu['help'] = array(
 	'section' => array(),
 	'blank' => false
 );
-
 
 	$we7_system_menu['store'] = array(
 		'title' => '商城',

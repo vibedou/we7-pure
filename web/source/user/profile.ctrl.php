@@ -119,7 +119,6 @@ if ($do == 'post' && $_W['isajax'] && $_W['ispost']) {
 					iajax(-1, '副创始人给用户设置的时间不能超过自己的到期时间');
 				}
 			
-			
 			$result = pdo_update('users', array('endtime' => $endtime), array('uid' => $uid));
 			pdo_update('users_profile', array('send_expire_status' => 0), array('uid' => $uid));
 			$uni_account_user = pdo_getall('uni_account_users', array('uid' => $uid, 'role' => 'owner'));

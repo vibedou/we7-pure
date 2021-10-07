@@ -115,6 +115,7 @@ if ($do == 'display') {
 		$setting = uni_setting($_W['uniacid'], array($m));
 		if (!empty($setting[$m])) {
 			$rule_keyword_id = pdo_getcolumn('rule_keyword', array('uniacid' => $_W['uniacid'], 'content' => $setting[$m]), 'rid');
+						$setting_keyword = $setting[$m];
 		}
 	}
 	if ($m == 'service') {
@@ -318,6 +319,7 @@ if ($do == 'post') {
 			$rule_id = $setting[$type]['module'];
 		} else {
 			$rule_id = pdo_getcolumn('rule_keyword', array('uniacid' => $_W['uniacid'], 'content' => $setting[$type]['keyword']), 'rid');
+						$setting_keyword = $setting[$type]['keyword'];
 		}
 		template('platform/specialreply-post');
 	}
@@ -352,7 +354,7 @@ if ($do == 'post') {
 				unset($installedmodulelist[$key]);
 				continue;
 			}
-			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], '微擎团队'));
+			$value['official'] = empty($value['issystem']) && (strexists($value['author'], 'WeEngine Team') || strexists($value['author'], ''));
 		}
 		unset($value);
 		foreach ($installedmodulelist as $name => $module) {

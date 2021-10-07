@@ -4,7 +4,7 @@
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
-if (in_array($action, array('app', 'setting'))) {
+if (in_array($action, array('app', 'setting', 'site'))) {
 	define('FRAME', 'account');
 }
 if (in_array($action, array('account'))) {

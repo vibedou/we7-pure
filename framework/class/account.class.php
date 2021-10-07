@@ -980,6 +980,12 @@ abstract class WeModuleProcessor extends WeBase {
 	}
 	
 	abstract function respond();
+
+	
+	protected function respSuccess() {
+		return 'success';
+	}
+
 	
 	protected function respText($content) {
 		if (empty($content)) {
@@ -1317,6 +1323,8 @@ abstract class WeModuleSite extends WeBase {
 		}
 		if (!empty($pay['credit']['switch'])) {
 			$credtis = mc_credit_fetch($_W['member']['uid']);
+			$credit_pay_setting = mc_fetch($_W['member']['uid'], array('pay_password'));
+			$credit_pay_setting = $credit_pay_setting['pay_password'];
 		}
 		$you = 0;
 		include $this->template('common/paycenter');
@@ -1434,21 +1442,30 @@ abstract class WeModuleWxapp extends WeBase {
 	public $appid;
 	public $version;
 
+
 	public function __call($name, $arguments) {
 		$dir = IA_ROOT . '/addons/' . $this->modulename . '/inc/wxapp';
 		$function_name = strtolower(substr($name, 6));
-				$file = "$dir/{$this->version}/{$function_name}.inc.php";
+				$func_file = "{$function_name}.inc.php";
+		$file = "$dir/{$this->version}/{$function_name}.inc.php";
 		if (!file_exists($file)) {
 			$version_path_tree = glob("$dir/*");
 			usort($version_path_tree, function($version1, $version2) {
 				return -version_compare($version1, $version2);
 			});
 			if (!empty($version_path_tree)) {
-				foreach ($version_path_tree as $path) {
-					$file = "$path/{$function_name}.inc.php";
-					if (file_exists($file)) {
-						break;
-					}
+								$dirs = array_filter($version_path_tree, function($path) use ($func_file){
+					$file_path = "$path/$func_file";
+					return is_dir($path) && file_exists($file_path);
+				});
+								$files = array_filter($version_path_tree, function($path) use ($func_file){
+					return is_file($path) && pathinfo($path, PATHINFO_BASENAME) == $func_file;
+				});
+
+				if (count($dirs) > 0) {
+					$file = current($dirs).'/'.$func_file;
+				} else if(count($files) > 0){
+					$file = current($files);
 				}
 			}
 		}
@@ -1502,6 +1519,7 @@ abstract class WeModuleWxapp extends WeBase {
 			$paylog = array(
 				'uniacid' => $_W['uniacid'],
 				'acid' => $_W['acid'],
+				'type' => 'wxapp',
 				'openid' => $_W['openid'],
 				'module' => $this->module['name'],
 				'tid' => $order['tid'],

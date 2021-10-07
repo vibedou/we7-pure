@@ -50,9 +50,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="col-sm-12">
-				<canvas class="chart chart-line" chart-options="options" chart-data="accountData" chart-labels="accountLabels" chart-colors="colors"></canvas>
-			</div>
+			<div class="col-sm-12" id="chart-line" style="height:500px"></div>
 		</div>
 	</div>
 	<div class="we7-margin-vertical color-dark font-lg">应用模块API统计</div>
@@ -76,7 +74,9 @@
 				</div>
 			</div>
 			<div class="col-sm-12">
-				<canvas class="chart chart-horizontal-bar" chart-options="options" chart-data="moduleData" chart-labels="moduleLabels" chart-colors="colors" height="{{height}}"></canvas>
+				<div id="chart-horizontal-bar" style="height:1000px"></div>
+			</div>
+			<div class="col-sm-12">
 				{if user_is_founder($_W['uid']) && !user_is_vice_founder()}
 				<div class="we7-margin-vertical text-right">
 					<a href="javascript:;" class="color-default" ng-click="changeStatus()">
@@ -118,12 +118,13 @@
 					</div>
 				</div>
 				{/if}
+
 			</div>
 		</div>
 	</div>
 </div>
 <script>
-require(['angular-chart', 'daterangepicker'], function() {
+require(['daterangepicker'], function() {
 	angular.module('statisticsApp').value('config', {
 		'links': {
 			'accountApi': "{php echo url('statistics/app/get_account_api')}",

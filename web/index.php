@@ -1,8 +1,5 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 20180112104051 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
+
 define('IN_SYS', true);
 require '../framework/bootstrap.inc.php';
 require IA_ROOT . '/web/common/bootstrap.sys.inc.php';
@@ -89,6 +86,9 @@ if (is_array($acl[$controller]['direct']) && in_array($action, $acl[$controller]
 }
 checklogin();
 if ($_W['role'] != ACCOUNT_MANAGE_NAME_FOUNDER) {
+	if ($_W['role'] == ACCOUNT_MANAGE_NAME_UNBIND_USER) {
+		itoast('', url('user/third-bind'));
+	}
 	if (empty($_W['uniacid'])) {
 		if (defined('FRAME') && FRAME == 'account') {
 			itoast('', url('account/display'), 'info');

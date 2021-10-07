@@ -1,8 +1,4 @@
 <?php
-/**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
- */
 
 defined('IN_IA') or exit('Access Denied');
 
@@ -46,6 +42,7 @@ define('ACCOUNT_MANAGE_TYPE_VICE_FOUNDER', 4);
 define('ACCOUNT_MANAGE_NAME_VICE_FOUNDER', 'vice_founder');
 define('ACCOUNT_MANAGE_GROUP_VICE_FOUNDER', 2);
 define('ACCOUNT_MANAGE_GROUP_GENERAL', 0);
+define('ACCOUNT_MANAGE_NAME_UNBIND_USER', 'unbind_user');
 define('ACCOUNT_NO_OWNER_UID', 0);
 
 define('SYSTEM_COUPON', 1);
@@ -100,6 +97,7 @@ define('WXAPP_DIY', 1);
 define('WXAPP_TEMPLATE', 2);
 define('WXAPP_MODULE', 3);
 define('WXAPP_CREATE_MODULE', 1);
+define('WXAPP_CREATE_MUTI_MODULE', 2);
 define('WXAPP_CREATE_DEFAULT', 0);
 
 define('MATERIAL_LOCAL', 'local');define('MATERIAL_WEXIN', 'perm');

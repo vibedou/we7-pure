@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * 粉丝管理
+ * [WeEngine System] Copyright (c) 2013 WE7.CC
  */
 
 defined('IN_IA') or exit('Access Denied');
@@ -72,7 +72,8 @@ if ($do == 'display') {
 				if (is_base64($v['tag'])) {
 					$v['tag'] = base64_decode($v['tag']);
 				}
-								if (is_serialized($v['tag'])) {
+				// report warning
+				if (is_serialized($v['tag'])) {
 					$v['tag'] = @iunserializer($v['tag']);
 				}
 				if (!empty($v['tag']['headimgurl'])) {
@@ -139,7 +140,8 @@ if ($do == 'del_tag') {
 					}
 					$sql .= 'UPDATE ' . tablename('mc_mapping_fans') . " SET `groupid`='" . $tagids . "' WHERE `fanid`={$fans['fanid']};";
 				}
-				pdo_query($sql); 					}
+				pdo_query($sql); 		// 500条更新，执行一次sql请求
+			}
 		}
 		pdo_delete('mc_fans_tag_mapping', array('tagid' => $tagid));
 		iajax(0, 'success', '');
@@ -232,7 +234,8 @@ if ($do == 'download_fans') {
 	}
 	$account_api = WeAccount::create();
 	$wechat_fans_list = $account_api->fansAll();
-		$same_account_exist = pdo_getall('account_wechats', array('key' => $_W['account']['key'], 'uniacid <>' => $_W['uniacid']), array(), 'uniacid');
+	//重复接入公众号处理机制
+	$same_account_exist = pdo_getall('account_wechats', array('key' => $_W['account']['key'], 'uniacid <>' => $_W['uniacid']), array(), 'uniacid');
 	if (!empty($same_account_exist)) {
 		pdo_update('mc_mapping_fans', array('uniacid' => $_W['uniacid'], 'acid' => $_W['acid']), array('uniacid' => array_keys($same_account_exist)));
 	}
@@ -268,15 +271,22 @@ if ($do == 'download_fans') {
 
 if ($do == 'sync') {
 	$type = $_GPC['type'] == 'all' ? 'all' : 'check';
+	$sync_member = safe_gpc_int($_GPC['sync_member']);
+	$force_init_member = empty($sync_member) ? false : true;
+
 	if ($type == 'all') {
 		$pageindex = $_GPC['pageindex'];
 		$pageindex++;
-		$sync_fans = pdo_getslice('mc_mapping_fans', array('uniacid' => $_W['uniacid'], 'acid' => $_W['acid'], 'follow' => '1'), array($pageindex, 5), $total, array(), '', 'fanid DESC');
-		$total = ceil($total/5);
+		$sync_fans = pdo_getslice('mc_mapping_fans', array('uniacid' => $_W['uniacid'], 'acid' => $_W['acid'], 'follow' => '1'), array($pageindex, 100), $total, array(), 'openid', 'fanid DESC');
+		$total = ceil($total/100);
+		$start = time();
 		if (!empty($sync_fans)) {
-			foreach ($sync_fans as $fans) {
-				mc_init_fans_info($fans['openid']);
-			}
+			mc_init_fans_info(array_keys($sync_fans));
+		}
+		if ($total == $pageindex) {
+			setcookie(cache_system_key('sync_fans_pindex:' . $_W['uniacid']), '', -1);
+		} else {
+			setcookie(cache_system_key('sync_fans_pindex:' . $_W['uniacid']), $pageindex);
 		}
 		iajax(0, array('pageindex' => $pageindex, 'total' => $total), '');
 	}
@@ -288,7 +298,7 @@ if ($do == 'sync') {
 		$sync_fans = pdo_getall('mc_mapping_fans', array('openid' => $openids));
 		if (!empty($sync_fans)) {
 			foreach ($sync_fans as $fans) {
-				mc_init_fans_info($fans['openid']);
+				mc_init_fans_info($fans['openid'], $force_init_member);
 			}
 		}
 		iajax(0, 'success', '');
