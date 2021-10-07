@@ -37,7 +37,7 @@ if (!$entry['direct']) {
 			itoast('', $_W['siteurl'] . '&version_id=' . $referer['version_id']);
 	}
 	
-		if (empty($_W['uniacid']) && $entry['entry'] != 'system_welcome' && $_GPC['module_type'] != 'system_welcom') {
+		if (empty($_W['uniacid']) && $entry['entry'] != 'system_welcome' && $_GPC['module_type'] != 'system_welcome') {
 			if (!empty($_GPC['version_id'])) {
 				itoast('', url('wxapp/display'));
 			} else {

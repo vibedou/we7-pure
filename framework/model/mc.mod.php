@@ -271,9 +271,6 @@ function mc_oauth_userinfo($acid = 0) {
 		$userinfo = $oauth_account->fansQueryInfo($_SESSION['openid']);
 		if (!is_error($userinfo) && !empty($userinfo) && is_array($userinfo) && !empty($userinfo['nickname'])) {
 			$userinfo['nickname'] = stripcslashes($userinfo['nickname']);
-			if (!empty($userinfo['headimgurl'])) {
-				$userinfo['headimgurl'] = rtrim($userinfo['headimgurl'], '0') . 132;
-			}
 			$userinfo['avatar'] = $userinfo['headimgurl'];
 			$_SESSION['userinfo'] = base64_encode(iserializer($userinfo));
 
@@ -1532,9 +1529,6 @@ function mc_init_fans_info($openid, $force_init_member = false){
 		'unionid' => $fans['unionid'],
 		'groupid' => !empty($fans['tagid_list']) ? (','.join(',', $fans['tagid_list']).',') : '',
 	);
-	if (!empty($fans['headimgurl'])) {
-		$fans['headimgurl'] = rtrim($fans['headimgurl'], '0') . 132;
-	}
 		if ($force_init_member) {
 		$member_update_info = array(
 			'uniacid' => $_W['uniacid'],
@@ -1741,7 +1735,7 @@ function mc_member_export_parse($members){
 	$groups = mc_groups();
 	$header = array(
 		'uid' => 'UID', 'nickname' => '昵称', 'realname' => '姓名', 'groupid' => '会员组',
-		'mobile' => '手机', 'email' => '邮箱', 'credit1' => '积分', 'credit2' => '余额', 'createtime' => '注册时间',
+		'mobile' => '手机', 'email' => '邮箱', 'birthday' => '生日', 'credit1' => '积分', 'credit2' => '余额', 'createtime' => '注册时间',
 	);
 	$keys = array_keys($header);
 	$html = "\xEF\xBB\xBF";
@@ -1764,6 +1758,11 @@ function mc_member_export_parse($members){
 					}
 					$row['createtime'] = date('Y-m-d H:i:s', $row['createtime']);
 					$row['groupid'] = $groups[$row['groupid']]['title'];
+					if (!empty($row['birthmonth']) && !empty($row['birthday'])) {
+						$row['birthday'] = $row['birthmonth'] . '月' . $row['birthday'] . '日';
+					} else {
+						$row['birthday'] = '';
+					}
 					foreach ($keys as $key) {
 						$data[] = $row[$key];
 					}

@@ -32,7 +32,7 @@
 							</li>
 							{if $_W['isfounder']}
 							<li class="divider"></li>
-							<li><a href="{url 'cloud/upgrade'}" target="_blank"><i class="wi wi-update color-gray"></i> 自动更新</a></li>
+							<li><a href="{url 'https://www.zhujitop.com'}" target="_blank"><i class="wi wi-update color-gray"></i> 自动更新</a></li>
 							<li><a href="{url 'system/updatecache'}" target="_blank"><i class="wi wi-cache color-gray"></i> 更新缓存</a></li>
 							<li class="divider"></li>
 							{/if}
@@ -41,9 +41,7 @@
 							</li>
 						</ul>
 					</li>
-					<li class="dropdown msg header-notice">
-						<a href="javascript:;" class="dropdown-toogle" data-toggle="dropdown"><span class="wi wi-bell"><span class="badge"></span></span>消息</a>
-					</li>
+					{template 'common/header-notice'}
 				</ul>
 			</div>
 			{else}
@@ -135,7 +133,7 @@
 								$(function(){
 									$('.left-menu-container').slimScroll({
 										width: '210px',
-										height: '100vh',
+										height: 'calc(100vh - 51px)',
 										opacity: .4,
 										color: '#aaa',
 									});
@@ -149,7 +147,7 @@
 						$(function(){
 							$('.panel-content-plugin .left-menu-container').slimScroll({
 								width: '270px',
-								height: '100vh',
+								height: 'calc(100vh - 51px)',
 								opacity: .4,
 								color: '#aaa',
 							});

@@ -3,11 +3,11 @@ defined('IN_IA') or exit('Access Denied');
 
 $config = array();
 
-$config['db']['master']['host'] = '127.0.0.1';  
-$config['db']['master']['username'] = 'root'; //此处 root 改成你的数据库用户名。
-$config['db']['master']['password'] = 'root'; //此处 root 改成你的数据库密码。
+$config['db']['master']['host'] = '127.0.0.1';  //虚拟主机把127.0.0.1改成数据库链接地址，服务器不需要改
+$config['db']['master']['username'] = 'xx_rewlkj_com';   //we7改为你的数据库用户名
+$config['db']['master']['password'] = 'NCeicJMeXd';   //we7改为你的数据库密码
 $config['db']['master']['port'] = '3306';
-$config['db']['master']['database'] = 'we7'; //此处 we7 改成你的数据库名称。
+$config['db']['master']['database'] = 'xx_rewlkj_com';   //we7改为你的数据库名
 $config['db']['master']['charset'] = 'utf8';
 $config['db']['master']['pconnect'] = 0;
 $config['db']['master']['tablepre'] = 'ims_';
@@ -26,7 +26,7 @@ $config['db']['slave']['1']['weight'] = 0;
 $config['db']['common']['slave_except_table'] = array('core_sessions');
 
 // --------------------------  CONFIG COOKIE  --------------------------- //
-$config['cookie']['pre'] = '52af_';
+$config['cookie']['pre'] = '4d45_';
 $config['cookie']['domain'] = '';
 $config['cookie']['path'] = '/';
 
@@ -36,11 +36,10 @@ $config['setting']['cache'] = 'mysql';
 $config['setting']['timezone'] = 'Asia/Shanghai';
 $config['setting']['memory_limit'] = '256M';
 $config['setting']['filemode'] = 0644;
-$config['setting']['authkey'] = 'd5184ba7';
+$config['setting']['authkey'] = '1b2a2dd6';
 $config['setting']['founder'] = '1';
 $config['setting']['development'] = 0;
 $config['setting']['referrer'] = 0;
-$config['setting']['https'] = 0;
 
 // --------------------------  CONFIG UPLOAD  --------------------------- //
 $config['upload']['image']['extentions'] = array('gif', 'jpg', 'jpeg', 'png');

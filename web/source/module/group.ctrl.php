@@ -143,7 +143,16 @@ if ($do == 'post') {
 		}
 	}
 
-	$template_list = pdo_getall('site_templates', array(), array(), 'name');
+	
+		if (user_is_vice_founder($_W['uid'])) {
+			$template_list = user_founder_templates($_W['user']['groupid']);
+		} else {
+			$template_list = pdo_getall('site_templates', array(), array(), 'name');
+		}
+	
+
+	
+
 	$group_not_have_template = array();	if (!empty($template_list)) {
 		foreach ($template_list as $template) {
 			if (!in_array($template['name'], array_keys($group_have_template))) {

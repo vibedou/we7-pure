@@ -118,11 +118,8 @@ if ($do == 'forward') {
 	if(is_error($acid)) {
 		itoast('授权登录新建公众号失败，请重试', url('account/manage'), 'error');
 	}
-	if (user_is_vice_founder()) {
-		uni_user_account_role($uniacid, $_W['uid'], ACCOUNT_MANAGE_NAME_VICE_FOUNDER);
-	}
 	if (empty($_W['isfounder'])) {
-		uni_user_account_role($uniacid, $_W['uid'], ACCOUNT_MANAGE_NAME_OWNER);
+		pdo_insert('uni_account_users', array('uniacid' => $uniacid, 'uid' => $_W['uid'], 'role' => 'owner'));
 		if (!empty($_W['user']['owner_uid'])) {
 			uni_user_account_role($uniacid, $_W['user']['owner_uid'], ACCOUNT_MANAGE_NAME_VICE_FOUNDER);
 		}
@@ -134,8 +131,6 @@ if ($do == 'forward') {
 	file_put_contents(IA_ROOT . '/attachment/qrcode_'.$acid.'.jpg', $qrcode['content']);
 	
 	cache_build_account($uniacid);
-	cache_delete(cache_system_key('proxy_wechatpay_account:'));
-	cache_clean(cache_system_key('user_accounts'));
 	itoast('授权登录成功', url('account/manage', array('type' => '3')), 'success');
 } elseif ($do == 'confirm') {
 	$auth_refresh_token = $_GPC['auth_refresh_token'];

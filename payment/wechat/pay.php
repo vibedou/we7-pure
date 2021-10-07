@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ */
 define('IN_MOBILE', true);
 require '../../framework/bootstrap.inc.php';
 require '../../app/common/bootstrap.app.inc.php';
@@ -58,7 +61,6 @@ if (!empty($_GPC['code'])) {
 	$oauth = $proxy_pay_account->getOauthInfo($_GPC['code']);
 	if (!empty($oauth['openid'])) {
 		$log['openid'] = $oauth['openid'];
-		pdo_update('core_paylog', array('openid' => $oauth['openid']), array('plid' => $log['plid']));
 	}
 }
 
