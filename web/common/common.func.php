@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -13,7 +13,7 @@ function url($segment, $params = array()) {
 }
 
 
-function message($msg, $redirect = '', $type = '', $tips = false) {
+function message($msg, $redirect = '', $type = '', $tips = false, $extend = array()) {
 	global $_W, $_GPC;
 
 	if($redirect == 'refresh') {
@@ -73,6 +73,17 @@ function message($msg, $redirect = '', $type = '', $tips = false) {
 		$message_cookie['type'] = $label;
 		$message_cookie['redirect'] = $redirect ? $redirect : referer();
 		$message_cookie['msg'] = rawurlencode($message_cookie['msg']);
+		$extend_button = array();
+		if (!empty($extend) && is_array($extend)) {
+			foreach ($extend as $button) {
+				if (!empty($button['title']) && !empty($button['url'])) {
+					$button['url'] = check_url_not_outside_link($button['url']);
+					$button['title'] = rawurlencode($button['title']);
+					$extend_button[] = $button;
+				}
+			}
+		}
+		$message_cookie['extend'] = !empty($extend_button) ? $extend_button : '';
 
 		isetcookie('message', stripslashes(json_encode($message_cookie, JSON_UNESCAPED_UNICODE)));
 		if (!empty($message_cookie['redirect'])) {
@@ -90,8 +101,8 @@ function iajax($code = 0, $message = '', $redirect = '') {
 	message(error($code, $message), $redirect, 'ajax', false);
 }
 
-function itoast($message, $redirect = '', $type = '') {
-	message($message, $redirect, $type, true);
+function itoast($message, $redirect = '', $type = '', $extend = array()) {
+	message($message, $redirect, $type, true, $extend);
 }
 
 
@@ -220,14 +231,11 @@ function buildframes($framename = ''){
 			$frames['account']['section']['platform_module']['is_display'] = false;
 		}
 	}
-			if (!empty($_W['role']) && ($_W['role'] == ACCOUNT_MANAGE_NAME_OPERATOR || $_W['role'] == ACCOUNT_MANAGE_NAME_MANAGER || $_W['role'] == ACCOUNT_MANAGE_NAME_OWNER)) {
+			if (!empty($_W['role']) && !user_is_founder($_W['uid'])) {
 		$user_permission = permission_account_user('system');
 	}
 	if (empty($_W['role']) && empty($_W['uniacid'])) {
 		$user_permission = permission_account_user('system');
-	}
-		if (!empty($_W['role']) && $_W['role'] == 'clerk') {
-
 	}
 		if (!empty($user_permission)) {
 		foreach ($frames as $nav_id => $section) {
@@ -266,6 +274,7 @@ function buildframes($framename = ''){
 		if (user_is_vice_founder()) {
 			$frames['system']['section']['article']['is_display'] = false;
 			$frames['system']['section']['wxplatform']['menu']['system_platform']['is_display'] = false;
+			$frames['system']['section']['user']['menu']['system_user_founder_group']['is_display'] = false;
 		}
 	}
 		$modulename = trim($_GPC['m']);
@@ -546,7 +555,9 @@ function frames_menu_append() {
 			'system_my',
 			'system_setting_updatecache',
 		),
-		'clerk' => array(),
+		'clerk' => array(
+			'system_my',
+		),
 	);
 	return $system_menu_default_permission;
 }
@@ -566,7 +577,7 @@ $(function() {
 				'<div class="alert alert-info">'+
 					'<i class="wi wi-info-sign"></i>'+
 					'<button type="button" class="close" data-dismiss="alert"><span aria-hidden="true" class="wi wi-error-sign"></span><span class="sr-only">Close</span></button>'+
-					'<a href="{$url}" target="_blank">请尽快完善您在若晨社区云服务平台的站点注册信息。</a>'+
+					'<a href="{$url}" target="_blank">请尽快完善您在云服务平台的站点注册信息。</a>'+
 				'</div>'+
 			'</div>'+
 		'</div>';

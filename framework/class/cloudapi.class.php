@@ -5,16 +5,14 @@ load()->model('cloud');
 load()->func('communication');
 
 class CloudApi {
-
-	private $url = 'http://wapi.wei8848.com/wapi/wapis';
-	private $cloud_api_url = 'http://wapi.wei8848.com/wapi/wapis';
+	
+	private $url = 'http://api.we7.cc/index.php?c=%s&a=%s&access_token=%s&';
 	private $development = false;
 	private $module = null;
 	private $sys_call = false;
-	private $default_token = '888';
-
+	private $default_token = '91ec1f9324753048c0096d036a694f86';
+	
 	const ACCESS_TOKEN_EXPIRE_IN = 7200;
-
 
 	public function __construct($development = false) {
 		if (!defined('MODULE_ROOT')) {

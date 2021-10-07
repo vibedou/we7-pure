@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -17,11 +17,11 @@ load()->func('file');
 $uniacid = intval($_GPC['uniacid']);
 $acid = intval($_GPC['acid']);
 if (empty($uniacid) || empty($acid)) {
-	itoast('请选择要编辑的公众号', url('account/manager'), 'error');
+	itoast('请选择要编辑的公众号', url('account/manage'), 'error');
 }
 $defaultaccount = uni_account_default($uniacid);
 if (!$defaultaccount) {
-	itoast('无效的acid', url('account/manager'), 'error');
+	itoast('无效的acid', url('account/manage'), 'error');
 }
 $acid = $defaultaccount['acid']; 
 
@@ -38,7 +38,7 @@ if ($role_permission) {
 		$do = in_array($do, $dos) ? $do : 'modules_tpl';
 	}
 } else {
-	itoast('您是该公众号的操作员，无权限操作！', url('account/manager'), 'error');
+	itoast('您是该公众号的操作员，无权限操作！', url('account/manage'), 'error');
 }
 
 $_W['page']['title'] = '管理设置 - 微信' . ACCOUNT_TYPE_NAME . '管理';
@@ -122,6 +122,17 @@ if($do == 'base') {
 				}
 				$result = pdo_update('uni_settings', array('statistics' => iserializer($highest_visit)), array('uniacid' => $uniacid));
 				break;
+			case 'endtime':
+				if ($_GPC['endtype'] == 1) {
+					$result = pdo_update('account', array('endtime' => -1), array('uniacid' => $uniacid));
+				} else {
+					$endtime = strtotime($_GPC['endtime']);
+					$user_endtime = pdo_getcolumn('users', array('uid' => $_W['uid']), 'endtime');
+					if ($user_endtime < $endtime && !empty($user_endtime) && $state == 'owner') {
+						iajax(1, '设置到期日期不能超过主管理员的到期日期');
+					}
+					$result = pdo_update('account', array('endtime' => $endtime), array('uniacid' => $uniacid));
+				}
 		}
 		if(!in_array($type, array('qrcodeimgsrc', 'headimgsrc', 'name', 'endtime', 'jointype', 'highest_visit'))) {
 			$result = pdo_update(uni_account_tablename(ACCOUNT_TYPE), $data, array('acid' => $acid, 'uniacid' => $uniacid));
@@ -161,6 +172,7 @@ if($do == 'base') {
 	$account['highest_visit'] = empty($statistics_setting['statistics']['founder']) ? 0 : $statistics_setting['statistics']['founder'];
 	$uniaccount = array();
 	$uniaccount = pdo_get('uni_account', array('uniacid' => $uniacid));
+	$account_api = uni_site_store_buy_goods($uniacid, STORE_TYPE_API);
 
 	template('account/manage-base' . ACCOUNT_TYPE_TEMPLATE);
 }
@@ -217,6 +229,7 @@ if($do == 'sms') {
 }
 
 if($do == 'modules_tpl') {
+
 	$unigroups = uni_groups(array(), true);
 	$uni_groups = uni_groups();
 	$owner = account_owner($uniacid);
@@ -349,7 +362,34 @@ if($do == 'modules_tpl') {
 	if (!empty($extend['templates'])) {
 		$extend['templates'] = pdo_getall('site_templates', array('id' => $extend['templates']), array('id', 'name', 'title'));
 	}
+	$account_buy_modules = uni_site_store_buy_goods($uniacid);
+	if (!empty($account_buy_modules) && is_array($account_buy_modules)) {
+		foreach ($account_buy_modules as &$module) {
+			$module = module_fetch($module);
+			$module['goods_id'] = pdo_getcolumn('site_store_goods', array('module' => $module['name']), 'id');
+			$module['expire_time'] = pdo_getcolumn('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $module['goods_id']), 'max(endtime)');
+		}
+	}
 
+	unset($module);
 
+	$store = table('store');
+	$account_buy_group = uni_site_store_buy_goods($uniacid, STORE_TYPE_PACKAGE);
+	$account_buy_package = array();
+	if (is_array($account_buy_group) && !empty($account_buy_group)) {
+		foreach ($account_buy_group as $group) {
+			$account_buy_package[$group] = $uni_groups[$group];
+			$account_buy_package[$group]['goods_id'] = pdo_getcolumn('site_store_goods', array('module_group' => $group), 'id');
+			$account_buy_package[$group]['expire_time'] = pdo_getcolumn('site_store_order', array('uniacid' => $uniacid, 'type' => STORE_ORDER_FINISH,  'goodsid' => $account_buy_package[$group]['goods_id']), 'max(endtime)');
+			if (TIMESTAMP > $account_buy_package[$group]['expire_time']) {
+				$account_buy_package[$group]['expire'] = true;
+			} else {
+				$account_buy_package[$group]['expire'] = false;
+				$account_buy_package[$group]['near_expire'] = strtotime('-1 week', $account_buy_package[$group]['expire_time']) < time() ? true : false;
+			}
+			$account_buy_package[$group]['expire_time'] = date('Y-m-d', $account_buy_package[$group]['expire_time']);
+		}
+	}
+	unset($group);
 	template('account/manage-modules-tpl' . ACCOUNT_TYPE_TEMPLATE);
 }

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -13,6 +13,8 @@ $do = in_array($_GPC['do'], $dos)? $do : 'display';
 
 $_W['page']['title'] = $account_typename . '列表 - ' . $account_typename;
 $account_info = permission_user_account_num();
+
+$role_type = in_array($_W['role'], array(ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER, ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_MANAGER));
 
 if ($do == 'display') {
 	$pindex = max(1, intval($_GPC['page']));
@@ -34,14 +36,27 @@ if ($do == 'display') {
 	if(isset($_GPC['letter']) && strlen($_GPC['letter']) == 1) {
 		$account_table->searchWithLetter($_GPC['letter']);
 	}
+
+	$order = trim($_GPC['order']);
+	$account_table->accountUniacidOrder($order);
+
+	$type = trim($_GPC['type']);
+	if ($type == 'noconnect') {
+		$account_table->searchWithNoconnect();
+	}
+
+	if ($type == 'expire') {
+		$account_table->searchWithExprie();
+	}
+
 	$account_table->searchWithPage($pindex, $psize);
 	$list = $account_table->searchAccountList();
-	
+
 	foreach($list as &$account) {
 		$account = uni_fetch($account['uniacid']);
 		$account['role'] = permission_account_user_role($_W['uid'], $account['uniacid']);
 	}
-	
+
 	$total = $account_table->getLastQueryTotal();
 	$pager = pagination($total, $pindex, $psize);
 	template('account/manage-display' . ACCOUNT_TYPE_TEMPLATE);

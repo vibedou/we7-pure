@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -19,6 +19,13 @@ if($do == 'switch') {
 	$role = permission_account_user_role($_W['uid'], $uniacid);
 	if(empty($role)) {
 		itoast('操作失败, 非法访问.', '', 'error');
+	}
+	if (empty($_W['isfounder'])) {
+		$account_endtime = uni_fetch($uniacid);
+		$account_endtime = $account_endtime['endtime'];
+		if ($account_endtime > 0 && TIMESTAMP > $account_endtime) {
+			itoast('公众号已到期。', '', 'error');
+		}
 	}
 	uni_account_save_switch($uniacid);
 	$module_name = trim($_GPC['module_name']);
@@ -54,10 +61,13 @@ if ($do == 'display') {
 	if (!empty($keyword)) {
 		$account_table->searchWithKeyword($keyword);
 	}
-	
-	if(isset($_GPC['letter']) && strlen($_GPC['letter']) == 1) {
-		$account_table->searchWithLetter($_GPC['letter']);
+
+	$letter = $_GPC['letter'];
+	if(isset($letter) && strlen($letter) == 1) {
+		$account_table->searchWithLetter($letter);
 	}
+
+	$account_table->accountRankOrder();
 	$account_table->searchWithPage($pindex, $psize);
 	$account_list = $account_table->searchAccountList();
 	

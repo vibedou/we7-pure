@@ -3,7 +3,6 @@
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
- 
 defined('IN_IA') or exit('Access Denied');
 
 abstract class We7Table {
@@ -14,6 +13,7 @@ abstract class We7Table {
 		$this->query->from('');
 	}
 	
+	
 	public function searchWithPage($pageindex, $pagesize) {
 		if (!empty($pageindex) && !empty($pagesize)) {
 			$this->query->page($pageindex, $pagesize);
@@ -21,6 +21,7 @@ abstract class We7Table {
 		
 		return $this;
 	}
+	
 	
 	public function getLastQueryTotal() {
 		return $this->query->getLastQueryTotal();

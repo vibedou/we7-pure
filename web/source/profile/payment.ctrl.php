@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -27,6 +27,7 @@ if ($do == 'get_setting') {
 			'unionpay' => array('switch' => false),
 			'baifubao' => array('switch' => false),
 			'line' => array('switch' => false),
+			'jueqiymf' => array('switch' => false),
 		);
 	}
 	iajax(0, $pay_setting, '');
@@ -61,6 +62,9 @@ if ($do == 'save_setting') {
 	$pay_setting = $setting['payment'];
 	if ($type == 'credit' || $type == 'delivery') {
 		$param['switch'] = $param['switch'] == 'false' ? true : false;
+	}
+	if ($type == 'jueqiymf') {
+		$param['switch'] = $param['switch'] == 'true' ? true : false;
 	}
 	if ($type == 'alipay' || $type == 'wechat_facilitator' || $type == 'baifubao' || $type == 'line') {
 		$param['switch'] = $param['switch'] == 'true' ? true : false;
@@ -157,6 +161,9 @@ if ($do == 'display') {
 	}
 	if (empty($pay_setting['line'])) {
 		$pay_setting['line'] = array('switch' => false);
+	}
+	if (empty($pay_setting['jueqiymf'])) {
+		$pay_setting['jueqiymf'] = array('switch' => false);
 	}
 		if (empty($_W['isfounder'])) {
 		$user_account_list = pdo_getall('uni_account_users', array('uid' => $_W['uid']), array(), 'uniacid');

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -18,13 +18,7 @@ $account_info = permission_user_account_num();
 
 if($step == 1) {
 		if (!$_W['isfounder']) {
-				$max_tsql = "SELECT COUNT(*) FROM " . tablename('uni_account'). " as a LEFT JOIN". tablename('account'). " as b ON a.default_acid = b.acid LEFT JOIN ". tablename('uni_account_users')." as c ON a.uniacid = c.uniacid WHERE a.default_acid <> 0 AND c.uid = :uid AND b.isdeleted <> 1";
-		$max_pars[':uid'] = $_W['uid'];
-		$max_total = pdo_fetchcolumn($max_tsql, $max_pars);
-
-
-		$maxaccount = pdo_fetchcolumn('SELECT `maxaccount` FROM '. tablename('users_group') .' WHERE id = :groupid', array(':groupid' => $_W['user']['groupid']));
-		if($max_total >= $maxaccount) {
+				if (empty($account_info['uniacid_limit'])) {
 			$authurl = "javascript:alert('您所在会员组最多只能添加 {$maxaccount} 个公众号);";
 		}
 	}
@@ -130,6 +124,10 @@ if($step == 1) {
 			pdo_update('uni_account', array('default_acid' => $acid), array('uniacid' => $uniacid));
 			if (empty($_W['isfounder'])) {
 				uni_user_account_role($uniacid, $_W['uid'], ACCOUNT_MANAGE_NAME_OWNER);
+				if (empty($account_info['usergroup_account_limit'])) {
+					pdo_update('account', array('endtime' => strtotime('+1 month', time())), array('uniacid' => $uniacid));
+					pdo_insert('site_store_create_account', array('uid' => $_W['uid'], 'uniacid' => $uniacid, 'type' => ACCOUNT_TYPE_OFFCIAL_NORMAL));
+				}
 			}
 			if (!empty($_W['user']['owner_uid'])) {
 				uni_user_account_role($uniacid, $_W['user']['owner_uid'], ACCOUNT_MANAGE_NAME_VICE_FOUNDER);

@@ -1,9 +1,10 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
+
 
 function user_register($user) {
 	if (empty($user) || !is_array($user)) {
@@ -325,35 +326,36 @@ function user_founder_group_detail_info($groupid = 0) {
 
 
 function user_account_detail_info($uid) {
-	global $_W;
-	$account_lists = array();
+	$account_lists = $app_user_info = $wxapp_user_info = array();
 	$uid = intval($uid);
 	if (empty($uid)) {
 		return $account_lists;
 	}
 
 	$account_users_info = table('account')->userOwnedAccount($uid);
-	foreach ($account_users_info as $uniacid => $account) {
-		if ($account['type'] == ACCOUNT_TYPE_OFFCIAL_NORMAL || $account['type'] == ACCOUNT_TYPE_OFFCIAL_AUTH) {
-			$app_user_info[$uniacid] = $account;
-		} elseif ($account['type'] == ACCOUNT_TYPE_APP_NORMAL) {
-			$wxapp_user_info[$uniacid] = $account;
+	if (!empty($account_users_info)) {
+		foreach ($account_users_info as $uniacid => $account) {
+			if ($account['type'] == ACCOUNT_TYPE_OFFCIAL_NORMAL || $account['type'] == ACCOUNT_TYPE_OFFCIAL_AUTH) {
+				$app_user_info[$uniacid] = $account;
+			} elseif ($account['type'] == ACCOUNT_TYPE_APP_NORMAL) {
+				$wxapp_user_info[$uniacid] = $account;
+			}
 		}
 	}
+
 	$wxapps = $wechats = array();
 	if (!empty($wxapp_user_info)) {
-		$wxapps = pdo_fetchall("SELECT w.name, w.level, w.acid, a.* FROM " . tablename('uni_account') . " a INNER JOIN " . tablename(uni_account_tablename(ACCOUNT_TYPE_APP_NORMAL)) . " w USING(uniacid) WHERE a.uniacid IN (".implode(',', array_keys($wxapp_user_info)).") ORDER BY a.uniacid ASC", array(), 'acid');
+		$wxapps = table('account')->accountWxappInfo(array_keys($wxapp_user_info), $uid);
 	}
 	if (!empty($app_user_info)) {
-		$wechats = pdo_fetchall("SELECT w.name, w.level, w.acid, a.* FROM " . tablename('uni_account') . " a INNER JOIN " . tablename(uni_account_tablename(ACCOUNT_TYPE_OFFCIAL_NORMAL)) . " w USING(uniacid) WHERE a.uniacid IN (".implode(',', array_keys($app_user_info)).") ORDER BY a.uniacid ASC", array(), 'acid');
+		$wechats = table('account')->accountWechatsInfo(array_keys($app_user_info), $uid);
 	}
 	$accounts = array_merge($wxapps, $wechats);
 	if (!empty($accounts)) {
 		foreach ($accounts as &$account_val) {
-			$account_val['thumb'] = tomedia('headimg_'.$account_val['acid']. '.jpg');
+			$account_val['thumb'] = tomedia('headimg_'.$account_val['default_acid']. '.jpg');
 			foreach ($account_users_info as $uniacid => $user_info) {
 				if ($account_val['uniacid'] == $uniacid) {
-					$account_val['role'] = $user_info['role'];
 					$account_val['type'] = $user_info['type'];
 					if ($user_info['type'] == ACCOUNT_TYPE_APP_NORMAL) {
 						$account_lists['wxapp'][$uniacid] = $account_val;
@@ -537,7 +539,7 @@ function user_invite_register_url($uid = 0) {
 	if (empty($uid)) {
 		$uid = $_W['uid'];
 	}
-	return $_W['siteroot'] . '/index.php?c=user&a=register&owner_uid=' . $uid;
+	return $_W['siteroot'] . 'index.php?c=user&a=register&owner_uid=' . $uid;
 }
 
 
@@ -705,6 +707,9 @@ function user_info_save($user, $is_founder_group = false) {
 	if ($timelimit > 0) {
 		$timeadd = strtotime($timelimit . ' days');
 	}
+	if (user_is_vice_founder() && !empty($_W['user']['endtime'])) {
+		$timeadd = !empty($timeadd) ? min($timeadd, $_W['user']['endtime']) : $_W['user']['endtime'];
+	}
 	$user['endtime'] = $timeadd;
 	$user['owner_uid'] = user_get_uid_byname($user['vice_founder_name']);
 	if (user_is_vice_founder()) {
@@ -737,4 +742,35 @@ function user_detail_formate($profile) {
 		$profile['births'] =($profile['birthyear'] ? $profile['birthyear'] : '--') . '年' . ($profile['birthmonth'] ? $profile['birthmonth'] : '--') . '月' . ($profile['birthday'] ? $profile['birthday'] : '--') .'日';
 	}
 	return $profile;
+}
+
+
+function user_expire_notice() {
+	load()->model('cloud');
+
+	$user_table = table('users');
+	$user_table->searchWithMobile();
+	$user_table->searchWithEndtime();
+	$user_table->searchWithSendStatus();
+	$users_expire = $user_table->searchUsersList();
+
+	if (empty($users_expire)) {
+		return true;
+	}
+	foreach ($users_expire as $v) {
+		if (empty($v['puid'])) {
+			continue;
+		}
+		if (!empty($v['mobile']) && preg_match(REGULAR_MOBILE, $v['mobile'])) {
+			$content = $v['username'] . "即将到期";
+			$result = cloud_sms_send($v['mobile'], $content);
+		}
+		if (is_error($result)) {
+			pdo_insert('core_sendsms_log', array('mobile' => $v['mobile'], 'content' => $content, 'result' => $result['errno'] . $result['message'], 'createtime' => TIMESTAMP));
+		}
+		if ($result) {
+			pdo_update('users_profile', array('send_expire_status' => 1), array('uid' => $v['uid']));
+		}
+	}
+	return true;
 }

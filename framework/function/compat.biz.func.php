@@ -17,6 +17,7 @@ if (isset($_W['member']['uid'])) {
 	}
 }
 
+
 if (!function_exists('fans_search')) {
 	function fans_search($user, $fields = array()) {
 		global $_W;

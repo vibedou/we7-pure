@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 define('IN_API', true);
 require_once './framework/bootstrap.inc.php';
@@ -416,7 +416,7 @@ class WeEngine {
 					'response' => json_encode($response),
 					'message' => json_encode($this->message),
 				);
-				$response = ihttp_request(wurl('utility/subscribe/receive'), $params, array(), 10);
+				$response = ihttp_request($_W['siteroot'] . 'web/' . wurl('utility/subscribe/receive'), $params, array(), 10);
 				if (is_error($response) && $response['errno'] == '7') {
 					$response = ihttp_request($_W['siteroot'] . 'web/' . wurl('utility/subscribe/receive'), $params, array(), 10);
 				}

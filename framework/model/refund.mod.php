@@ -3,7 +3,6 @@
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
-
 defined('IN_IA') or exit('Access Denied');
 
 function refund_order_can_refund($module, $tid) {
@@ -21,6 +20,7 @@ function refund_order_can_refund($module, $tid) {
 	}
 	return true;
 }
+
 
 function refund_create_order($tid, $module, $fee = 0, $reason = '') {
 	load()->classs('pay');

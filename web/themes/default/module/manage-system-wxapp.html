@@ -70,7 +70,7 @@
 						<a href="{php echo url('module/manage-system/module_detail')}&name={{ module.name }}&account_type={ACCOUNT_TYPE}&show=group" ng-if="isFounder == 1">应用权限组</a>
 						<a href="{php echo url('module/manage-system/module_detail')}&name={{ module.name }}&account_type={ACCOUNT_TYPE}&show=subscribe" ng-if="isFounder == 1 && module.subscribes.length">订阅消息</a>
 						{if uni_user_see_more_info(ACCOUNT_MANAGE_NAME_VICE_FOUNDER, false)}
-						<a href="{php echo url('module/manage-system/uninstall', array('account_type' => 4))}&name={{ module.name }}&account_type={ACCOUNT_TYPE}" ng-if="isFounder == 1" class="del">停用</a>
+						<a href="{php echo url('module/manage-system/uninstall', array('account_type' => 4))}&name={{ module.name }}&account_type={ACCOUNT_TYPE}" ng-if="isFounder == 1" class="del" onclick="return confirm('确认要停用模块吗？')">停用</a>
 						{/if}
 					</div>
 				</td>
@@ -322,6 +322,16 @@
 		{if uni_user_see_more_info(ACCOUNT_MANAGE_NAME_VICE_FOUNDER, false)}
 		<a href="javascript:;" ng-click="changeShow('upgrade')" class="btn " ng-class="{'active' : show == 'upgrade'}" ng-show="checkupgrade == 1">升级</a>
 		{/if}
+		<a  href="javascript:;" ng-click="changeShow('workorder')" ng-class="{'active' : show == 'workorder'}" class="btn">工单系统</a>
+	</div>
+	<div class="panel we7-panel" ng-show="show == 'workorder'">
+		<div class="panel-heading">
+			工单系统
+		</div>
+		<div class="panel-body" id="iframepanel">
+			<iframe src="" frameborder="0" width="100%"  scrolling="no" id="workorderiframe">
+			</iframe>
+		</div>
 	</div>
 	<table class="table we7-table table-hover table-form" ng-show="show == 'base' || show == ''">
 		<col width="140px">
@@ -377,7 +387,7 @@
 		</tr>
 	</table>
 	{if !empty($module_info['is_relation'])}
-	<table class="table we7-table table-hover vertical-middle table-manage">
+	<table class="table we7-table table-hover vertical-middle table-manage" ng-show="show != 'workorder'">
 		<col width="150px"/>
 		<col />
 		<col />
@@ -442,7 +452,7 @@
 			<td class="text-right">
 				<span class="text text-success" ng-if="branch.id == upgradeInfo.site_branch.id && branch.version.version ==  moduleinfo.version">无需升级</span>
 				{if uni_user_see_more_info(ACCOUNT_MANAGE_NAME_VICE_FOUNDER, false)}
-				<a ng-href="{{ module.service_expire ? 'http://wei8848.com/module-' +upgradeInfo.id + '.html' : './index.php?c=cloud&a=process&m='+upgradeInfo.name+'&is_upgrade=1' }}&account_type={ACCOUNT_TYPE}" ng-click="notice(service_expire)" ng-if="branch.id == upgradeInfo.site_branch.id && branch.version.version !=  moduleinfo.version" class="btn btn-primary">升级</a>
+				<a ng-href="{{ module.service_expire ? 'http://s.we7.cc/module-' +upgradeInfo.id + '.html' : './index.php?c=cloud&a=process&m='+upgradeInfo.name+'&is_upgrade=1' }}&account_type={ACCOUNT_TYPE}" ng-click="notice(service_expire)" ng-if="branch.id == upgradeInfo.site_branch.id && branch.version.version !=  moduleinfo.version" class="btn btn-primary">升级</a>
 				{/if}
 				<a href="javascript:;" ng-click="upgrade(branch.upgrade_price, upgradeInfo.name, upgradeInfo.id)" ng-if="branch.displayorder > upgradeInfo.site_branch.displayorder || (branch.displayorder == upgradeInfo.site_branch.displayorder && branch.id > upgradeInfo.site_branch.id)" class="btn btn-danger">购买</a>
 			</td>
@@ -451,7 +461,7 @@
 			<td class="text-left">{{ branch.id == upgradeInfo.site_branch.id ? '版本更新内容' : ''}}</td>
 			<td colspan="4" class="text-right">
 				<a class="color-default view-detail" ng-if="branch.id == upgradeInfo.site_branch.id && branch.version.version !=  moduleinfo.version" href="javascript:;" data-id="{{ branch.id }}" onclick="change($(this))">查看详情 <i class="wi wi-angle-down"></i></a>
-				<a href="http://wei8848.com/module-{{upgradeInfo.id}}.html" ng-if="branch.displayorder > upgradeInfo.site_branch.displayorder || (branch.displayorder == upgradeInfo.site_branch.displayorder && branch.id > upgradeInfo.site_branch.id)" class="color-default view-detail" target="_blank">查看分支详情</a>
+				<a href="http://s.we7.cc/module-{{upgradeInfo.id}}.html" ng-if="branch.displayorder > upgradeInfo.site_branch.displayorder || (branch.displayorder == upgradeInfo.site_branch.displayorder && branch.id > upgradeInfo.site_branch.id)" class="color-default view-detail" target="_blank">查看分支详情</a>
 			</td>
 		</tr>
 		<tr id="version-detail-{{ branch.id }}" style="display:none">
@@ -614,6 +624,16 @@
 			'get_upgrade_info_url' : "{php echo url('module/manage-system/get_upgrade_info')}"
 		});
 		angular.bootstrap($('.js-system-module-detail'), ['moduleApp']);
+	});
+	if(window.addEventListener) {
+		window.addEventListener('message', function(e){
+			$('#workorderiframe').height(e.data.height+200); //选中图片导致高度又变高了
+		});
+	}
+	$.getJSON("{php echo url('system/workorder/module')}name={$module_info['name']}", function(data){
+		if(data.errno == 0) {
+			$('#workorderiframe').attr('src',data.data.url);
+		}
 	});
 </script>
 {/if}

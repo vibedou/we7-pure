@@ -1,1 +1,1 @@
-<?php return array ('ver' => '1.70');?>
+<?php return array ('ver' => '1.60');?>

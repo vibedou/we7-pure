@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 load()->model('user');
 load()->func('tpl');
@@ -223,7 +223,7 @@ $_W['token'] = token();
 $session = json_decode(authcode($_GPC['__session']), true);
 if (is_array($session)) {
 	$user = user_single(array('uid'=>$session['uid']));
-	if (is_array($user) && $session['hash'] == md5($user['password'] . $user['salt'])) {
+	if (is_array($user) && $session['hash'] === md5($user['password'] . $user['salt'])) {
 		$_W['uid'] = $user['uid'];
 		$_W['username'] = $user['username'];
 		$user['currentvisit'] = $user['lastvisit'];
@@ -256,7 +256,8 @@ if (!empty($_W['uniacid'])) {
 }
 if (!empty($_W['uid'])) {
 	if (function_exists('permission_account_user_role')) {
-		$_W['role'] = permission_account_user_role($_W['uid']);
+		$_W['highest_role'] = permission_account_user_role($_W['uid']);
+		$_W['role'] = permission_account_user_role($_W['uid'], $_W['uniacid']);
 	}
 }
 $_W['template'] = !empty($_W['setting']['basic']['template']) ? $_W['setting']['basic']['template'] : 'default';

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -134,4 +134,22 @@ function attachment_cos_auth($bucket,$appid, $key, $secret, $bucket_local = '') 
 		return error(-1, $message);
 	}
 	return true;
+}
+
+
+function attachment_reset_uniacid($uniacid) {
+	global $_W;
+	if (empty($uniacid)) {
+		if($_W['role'] == ACCOUNT_MANAGE_NAME_FOUNDER ) {
+			$_W['uniacid'] = 0;
+			return 0;
+		}
+	}else {
+		
+		$account = table('account');
+		$accounts = $account->userOwnedAccount($_W['uid']);
+		if (is_array($accounts) && isset($accounts[$uniacid])) {
+			$_W['uniacid'] = $uniacid;
+		}
+	}
 }

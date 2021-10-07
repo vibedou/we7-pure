@@ -1,8 +1,9 @@
-<?php 
+<?php
 /**
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
+
 load()->func('communication');
 load()->model('cloud');
 load()->func('file');
@@ -70,15 +71,15 @@ if ($step == 'files' && $_GPC['d'] == 'prepare') {
  
 
         if($return == 5858){
-            itoast('未授权域名，请联系客服QQ: ',create_url('cloud/redirect',array()),'error');
+            itoast('  未授权域名，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="若晨社区" title="若晨社区"/></a>',create_url('cloud/redirect',array()),'error');
             die;
         }
         if($return == 7474){
-            itoast('授权IP错误，请联系客服QQ:  ',create_url('cloud/redirect',array()),'error');
+            itoast('  授权IP错误，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="若晨社区" title="若晨社区"/></a> ',create_url('cloud/redirect',array()),'error');
             die;
         }
         if($return == 6161){
-            itoast('授权已经到期，请联系客服QQ: ',create_url('cloud/redirect',array()),'error');
+            itoast('  授权已经到期，请联系客服QQ：<a target="_blank" href="http://wpa.qq.com/msgrd?v=3&uin=951186774&site=qq&menu=yes"><img border="0" src="http://wpa.qq.com/pa?p=2:951186774:51" alt="若晨社区" title="若晨社区"/></a>',create_url('cloud/redirect',array()),'error');
             die;
         } 
       	$upgrade = $return;

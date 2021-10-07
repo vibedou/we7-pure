@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -9,6 +9,7 @@ load()->func('file');
 load()->func('communication');
 load()->model('account');
 load()->model('material');
+load()->model('attachment');
 load()->model('mc');
 
 if (!in_array($do, array('upload', 'fetch', 'browser', 'delete', 'image' ,'module' ,'video', 'voice', 'news', 'keyword',
@@ -40,9 +41,18 @@ $dest_dir = $_GPC['dest_dir'];if (preg_match('/^[a-zA-Z0-9_\/]{0,50}$/', $dest_d
 } else {
 	$dest_dir = '';
 }
+$module_upload_dir = '';
+if($dest_dir != '') {
+	$module_upload_dir = sha1($dest_dir);
+}
 
 $setting = $_W['setting']['upload'][$type];
 $uniacid = intval($_W['uniacid']);
+
+if(isset($_GPC['uniacid'])) { 	$requniacid = intval($_GPC['uniacid']);
+	attachment_reset_uniacid($requniacid);	$uniacid = intval($_W['uniacid']);
+}
+
 
 if (!empty($option['global'])) {
 	$setting['folder'] = "{$type}s/global/";
@@ -188,9 +198,10 @@ if ($do == 'fetch' || $do == 'upload') {
 		'filename' => $originname,
 		'attachment' => $pathname,
 		'type' => $type == 'image' ? 1 : ($type == 'audio'||$type == 'voice' ? 2 : 3),
-		'createtime' => TIMESTAMP 
+		'createtime' => TIMESTAMP,
+		'module_upload_dir' => $module_upload_dir
 	));
-	die(json_encode($info));
+	$info['state'] = 'SUCCESS';	die(json_encode($info));
 }
 
 if ($do == 'delete') {
@@ -435,7 +446,8 @@ if ($do == 'wechat_upload') {
 		'media_id' => $result['media_id'],
 		'type' => $type,
 		'model' => $mode,
-		'createtime' => TIMESTAMP
+		'createtime' => TIMESTAMP,
+		'module_upload_dir' => $module_upload_dir
 	);
 	if($type == 'image' || $type == 'thumb') {
 		$size = getimagesize($fullname);
@@ -471,8 +483,7 @@ if ($do == 'wechat_upload') {
 
 
 
-$type = $_GPC['type']; $resourceid = intval($_GPC['resource_id']); $uniacid = intval($_W['uniacid']);
-$uid = intval($_W['uid']);
+$type = $_GPC['type']; $resourceid = intval($_GPC['resource_id']); $uid = intval($_W['uid']);
 $acid = intval($_W['acid']);
 $url = $_GPC['url'];
 $isnetwork_convert = !empty($url);
@@ -551,8 +562,8 @@ if ($do == 'image') {
 	$page_size = 24;
 	if ($islocal) { 		$page = $_GPC['page'];
 		$page = max(1, $page);
-		$condition = ' WHERE uniacid = :uniacid AND type = :type';
-		$params = array(':uniacid' => $uniacid, ':type' => 1);
+		$condition = ' WHERE uniacid = :uniacid AND type = :type AND module_upload_dir = :module_upload_dir';
+		$params = array(':uniacid' => $uniacid, ':type' => 1, ':module_upload_dir' => $module_upload_dir);
 
 		$year = $_GPC['year'];
 		$month = $_GPC['month'];
@@ -577,9 +588,11 @@ if ($do == 'image') {
 	} else {
 		$page = $_GPC['page'];
 		$page_index = max(1, $page);
-		$material_news_list = material_list('image', MATERIAL_WEXIN, array('page_index' => $page_index, 'page_size' => $page_size));
-		$material_list = $material_news_list['material_list'];
-		$pager = $material_news_list['page'];
+		$conditions['type'] = 'image';
+		$conditions['module_upload_dir'] = $module_upload_dir;
+		$material_list = pdo_getslice('wechat_attachment', $conditions, array($page_index, $page_size), $total, array(), '', 'createtime DESC');
+		$pager = pagination($total, $page_index, $page_size,'',$context = array('before' => 5, 'after' => 4, 'isajax' => $_W['isajax']));
+
 		foreach ($material_list as &$meterial) {
 			$meterial['attach'] = tomedia($meterial['attachment'], true);
 			$meterial['url'] = $meterial['attach'];

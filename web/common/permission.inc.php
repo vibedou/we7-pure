@@ -1,9 +1,10 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
+
 
 $we7_file_permission = array();
 $we7_file_permission = array(
@@ -19,6 +20,7 @@ $we7_file_permission = array(
 			'display',
 			'manage',
 			'post-step',
+			'post-user',
 		),
 		'operator' => array(
 			'display',
@@ -149,12 +151,10 @@ $we7_file_permission = array(
 		'manager' => array(
 			'cover',
 			'reply',
-			'material-post',
 		),
 		'operator' => array(
 			'cover',
 			'reply',
-			'material-post',
 		),
 		'clerk' => array(
 			'reply',
@@ -256,6 +256,7 @@ $we7_file_permission = array(
 			'login',
 			'register',
 			'logout',
+			'find-password'
 		),
 		'vice_founder' => array('user*'),
 		'owner' => array(
@@ -315,6 +316,9 @@ $we7_file_permission = array(
 		'operator' => array(
 			'emulator',
 		),
+		'owner' => array(),
+		'manager' => array(),
+		'operator' => array(),
 	),
 	'append' => array('append*'),
 );

@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 load()->func('communication');
@@ -558,6 +558,7 @@ class WeiXinAccount extends WeAccount {
 			'40039' => '不合法的URL长度',
 			'40050' => '不合法的分组id',
 			'40051' => '分组名字不合法',
+			'40155' => '请勿添加其他公众号的主页链接',
 			'41001' => '缺少access_token参数',
 			'41002' => '缺少appid参数',
 			'41003' => '缺少refresh_token参数',
@@ -1509,11 +1510,8 @@ class WeiXinAccount extends WeAccount {
 
 	public function getOauthUserInfo($accesstoken, $openid) {
 		$apiurl = "https://api.weixin.qq.com/sns/userinfo?access_token={$accesstoken}&openid={$openid}&lang=zh_CN";
-		$response = ihttp_get($apiurl);
-		if (is_error($response)) {
-			return $response;
-		}
-		return @json_decode($response['content'], true);
+		$response = $this->requestApi($apiurl);
+		return $response;
 	}
 
 	public function getOauthInfo($code = '') {
@@ -1530,11 +1528,8 @@ class WeiXinAccount extends WeAccount {
 			exit;
 		}
 		$url = "https://api.weixin.qq.com/sns/oauth2/access_token?appid={$this->account['key']}&secret={$this->account['secret']}&code={$code}&grant_type=authorization_code";
-		$response = ihttp_get($url);
-		if (is_error($response)) {
-			return $response;
-		}
-		return @json_decode($response['content'], true);
+		$response = $this->requestApi($url);
+		return $response;
 	}
 	
 	public function getOauthAccessToken() {
@@ -1637,6 +1632,7 @@ class WeiXinAccount extends WeAccount {
 	
 	protected function requestApi($url, $post = '') {
 		$response = ihttp_request($url, $post);
+
 		$result = @json_decode($response['content'], true);
 		if(is_error($response)) {
 			return error($result['errcode'], "访问公众平台接口失败, 错误详情: {$this->error_code($result['errcode'])}");

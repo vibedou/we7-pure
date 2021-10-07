@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
 
@@ -58,9 +58,9 @@ if ($do == 'module_unlink_uniacid') {
 	$version_modules = serialize($version_modules);
 	$result = pdo_update('wxapp_versions', array('modules' => $version_modules), array('id' => $version_info['id']));
 	if ($result) {
-		itoast('删除成功！', referer(), 'success');
+		iajax(0, '删除成功！', referer());
 	} else {
-		itoast('删除失败！', referer(), 'error');
+		iajax(0, '删除失败！', referer());
 	}
 }
 

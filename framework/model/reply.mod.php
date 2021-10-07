@@ -18,6 +18,7 @@ function reply_search($condition = '', $params = array(), $pindex = 0, $psize = 
 	return pdo_fetchall($sql, $params);
 }
 
+
 function reply_single($id) {
 	$result = array();
 	$id = intval($id);
@@ -28,6 +29,7 @@ function reply_single($id) {
 	$result['keywords'] = pdo_getall('rule_keyword', array('rid' => $id));
 	return $result;
 }
+
 
 function reply_keywords_search($condition = '', $params = array(), $pindex = 0, $psize = 10, &$total = 0) {
 	if (!empty($condition)) {
@@ -57,6 +59,7 @@ function reply_keywords_search($condition = '', $params = array(), $pindex = 0, 
 	return $result;
 }
 
+
 function reply_contnet_search($rid = 0) {
 	$result = array();
 	$result['sum'] = 0;
@@ -73,6 +76,7 @@ function reply_contnet_search($rid = 0) {
 	}
 	return $result;
 }
+
 
 function reply_predefined_service() {
 	$predefined_service = array(
@@ -125,6 +129,7 @@ function reply_predefined_service() {
 	);
 	return $predefined_service;
 }
+
 
 function reply_getall_common_service() {
 	global $_W;

@@ -1,4 +1,4 @@
-<?php 
+<?php
 /**
  * [WeEngine System] Copyright (c) 2014 WE7.CC
  * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
@@ -36,6 +36,12 @@ $we7_system_menu['account'] = array(
 					'sub_permission' => array(
 					),
 				),
+				'platform_mass_task' => array(
+					'title' => '定时群发',
+					'url' => url('platform/mass'),
+					'icon' => 'wi wi-crontab',
+					'permission_name' => 'platform_mass_task',
+				),
 				'platform_material' => array(
 					'title' => '素材/编辑器',
 					'url' => url('platform/material'),
@@ -44,7 +50,6 @@ $we7_system_menu['account'] = array(
 					'sub_permission' => array(
 						array(
 							'title' => '添加/编辑',
-							'url' => url('platform/material-post'),
 							'permission_name' => 'material_post',
 						),
 						array(
@@ -100,17 +105,8 @@ $we7_system_menu['account'] = array(
 					'icon' => 'wi wi-pay-setting',
 					'permission_name' => 'profile_pay_setting',
 				),
-				
-				'bind_domain' => array(
-					'title' => '域名绑定',
-					'url' => url('profile/bind-domain'),
-					'icon' => 'wi wi-parameter-setting',
-					'permission_name' => 'profile_bind_domain',
-				),
-				
 			),
 		),
-		
 		'statistics' => array(
 			'title' => '统计',
 			'menu' => array(
@@ -122,7 +118,6 @@ $we7_system_menu['account'] = array(
 				),
 			),
 		),
-		
 	),
 );
 $we7_system_menu['wxapp'] = array(
@@ -172,16 +167,10 @@ $we7_system_menu['wxapp'] = array(
 					'icon' => 'wi wi-examine',
 					'permission_name' => 'wxapp_front_download',
 				),
-				'platform_material' => array(
-					'title' => '素材管理',
+				'platform_material_delete' => array(
+					'title' => '删除图片',
 					'is_display' => 0,
-					'permission_name' => 'platform_material',
-					'sub_permission' => array(
-						array(
-							'title' => '删除',
-							'permission_name' => 'platform_material_delete',
-						),
-					),
+					'permission_name' => 'platform_material_delete',
 				),
 			)
 		)
@@ -299,20 +288,6 @@ $we7_system_menu['system'] = array(
 				),
 			)
 		),
-		
-		'welcome' => array(
-			'title' => '系统首页',
-			'menu' => array(
-				'system_welcome' => array(
-					'title' => '系统首页应用',
-					'url' => url('module/manage-system', array('system_welcome' => 1)),
-					'icon' => 'wi wi-wxapp',
-					'permission_name' => 'system_welcome',
-				)
-			),
-			'founder' => true
-		),
-		
 		'user' => array(
 			'title' => '帐户/用户',
 			'menu' => array(
@@ -358,7 +333,6 @@ $we7_system_menu['system'] = array(
 						),
 					),
 				),
-				
 				'system_user_founder_group' => array(
 					'title' => '副创始人组',
 					'url' => url('founder/display'),
@@ -391,7 +365,6 @@ $we7_system_menu['system'] = array(
 						),
 					),
 				),
-				
 			)
 		),
 		'permission' => array(
@@ -456,17 +429,6 @@ $we7_system_menu['system'] = array(
 				)
 			)
 		),
-		'message' => array(
-			'title' => '消息提醒',
-			'menu' => array(
-				'system_message_notice' => array(
-					'title' => '消息提醒',
-					'url' => url('message/notice'),
-					'icon' => 'wi wi-article',
-					'permission_name' => 'system_message_notice',
-				)
-			)
-		),
 		'cache' => array(
 			'title' => '缓存',
 			'menu' => array(
@@ -490,13 +452,13 @@ $we7_system_menu['site'] = array(
 			'title' => '云服务',
 			'menu' => array(
 				'system_profile' => array(
-					'title' => '框架升级',
+					'title' => '系统升级',
 					'url' => url('cloud/upgrade'),
 					'icon' => 'wi wi-cache',
 					'permission_name' => 'system_cloud_upgrade',
 				),
 				'system_cloud_register' => array(
-					'title' => '模块更新',
+					'title' => '模块升级',
 					'url' => url('cloud/profile'),
 					'icon' => 'wi wi-registersite',
 					'permission_name' => 'system_cloud_register',
@@ -554,18 +516,6 @@ $we7_system_menu['site'] = array(
 					'icon' => 'wi wi-sensitive',
 					'permission_name' => 'system_setting_sensitiveword',
 				),
-				'system_setting_thirdlogin' => array(
-					'title' => '第三方登录配置',
-					'url' => url('system/thirdlogin'),
-					'icon' => 'wi wi-sensitive',
-					'permission_name' => 'system_setting_thirdlogin',
-				),
-				'system_setting_oauth' => array(
-					'title' => 'oauth全局设置',
-					'url' => url('system/oauth'),
-					'icon' => 'wi wi-sensitive',
-					'permission_name' => 'system_setting_oauth',
-				),
 			)
 		),
 		'utility' => array(
@@ -603,15 +553,19 @@ $we7_system_menu['site'] = array(
 				),
 			)
 		),
+		'workorder'=> array(
+			'title' => '工单系统',
+			'menu'=> array(
+				'system_workorder'=> array(
+					'title' => '工单系统',
+					'url' => url('system/workorder/display'),
+					'icon' => 'wi wi-system-work',
+					'permission_name' => 'system_workorder',
+				)
+			)
+		)
 	),
 	'founder' => true,
-);
-
-$we7_system_menu['store'] = array(
-	'title' => '商城',
-	'icon' => 'wi wi-store',
-	'url' => url('home/welcome/ext', array('m' => 'store')),
-	'section' => array(),
 );
 
 $we7_system_menu['help'] = array(
@@ -620,6 +574,60 @@ $we7_system_menu['help'] = array(
 	'url' => url('help/display'),
 	'section' => array(),
 	'blank' => false
+);
+
+$we7_system_menu['store'] = array(
+	'title' => '商城',
+	'icon' => 'wi wi-store',
+	'url' => url('home/welcome/ext', array('m' => 'store')),
+	'section' => array(
+		'store_goods' => array(
+			'title' => '商品分类',
+			'menu' => array(
+				'store_goods_module' =>array(
+					'title' => '应用模块',
+					'url' => url('store/goods-buyer'),
+					'icon' => 'wi wi-goods',
+					'permission_name' => 'store_goods_buyer'
+				),
+			),
+		),
+		'store_manage' => array(
+			'title' => '商城管理',
+			'founder' => true,
+			'menu' => array(
+				'store_manage_goods' => array(
+					'title' => '添加商品',
+					'url' => url('store/goods-seller'),
+					'icon' => 'wi wi-goods-add',
+					'permission_name' => 'store_manage_goods',
+				),
+				'store_manage_setting' => array(
+					'title' => '商城设置',
+					'url' => url('store/setting'),
+					'icon' => 'wi wi-store',
+					'permission_name' => 'store_manage_setting',
+				),
+				'store_manage_payset' => array(
+					'title' => '支付设置',
+					'url' => url('store/payset'),
+					'icon' => 'wi wi-account',
+					'permission_name' => 'store_manage_payset',
+				),
+			)
+		),
+		'store_orders' => array(
+			'title' => '订单管理',
+			'menu' => array(
+				'store_orders_my' => array(
+					'title' => '我的订单',
+					'url' => url('store/orders'),
+					'icon' => 'wi wi-sale-record',
+					'permission_name' => 'store_orders_my',
+				),
+			),
+		),
+	),
 );
 
 $we7_system_menu['appmarket'] = array(

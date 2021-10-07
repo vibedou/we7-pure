@@ -1,9 +1,10 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 defined('IN_IA') or exit('Access Denied');
+
 
 function welcome_get_last_modules() {
 	load()->classs('cloudapi');
@@ -13,6 +14,7 @@ function welcome_get_last_modules() {
 	return $last_modules;
 }
 
+
 function welcome_get_ads() {
 	load()->classs('cloudapi');
 	$result = array();
@@ -20,6 +22,8 @@ function welcome_get_ads() {
 	$result = $api->get('store', 'we7_index_a');
 	return $result;
 }
+
+
 
 function welcome_notices_get() {
 	$notices = pdo_getall('article_notice', array('is_display' => 1), array('id', 'title', 'createtime'), '', 'createtime DESC', array(1,15));
@@ -58,10 +62,7 @@ function welcome_database_backup_days($time) {
 }
 
 function welcome_get_cloud_upgrade() {
-	cache_load('upgrade');
-	if (!empty($_W['cache']['upgrade'])) {
-		$upgrade_cache = $_W['cache']['upgrade'];
-	}
+	$upgrade_cache = cache_load('upgrade');
 	if (empty($upgrade_cache) || TIMESTAMP - $upgrade_cache['lastupdate'] >= 3600 * 24 || empty($upgrade_cache['data'])) {
 		$upgrade = cloud_build();
 	} else {

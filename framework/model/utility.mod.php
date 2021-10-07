@@ -13,6 +13,7 @@ function code_verify($uniacid, $receiver, $code) {
 	return true;
 }
 
+
 function utility_image_rename($image_source_url, $image_destination_url) {
 	global $_W;
 	load()->func('file');

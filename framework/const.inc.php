@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 
 defined('IN_IA') or exit('Access Denied');
@@ -91,6 +91,7 @@ define('WXAPP_MODULE', 3);
 
 define('MATERIAL_LOCAL', 'local');define('MATERIAL_WEXIN', 'perm');
 define('MENU_CURRENTSELF', 1);
+define('MENU_HISTORY', 2);
 define('MENU_CONDITIONAL', 3);
 
 define('USER_STATUS_CHECK', 1);
@@ -110,6 +111,8 @@ define('STORE_TYPE_WXAPP', 3);
 define('STORE_TYPE_WXAPP_MODULE', 4);
 define('STORE_TYPE_PACKAGE', 5);
 define('STORE_TYPE_API', 6);
+define('STORE_TYPE_ACCOUNT_RENEW', 7);
+define('STORE_TYPE_WXAPP_RENEW', 8);
 define('STORE_ORDER_PLACE', 1);
 define('STORE_ORDER_DELETE', 2);
 define('STORE_ORDER_FINISH', 3);

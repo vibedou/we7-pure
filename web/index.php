@@ -1,7 +1,7 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
 define('IN_SYS', true);
 require '../framework/bootstrap.inc.php';
@@ -15,6 +15,10 @@ if (empty($_W['isfounder']) && !empty($_W['user']) && ($_W['user']['status'] == 
 	message('您的账号正在审核或是已经被系统禁止，请联系网站管理员解决！');
 }
 $acl = require IA_ROOT . '/web/common/permission.inc.php';
+
+$_W['page'] = array();
+$_W['page']['copyright'] = $_W['setting']['copyright'];
+
 if (($_W['setting']['copyright']['status'] == 1) && empty($_W['isfounder']) && $controller != 'cloud' && $controller != 'utility' && $controller != 'account') {
 	$_W['siteclose'] = true;
 	if ($controller == 'account' && $action == 'welcome') {
@@ -73,15 +77,12 @@ if (!in_array($action, $actions)) {
 	$action = $acl[$controller]['default'] ? $acl[$controller]['default'] : $actions[0];
 }
 
-$_W['page'] = array();
-$_W['page']['copyright'] = $_W['setting']['copyright'];
-
 if (is_array($acl[$controller]['direct']) && in_array($action, $acl[$controller]['direct'])) {
 		require _forward($controller, $action);
 	exit();
 }
 checklogin();
-if ($_W['role'] != ACCOUNT_MANAGE_NAME_FOUNDER) {
+if ($_W['role'] != ACCOUNT_MANAGE_NAME_FOUNDER && version_compare($_W['setting']['site']['version'], '1.5.5', '>=')) {
 	if (empty($_W['uniacid'])) {
 		if (defined('FRAME') && FRAME == 'account') {
 			itoast('', url('account/display'), 'info');

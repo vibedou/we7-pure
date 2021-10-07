@@ -22,6 +22,7 @@ function cache_read($key) {
 	}
 }
 
+
 function cache_search($prefix) {
 	$sql = 'SELECT * FROM ' . tablename('core_cache') . ' WHERE `key` LIKE :key';
 	$params = array();

@@ -1,8 +1,9 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2014 WE7.CC
- * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ * [WECHAT 2018]
+ * [WECHAT  a free software]
  */
+
 
 function mc_update($uid, $fields) {
 	global $_W;
@@ -824,9 +825,9 @@ function mc_openid2uid($openid) {
 		$uids = array();
 		foreach ($openid as $k => $v) {
 			if (is_numeric($v)) {
-				$uids[] = $v;
+				$uids[] = intval($v);
 			} elseif (is_string($v)) {
-				$fans[] = $v;
+				$fans[] = istripslashes(str_replace(' ', '', $v));
 			}
 		}
 		if (!empty($fans)) {
@@ -881,7 +882,10 @@ function mc_uid2openid($uid) {
 function mc_group_update($uid = 0) {
 	global $_W;
 	if(!$_W['uniaccount']['grouplevel']) {
-		return true;
+		$_W['uniaccount']['grouplevel'] = pdo_getcolumn('uni_settings', array('uniacid' => $_W['uniacid']), 'grouplevel');
+		if (empty($_W['uniaccount']['grouplevel'])) {
+			return true;
+		}
 	}
 	$uid = intval($uid);
 	if($uid <= 0) {
@@ -1802,4 +1806,39 @@ function mc_fans_has_member_info($tag) {
 		}
 	}
 	return $profile;
+}
+
+
+function mc_fans_chats_record_formate($chat_record) {
+	load()->model('material');
+	if (empty($chat_record)) {
+		return array();
+	}
+	foreach ($chat_record as &$record) {
+		$record['content'] = iunserializer($record['content']);
+		if (isset($record['content']['media_id']) && !empty($record['content']['media_id'])) {
+			$material = material_get($record['content']['media_id']);
+			switch($record['msgtype']) {
+				case 'image':
+					$record['content'] = tomedia($material['attachment']);
+					break;
+				case 'mpnews':
+					$record['content'] = $material['news'][0]['thumb_url'];
+					break;
+				case 'music':
+					$record['content'] = $material['filename'];
+					break;
+				case 'voice':
+					$record['content'] = $material['filename'];
+					break;
+				case 'voice':
+					$record['content'] = $material['filename'];
+					break;
+			}
+		} else {
+			$record['content'] = urldecode($record['content']['content']);
+		}
+		$record['createtime'] = date('Y-m-d H:i', $record['createtime']);
+	}
+	return $chat_record;
 }

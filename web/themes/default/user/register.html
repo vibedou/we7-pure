@@ -1,12 +1,4 @@
 {template 'common/header-base'}
-<div class="system-login" {if !empty($_W['setting']['copyright']['background_img'])} style="background-image:url('{php echo tomedia($_W['setting']['copyright']['background_img']);}')" {else} style="background-image: url('./resource/images/bg-login.png');background-size: 100% 100%;-moz-background-size: 100% 100%;-webkit-background-size: 100% 100%;" {/if}>
-	<div class="head">
-		<a href="/" class="logo-version">
-			<img src="{if !empty($_W['setting']['copyright']['blogo'])}{php echo tomedia($_W['setting']['copyright']['blogo'])}{else}./resource/images/logo/logo.png{/if}" class="logo">
-			<span class="version hidden">{IMS_VERSION}</span>
-		</a>
-		<a href="/" class="pull-right">首页</a>
-	</div>
 <script>
 	$('#form1').submit(function(){
 		if($.trim($(':text[name="username"]').val()) == '') {
@@ -40,13 +32,20 @@
 	$(".login").css('min-height',h);
 </script>
 <div class="head">
-
+	<nav class="navbar navbar-default" role="navigation">
+		<div class="container">
+			<div class="navbar-header">
+				<a class="navbar-brand" href="{$_W['siteroot']}">
+					<img src="{if !empty($_W['setting']['copyright']['blogo'])}{php echo tomedia($_W['setting']['copyright']['blogo'])}{else}./resource/images/logo/logo.png{/if}" class="pull-left" width="110px" height="35px">
+				</a>
+			</div>
+		</div>
+	</nav>
 </div>
-
 <div class="main">
-		<div class="panel panel-default" style="padding:1px 20px;background:rgba(255,255,255,.7);border-radius:4px;width:400px;float: right;margin-right: 15%;">
+	<div class="register" style="">
+		<div class="panel panel-default">
 			<div class="panel-body">
-			<p style="font-size: 19px;font-weight: 600;width:90px;margin: auto; margin-bottom: 15px;">用户注册</p>
 				<form action="" class="we7-form" method="post" role="form" id="form1">
 					<div class="form-group">
 						<label class="control-label col-sm-1">用户名:<span class="color-red">*</span></label>
@@ -87,6 +86,10 @@
 							</div>
 						</div>
 					{/if}
+					<!--div class="form-group">
+						<label>邀请码:<span style="color:red">*</span></label>
+						<input name="invitation" type="text" class="form-control" placeholder="请输入邀请码">
+					</div-->
 					<div class="login-submit text-center">
 						<input type="submit" name="submit" value="注册" class="btn btn-primary" />
 						<a href="{url 'user/login'}" class="btn btn-default">登录</a>
@@ -97,6 +100,5 @@
 			</div>
 		</div>
 	</div>
-
 </div>
 {template 'common/footer-base'}
