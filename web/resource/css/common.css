@@ -4026,6 +4026,12 @@ select.we7-select[multiple=multiple],select[multiple=multiple] {
 	-webkit-font-smoothing:antialiased;
 	-moz-osx-font-smoothing:grayscale
 }
+.wi-diy:before {
+	content:"\e9ff"
+}
+.wi-coupon:before {
+	content:"\ea00"
+}
 .wi-branch:before {
 	content:"\e9f1"
 }
@@ -4411,6 +4417,9 @@ select.we7-select[multiple=multiple],select[multiple=multiple] {
 }
 .wi-s-message:before {
 	content:"\e979"
+}
+.wi-pc-apply:before {
+	content:"\ea01"
 }
 .wi-blacklist:before {
 	content:"\e9fe"
@@ -5519,7 +5528,7 @@ a:hover {
 }
 .footer {
 	background-color:#b8b9b9;
-	padding:9px 0;
+	padding:5px 0;
 	color:#fff
 }
 .footer .friend-link a {
@@ -5665,7 +5674,7 @@ a:hover {
 }
 .system-login+.footer .copyright,.system-register+.footer .copyright {
 	color:#ccc;
-	margin-top:6px
+	margin-top:5px
 }
 .login-panel,.register-panel {
 	padding:0 20px 30px 20px;
@@ -11424,6 +11433,43 @@ a:hover {
 }
 .user-group-edit .permission-heading .permission-edit {
 	width:auto
+}
+.third-bind .name {
+	font-size:16px;
+	margin-bottom:30px
+}
+.third-bind .name .icon {
+	display:inline-block;
+	width:36px;
+	height:36px;
+	text-align:center;
+	line-height:36px;
+	background:#428bca;
+	border-radius:100%;
+	margin-right:10px
+}
+.third-bind .name .icon .wi,.third-bind .name .icon .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .third-bind .name .icon .ext-apply-item.apply-show:before,.third-bind .name .icon .cut-list .item.apply-show:before,.cut-list .third-bind .name .icon .item.apply-show:before {
+	color:#fff
+}
+.third-bind .bind-qq,.third-bind .bind-wechat {
+	text-align:center
+}
+.third-bind .bind-qq .icon,.third-bind .bind-wechat .icon {
+	width:100px;
+	height:100px;
+	text-align:center;
+	border-radius:100%;
+	background:#428bca;
+	color:#fff;
+	margin:30px auto
+}
+.third-bind .bind-qq .icon .wi,.third-bind .bind-qq .icon .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .third-bind .bind-qq .icon .ext-apply-item.apply-show:before,.third-bind .bind-qq .icon .cut-list .item.apply-show:before,.cut-list .third-bind .bind-qq .icon .item.apply-show:before,.third-bind .bind-wechat .icon .wi,.third-bind .bind-wechat .icon .ext-apply-list .ext-apply-item.apply-show:before,.ext-apply-list .third-bind .bind-wechat .icon .ext-apply-item.apply-show:before,.third-bind .bind-wechat .icon .cut-list .item.apply-show:before,.cut-list .third-bind .bind-wechat .icon .item.apply-show:before {
+	font-size:48px;
+	margin-top:26px
+}
+.third-bind .bind-qq .btn,.third-bind .bind-wechat .btn {
+	width:120px;
+	margin:40px 0 30px 0
 }
 .adhost-income-info {
 	height:82px;

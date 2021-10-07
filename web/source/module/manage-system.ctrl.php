@@ -1,4 +1,8 @@
 <?php
+/**
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ */
 
 defined('IN_IA') or exit('Access Denied');
 
@@ -9,13 +13,30 @@ load()->model('module');
 load()->model('user');
 load()->model('account');
 load()->classs('account');
+load()->object('cloudapi');
 load()->model('utility');
-$dos = array('subscribe', 'filter', 'check_subscribe', 'check_upgrade', 'get_upgrade_info', 'upgrade', 'install', 'installed', 'not_installed', 'uninstall', 'save_module_info', 'module_detail', 'change_receive_ban', 'install_success', 'recycle_uninstall');
+load()->func('db');
+$dos = array('subscribe', 'filter', 'check_subscribe', 'check_upgrade', 'get_upgrade_info', 'upgrade', 'install', 'installed', 'not_installed', 'uninstall', 'save_module_info', 'module_detail', 'change_receive_ban', 'install_success', 'recycle_uninstall', 'set_site_welcome_module');
 $do = in_array($do, $dos) ? $do : 'installed';
 
-if (!in_array($_W['role'], array(ACCOUNT_MANAGE_NAME_OWNER, ACCOUNT_MANAGE_NAME_MANAGER, ACCOUNT_MANAGE_NAME_FOUNDER, ACCOUNT_MANAGE_NAME_VICE_FOUNDER))){
-	itoast('无权限操作！', referer(), 'error');
-}
+	if (user_is_vice_founder() && !empty($_GPC['system_welcome'])){
+		itoast('无权限操作！');
+	}
+
+	if ($do == 'set_site_welcome_module') {
+		if (!$_W['isfounder']) {
+			iajax(1, '非法操作');
+		}
+		if (!empty($_GPC['name'])) {
+			$site = WeUtility::createModuleSystemWelcome($_GPC['name']);
+			if (!method_exists($site, 'systemWelcomeDisplay')) {
+				iajax(1, '应用未实现系统首页功能！');
+			}
+		}
+		setting_save(trim($_GPC['name']), 'site_welcome_module');
+		iajax(0);
+	}
+
 
 if ($do == 'subscribe') {
 	$uninstallModules = module_get_all_unistalled($status);
@@ -129,7 +150,12 @@ if ($do == 'check_upgrade') {
 					continue;
 				}
 				$best_branch = $cloud_m_info['branches'][$best_branch_id];
-				if (version_compare($module['version'], $cloud_branch_version) == -1 || ($cloud_m_info['displayorder'] < $best_branch['displayorder'] && !empty($cloud_m_info['version'])) || (!empty($module_info['site_branch_id']) && $cloud_m_info['site_branch']['id'] > $module_info['site_branch_id'])) {
+				if (($cloud_m_info['displayorder'] < $best_branch['displayorder'] && !empty($cloud_m_info['version'])) || (!empty($module_info['site_branch_id']) && $cloud_m_info['site_branch']['id'] > $module_info['site_branch_id'])){
+					$module['new_branch'] = 1;
+				} else {
+					$module['new_branch'] = 0;
+				}
+				if (version_compare($module['version'], $cloud_branch_version) == -1) {
 					$module['upgrade'] = true;
 				} else {
 					$module['upgrade'] = false;
@@ -242,6 +268,17 @@ if ($do == 'upgrade') {
 		} else {
 			pdo_run($manifest['upgrade']);
 		}
+	} else {
+		if ($packet['schemes']) {
+			foreach ($packet['schemes'] as $remote) {
+				$remote['tablename'] = trim(tablename($remote['tablename']), '`');
+				$local = db_table_schema(pdo(), $remote['tablename']);
+				$sqls = db_table_fix_sql($local, $remote);
+				foreach ($sqls as $sql) {
+					pdo_run($sql);
+				}
+			}
+		}
 	}
 	if (ONLINE_MODULE) {
 		if (strexists($manifest['uninstall'], '.php') && file_exists($module_path . $manifest['uninstall'])) {
@@ -272,7 +309,6 @@ if ($do == 'upgrade') {
 }
 
 if ($do =='install') {
-	$points = ext_module_bindings();
 	$module_name = trim($_GPC['module_name']);
 	$is_recycle_module = pdo_get('modules_recycle', array('modulename' => $module_name));
 	if (!empty($is_recycle_module)) {
@@ -283,7 +319,7 @@ if ($do =='install') {
 		cache_build_module_info($module_name);
 		itoast('已恢复', url('module/manage-system/installed', array('account_type' => ACCOUNT_TYPE)), '', 'success');
 	}
-
+	$points = ext_module_bindings();
 	if (empty($_W['isfounder'])) {
 		itoast('您没有安装模块的权限', '', 'error');
 	}
@@ -383,7 +419,18 @@ if ($do =='install') {
 			}
 		}
 	} else {
-		pdo_run($manifest['install']);
+		if (!empty($manifest['install'])) {
+			pdo_run($manifest['install']);
+		} elseif ($packet['schemes']){
+			foreach ($packet['schemes'] as $remote) {
+				$remote['tablename'] = trim(tablename($remote['tablename']), '`');
+				$local = db_table_schema(pdo(), $remote['tablename']);
+				$sqls = db_table_fix_sql($local, $remote);
+				foreach ($sqls as $sql) {
+					pdo_run($sql);
+				}
+			}
+		}
 	}
 	if (pdo_insert('modules', $module)) {
 		if (ONLINE_MODULE) {
@@ -475,6 +522,9 @@ if ($do == 'save_module_info') {
 
 	if (in_array($type, $module_field)) {
 		$module_update = array($type => trim($module_info[$type]));
+		if ($type == 'title') {
+			$module_update['title_initial'] = get_first_pinyin($module_info['title']);
+		}
 		$result =  pdo_update('modules', $module_update, array('name' => $module_name));
 	} else {
 		$image_destination_url = IA_ROOT . "/addons/" . $module_name . '/' . $module_icon_map[$type]['filename'];
@@ -593,6 +643,7 @@ if ($do == 'uninstall') {
 		foreach ($module['plugin_list'] as $plugin) {
 			pdo_insert('modules_recycle', array('modulename' => $plugin));
 			cache_build_module_info($plugin);
+			$recycle_module[$plugin] = $plugin;
 		}
 	}
 	pdo_insert('modules_recycle', array('modulename' => $name));
@@ -628,8 +679,12 @@ if ($do == 'recycle_uninstall') {
 
 if ($do == 'installed') {
 	$_W['page']['title'] = '应用列表';
-	$uninstalled_module = module_get_all_unistalled('uninstalled');
-	$total_uninstalled = $uninstalled_module['module_count'];
+	if (!empty($_GPC['system_welcome'])) {
+		$uninstallModules = module_get_all_unistalled('uninstalled', true, 'system_welcome');
+	} else {
+		$uninstallModules = module_get_all_unistalled('uninstalled', false);
+	}
+	$total_uninstalled = $uninstallModules['module_count'];
 	$pageindex = max($_GPC['page'], 1);
 	$pagesize = 20;
 	$letter = $_GPC['letter'];
@@ -638,7 +693,7 @@ if ($do == 'installed') {
 	$module_list = $all_modules = user_modules($_W['uid']);
 	if (!empty($module_list)) {
 		foreach ($module_list as $key => &$module) {
-			if (!empty($module['issystem']) || (ACCOUNT_TYPE == ACCOUNT_TYPE_APP_NORMAL && $module['wxapp_support'] != 2) || (ACCOUNT_TYPE == ACCOUNT_TYPE_OFFCIAL_NORMAL && $module['app_support'] != 2)) {
+			if (!empty($module['issystem']) || (empty($_GPC['system_welcome']) && ((ACCOUNT_TYPE == ACCOUNT_TYPE_APP_NORMAL && $module['wxapp_support'] != 2) || (ACCOUNT_TYPE == ACCOUNT_TYPE_OFFCIAL_NORMAL && $module['app_support'] != 2) || (ACCOUNT_TYPE == ACCOUNT_TYPE_WEBAPP_NORMAL && $module['webapp_support'] != MODULE_SUPPORT_WEBAPP) || (ACCOUNT_TYPE == ACCOUNT_TYPE_PHONEAPP_NORMAL && $module['phoneapp_support'] != MODULE_SUPPORT_PHONEAPP))) || (!empty($_GPC['system_welcome']) && $module['welcome_support'] != 2)) {
 				unset($module_list[$key]);
 			}
 			if (!empty($letter) && strlen($letter) == 1) {
@@ -672,7 +727,11 @@ if ($do == 'not_installed') {
 	$pageindex = max($_GPC['page'], 1);
 	$pagesize = 20;
 
-	$uninstallModules = module_get_all_unistalled($status, false);
+	if (!empty($_GPC['system_welcome'])) {
+		$uninstallModules = module_get_all_unistalled($status, false, 'system_welcome');
+	} else {
+		$uninstallModules = module_get_all_unistalled($status, false);
+	}
 	$total_uninstalled = $uninstallModules['module_count'];
 	$uninstallModules = (array)$uninstallModules['modules'];
 	if (!empty($uninstallModules)) {

@@ -1,7 +1,7 @@
 <?php
 /**
- * 粉丝管理
- * [WeEngine System] Copyright (c) 2013 WE7.CC
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 
 defined('IN_IA') or exit('Access Denied');
@@ -72,8 +72,7 @@ if ($do == 'display') {
 				if (is_base64($v['tag'])) {
 					$v['tag'] = base64_decode($v['tag']);
 				}
-				// report warning
-				if (is_serialized($v['tag'])) {
+								if (is_serialized($v['tag'])) {
 					$v['tag'] = @iunserializer($v['tag']);
 				}
 				if (!empty($v['tag']['headimgurl'])) {
@@ -140,8 +139,7 @@ if ($do == 'del_tag') {
 					}
 					$sql .= 'UPDATE ' . tablename('mc_mapping_fans') . " SET `groupid`='" . $tagids . "' WHERE `fanid`={$fans['fanid']};";
 				}
-				pdo_query($sql); 		// 500条更新，执行一次sql请求
-			}
+				pdo_query($sql); 					}
 		}
 		pdo_delete('mc_fans_tag_mapping', array('tagid' => $tagid));
 		iajax(0, 'success', '');
@@ -234,8 +232,7 @@ if ($do == 'download_fans') {
 	}
 	$account_api = WeAccount::create();
 	$wechat_fans_list = $account_api->fansAll();
-	//重复接入公众号处理机制
-	$same_account_exist = pdo_getall('account_wechats', array('key' => $_W['account']['key'], 'uniacid <>' => $_W['uniacid']), array(), 'uniacid');
+		$same_account_exist = pdo_getall('account_wechats', array('key' => $_W['account']['key'], 'uniacid <>' => $_W['uniacid']), array(), 'uniacid');
 	if (!empty($same_account_exist)) {
 		pdo_update('mc_mapping_fans', array('uniacid' => $_W['uniacid'], 'acid' => $_W['acid']), array('uniacid' => array_keys($same_account_exist)));
 	}

@@ -1,4 +1,8 @@
 <?php
+/**
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ */
 
 defined('IN_IA') or exit('Access Denied');
 
@@ -18,6 +22,7 @@ define('ACCOUNT_TYPE_OFFCIAL_NORMAL', 1);
 define('ACCOUNT_TYPE_OFFCIAL_AUTH', 3);
 define('ACCOUNT_TYPE_APP_NORMAL', 4);
 define('ACCOUNT_TYPE_WEBAPP_NORMAL', 5);
+define('ACCOUNT_TYPE_PHONEAPP_NORMAL', 6);
 
 
 define('ACCOUNT_OAUTH_LOGIN', 3);
@@ -78,6 +83,8 @@ define('MODULE_SUPPORT_ACCOUNT', 2);
 define('MODULE_NONSUPPORT_ACCOUNT', 1);
 define('MODULE_NOSUPPORT_WEBAPP', 1);
 define('MODULE_SUPPORT_WEBAPP', 2);
+define('MODULE_NOSUPPORT_PHONEAPP', 1);
+define('MODULE_SUPPORT_PHONEAPP', 2);
 define('MODULE_SUPPORT_SYSTEMWELCOME', 2);
 define('MODULE_NONSUPPORT_SYSTEMWELCOME', 1);
 

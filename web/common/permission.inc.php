@@ -21,6 +21,7 @@ $we7_file_permission = array(
 			'manage',
 			'post-step',
 			'post-user',
+			'post',
 		),
 		'operator' => array(
 			'display',
@@ -342,6 +343,25 @@ $we7_file_permission = array(
 			'home'
 		),
 		'unbind_user' => array(),
+	),
+	'phoneapp' => array(
+		'default' => '',
+		'direct' => array(),
+		'vice_founder' => array('phoneapp*'),
+		'owner' => array('phoneapp*'),
+		'manager' => array(
+			'display',
+			'manage',
+			'version'
+		),
+		'operator' => array(
+			'display',
+			'manage',
+			'version'
+		),
+		'clerk' => array(
+			'display'
+		),
 	),
 	'utility' => array(
 		'default' => '',

@@ -10,9 +10,10 @@ $dos = array('display', 'post', 'display_status', 'delete', 'change_displayorder
 $do = in_array($do, $dos) ? $do : 'display';
 $_W['page']['title'] = '系统管理 - 菜单设置';
 
-$system_top_menu = array('account', 'wxapp', 'module', 'help', 'advertisement', 'site', 'system', 'webapp', 'appmarket');
+$system_top_menu = array('account', 'wxapp', 'module', 'help', 'advertisement', 'site', 'system', 'webapp', 'appmarket', 'custom_help', 'phoneapp');
 
-	array_push($system_top_menu, 'store', 'custom_help');
+	array_push($system_top_menu, 'store');
+
 
 $system_menu = cache_load('system_frame');
 if(empty($system_menu)) {

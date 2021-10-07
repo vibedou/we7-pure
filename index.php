@@ -1,4 +1,8 @@
 <?php
+/**
+ * [WeEngine System] Copyright (c) 20180202150514 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
+ */
 
 require './framework/bootstrap.inc.php';
 

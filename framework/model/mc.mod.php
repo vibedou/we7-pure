@@ -1,23 +1,16 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2013 WE7.CC
- * $sn$
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 
-/**
- * 更新会员个人信息.
- * 此函数不能更新用户的积分数量，更新积分数量使用 mc_credit_update
- * @param mixed $uid 会员id
- * @param array $fields 更新字段
- * @return mixed
- */
+
 function mc_update($uid, $fields) {
 	global $_W;
 	if (empty($fields)) {
 		return false;
 	}
-	//如果是$uid 是一个openid并且是新增用户，需要更新mc_mapping_fans对应的uid
-	if (is_string($uid)) {
+		if (is_string($uid)) {
 		$openid = $uid;
 	}
 
@@ -63,53 +56,16 @@ function mc_update($uid, $fields) {
 			$fields['avatar'] = str_replace($_W['attachurl'], '', $fields['avatar']);
 		}
 	}
-	$isexists = pdo_getcolumn('mc_members', array('uid' => $uid), 'uid');
-	$condition = '';
-	if (!empty($isexists)) {
-		$condition = ' AND uid != ' . $uid;
+	$member_table = table('member');
+	$result = $member_table->updateMember($uid, $fields);
+	if (!empty($openid) && empty($uid)) {
+		pdo_update('mc_mapping_fans', array('uid' => $result), array('uniacid' => mc_current_real_uniacid(), 'openid' => $openid));
 	}
-	//判断email,mobile是否唯一
-	if (!empty($fields['email'])) {
-		$emailexists = pdo_fetchcolumn("SELECT email FROM " . tablename('mc_members') . " WHERE uniacid = :uniacid AND email = :email " . $condition, array(':uniacid' => mc_current_real_uniacid(), ':email' => trim($fields['email'])));
-		if ($emailexists) {
-			unset($fields['email']);
-		}
-	}
-	if (!empty($fields['mobile'])) {
-		$mobilexists = pdo_fetchcolumn("SELECT mobile FROM " . tablename('mc_members') . " WHERE uniacid = :uniacid AND mobile = :mobile " . $condition, array(':uniacid' => mc_current_real_uniacid(), ':mobile' => trim($fields['mobile'])));
-		if ($mobilexists) {
-			unset($fields['mobile']);
-		}
-	}
-	if (empty($isexists)) {
-		if(empty($fields['mobile']) && empty($fields['email'])) {
-			return false;
-		}
-		$fields['uniacid'] = mc_current_real_uniacid();
-		$fields['createtime'] = TIMESTAMP;
-		pdo_insert('mc_members', $fields);
-		$insert_id = pdo_insertid();
-		if (!empty($openid)) {
-			pdo_update('mc_mapping_fans', array('uid' => $insert_id), array('uniacid' => mc_current_real_uniacid(), 'openid' => $openid));
-		}
-		return $insert_id;
-	} else {
-		if (!empty($fields)) {
-			$result = pdo_update('mc_members', $fields, array('uid' => $uid));
-			cache_build_memberinfo($uid);
-		} else {
-			$result = 0;
-		}
-		return $result > 0;
-	}
+	cache_build_memberinfo($uid);
+	return true;
 }
 
-/**
- * 获取一个或多个会员某个或多个字段的信息
- * @param mixed $uid 一个或多个会员 uid
- * @param array $fields 一个、多个或所有字段
- * @return array
- * */
+
 function mc_fetch($uid, $fields = array()) {
 	if (empty($uid)) {
 		return array();
@@ -161,11 +117,7 @@ function mc_fetch($uid, $fields = array()) {
 	return $result;
 }
 
-/**
- * 获取一个会员所有信息
- * @param mixed $uid 会员 uid
- * @return array
- * */
+
 function mc_fetch_one($uid) {
 	$uid = mc_openid2uid($uid);
 	if (empty($uid)) {
@@ -191,13 +143,7 @@ function mc_fetch_one($uid) {
 	cache_write($cachekey, $result);
 	return $result;
 }
-/**
- * 获取粉丝信息
- * @param mixed $openidOruid 粉丝或会员ID
- * @param int $acid 子公众号ID
- * @param int $uniacid 主公众号ID
- * @return array
- */
+
 function mc_fansinfo($openidOruid, $acid = 0, $uniacid = 0){
 	global $_W;
 	if (empty($openidOruid)) {
@@ -212,23 +158,16 @@ function mc_fansinfo($openidOruid, $acid = 0, $uniacid = 0){
 		$openid = $openidOruid;
 	}
 
-	/**
-	暂时先把缓存注释，查看是否重复会员问题
-	**/
-	$params = array();
-	$condition = '`openid` = :openid';
-	$params[':openid'] = $openid;
-
-	if (!empty($acid)) {
-		$params[':acid'] = $acid;
-		$condition .= " AND `acid` = :acid";
-	}
+	$fans_table = table('fans');
+	$fans_table->searchWithOpenid($openid);
 	if (!empty($uniacid)) {
-		$params[':uniacid'] = $uniacid;
-		$condition .= " AND `uniacid` = :uniacid";
+		$fans_table->searchWithUniacid($uniacid);
 	}
-	$sql = 'SELECT * FROM ' . tablename('mc_mapping_fans') . " WHERE $condition";
-	$fan = pdo_fetch($sql, $params);
+	if (!empty($acid)) {
+		$fans_table->searchWithAcid($acid);
+	}
+	$fan = $fans_table->fansInfo($openid);
+
 	if (!empty($fan)) {
 		if (!empty($fan['tag']) && is_string($fan['tag'])) {
 			if (is_base64($fan['tag'])) {
@@ -268,27 +207,17 @@ function mc_fansinfo($openidOruid, $acid = 0, $uniacid = 0){
 	return $fan;
 }
 
-/**
- * 无网页授权的公众号,通过借用授权   定位 openid 和 uid
- * @param string $openid 粉丝唯一标志
- * @param int $acid 子公众号ID
- * @return array
- */
+
 function mc_oauth_fans($openid, $acid = 0){
-	$condition = array();
-	$condition['oauth_openid'] = $openid;
+	$fans_table = table('fans');
 	if (!empty($acid)) {
-		$condition['acid'] = $acid;
+		$fans_table->searchWithAcid($acid);
 	}
-	$fan = pdo_get('mc_oauth_fans', $condition, array('openid', 'uid'));
+	$fan = $fans_table->oauthFans($openid);
 	return $fan;
 }
 
-/**
- * 调用oauth用户授权获取资料并更新会员信息
- * @param int $acid 子公众号ID
- * @return mixed
- */
+
 function mc_oauth_userinfo($acid = 0) {
 	global $_W;
 	if (isset($_SESSION['userinfo'])) {
@@ -300,8 +229,14 @@ function mc_oauth_userinfo($acid = 0) {
 	if ($_W['container'] != 'wechat') {
 		return array();
 	}
-	// 认证号, 静默获取用户信息, 不需要跳转到网页授权获取用户信息.
-	if (!empty($_SESSION['openid']) && intval($_W['account']['level']) >= 3) {
+	load()->func('tpl');
+	include template('mc/iswxapp', TEMPLATE_INCLUDEPATH);
+	exit;
+}
+
+function mc_oauth_account_userinfo($url = '') {
+	global $_W;
+		if (!empty($_SESSION['openid']) && intval($_W['account']['level']) >= 3) {
 		$oauth_account = WeAccount::create();
 		$userinfo = $oauth_account->fansQueryInfo($_SESSION['openid']);
 		if (!is_error($userinfo) && !empty($userinfo) && is_array($userinfo) && !empty($userinfo['nickname'])) {
@@ -377,6 +312,9 @@ function mc_oauth_userinfo($acid = 0) {
 
 	$state = 'we7sid-' . $_W['session_id'];
 	$_SESSION['dest_url'] = urlencode($_W['siteurl']);
+	if (!empty($url)) {
+		$_SESSION['dest_url'] = urlencode($url);
+	}
 
 	$unisetting = uni_setting($_W['uniacid']);
 	$str = '';
@@ -392,22 +330,14 @@ function mc_oauth_userinfo($acid = 0) {
 	exit;
 }
 
-/*
- * 如果某个模块需要获取用户的的一些信息(比如:真实姓名等),可使用函数【因生日.地区tpl函数修改,重新改造该函数】
- * 如果用户已经完善了(真实姓名),则返回用户的信息(真实姓名)。如果没有完善,则显示表单,让用户填写
- * @param int $uid 会员ID
- * @param array $fields 会员字段信息
- * @param string $pre 提示信息连接符
- * @return mixed
- */
+
 function mc_require($uid, $fields, $pre = '') {
 	global $_W, $_GPC;
 	if (empty($fields) || !is_array($fields)) {
 		return false;
 	}
 	$flipfields = array_flip($fields);
-	//如果是生日或户籍,只要取其中一个字段,则返回其他两个
-	if (in_array('birth', $fields) || in_array('birthyear', $fields) || in_array('birthmonth', $fields) || in_array('birthday', $fields)) {
+		if (in_array('birth', $fields) || in_array('birthyear', $fields) || in_array('birthmonth', $fields) || in_array('birthday', $fields)) {
 		unset($flipfields['birthyear'], $flipfields['birthmonth'], $flipfields['birthday'], $flipfields['birth']);
 		$flipfields['birthyear'] = 'birthyear';
 		$flipfields['birthmonth'] = 'birthmonth';
@@ -528,14 +458,7 @@ function mc_require($uid, $fields, $pre = '') {
 	return $profile;
 }
 
-/**
- * 会员积分操作(记录所有的积分变动)
- * @param int $uid 会员ID
- * @param string $credittype 积分类型
- * @param mixed $creditval 积分数量，数量可以为正数或是负数
- * @param array $log 积分操作日志 索引数组,0=>操作管理员id, 1=>备注, 2=>模块标识 3=>店员id 4=>门店id 5=> 变更渠道(clerk_type 操作人类型,1: 线上操作 2: 系统后台(公众号管理员和操作员) 3: 店员)
- * @return boolean
- */
+
 function mc_credit_update($uid, $credittype, $creditval = 0, $log = array()) {
 	global $_W;
 	$credittype = trim($credittype);
@@ -552,15 +475,14 @@ function mc_credit_update($uid, $credittype, $creditval = 0, $log = array()) {
 	if (empty($creditval)) {
 		return true;
 	}
-	$value = pdo_fetchcolumn("SELECT $credittype FROM " . tablename('mc_members') . " WHERE `uid` = :uid", array(':uid' => $uid));
+	$value = pdo_getcolumn('mc_members', array('uid' => $uid), $credittype);
 	if ($creditval > 0 || ($value + $creditval >= 0) || $credittype == 'credit6') {
 		pdo_update('mc_members', array($credittype => $value + $creditval), array('uid' => $uid));
 		cache_build_memberinfo($uid);
 	} else {
 		return error('-1', "积分类型为“{$credittype}”的积分不够，无法操作。");
 	}
-	//记录日志(如果没有$log参数或参数不合法,将视为用户自己修改积分);
-	if (empty($log) || !is_array($log)) {
+		if (empty($log) || !is_array($log)) {
 		load()->func('logging');
 		if (!empty($GLOBALS['site']) && $GLOBALS['site'] instanceof WeModuleSite) {
 			$log = array(
@@ -613,9 +535,7 @@ function mc_credit_update($uid, $credittype, $creditval = 0, $log = array()) {
 	return true;
 }
 
-/*
- * 会员积分|优惠券信息变更操作员
- * */
+
 function mc_account_change_operator($clerk_type, $store_id, $clerk_id) {
 	global $stores, $clerks, $_W;
 	if(empty($stores) || empty($clerks)) {
@@ -629,7 +549,7 @@ function mc_account_change_operator($clerk_type, $store_id, $clerk_id) {
 	if($clerk_type == 1) {
 		$data['clerk_cn'] = '系统';
 	} elseif($clerk_type == 2) {
-		$data['clerk_cn'] = pdo_fetchcolumn('SELECT username FROM ' . tablename('users') . ' WHERE uid = :uid', array(':uid' => $clerk_id));
+		$data['clerk_cn'] = pdo_getcolumn('users', array('uid' => $clerk_id), 'username');
 	} elseif($clerk_type == 3) {
 		if (empty($clerk_id)) {
 			$data['clerk_cn'] = '本人操作';
@@ -646,15 +566,10 @@ function mc_account_change_operator($clerk_type, $store_id, $clerk_id) {
 	}
 	return $data;
 }
-/**
- * 获取会员积分
- * @param int $uid 会员ID
- * @param array $types 获取积分类型
- * @return array
- */
+
 function mc_credit_fetch($uid, $types = array()) {
 	if (empty($types) || $types == '*') {
-		$select = 'credit1,credit2,credit3,credit4,credit5,credit6';
+		$select = array('credit1', 'credit2', 'credit3', 'credit4', 'credit5', 'credit6');
 	} else {
 		$struct = mc_credit_types();
 		foreach ($types as $key => $type) {
@@ -662,44 +577,32 @@ function mc_credit_fetch($uid, $types = array()) {
 				unset($types[$key]);
 			}
 		}
-		$select = '`' . implode('`,`', $types) . '`';
+		$select = $types;
 	}
-	return pdo_fetch("SELECT {$select} FROM ".tablename('mc_members').' WHERE uid = :uid LIMIT 1',array(':uid' => $uid));
+	return pdo_get('mc_members', array('uid' => $uid), $select);
 }
 
-/**
- * 获取会员所有积分类型
- * @return array
- */
+
 function mc_credit_types(){
 	static $struct = array('credit1','credit2','credit3','credit4','credit5','credit6');
 	return $struct;
 }
 
-/**
- * 获取公众号会员组
- * @param int $uniacid 公众号ID
- * @return array
- */
+
 function mc_groups($uniacid = 0) {
 	global $_W;
 	$uniacid = intval($uniacid);
 	if (empty($uniacid)) {
 		$uniacid = $_W['uniacid'];
 	}
-	$sql = "SELECT * FROM " . tablename('mc_groups') . ' WHERE `uniacid`=:uniacid ORDER BY credit';
-	return pdo_fetchall($sql, array(':uniacid' => $uniacid), 'groupid');
+	return pdo_getall('mc_groups', array('uniacid' => $uniacid), array(), 'groupid', 'credit');
 }
 
-/**
- * 获取公众号粉丝标签列表
- * @return array
- */
+
 function mc_fans_groups($force_update = false) {
 	global $_W;
 
-	$sql = "SELECT `groups` FROM " . tablename('mc_fans_groups') . ' WHERE `uniacid` = :uniacid AND acid = :acid';
-	$results = pdo_fetchcolumn($sql, array(':uniacid' => $_W['uniacid'], ':acid' => $_W['acid']));
+	$results = pdo_getcolumn('mc_fans_groups', array('uniacid' => $_W['uniacid'], 'acid' => $_W['acid']), 'groups');
 
 	if(!empty($results) && !$force_update) {
 		$results = iunserializer($results);
@@ -716,8 +619,7 @@ function mc_fans_groups($force_update = false) {
 	if (!empty($tags['tags'])) {
 		$tags_tmp = array();
 		foreach ($tags['tags'] as $da) {
-			// '屏蔽组' 跳过
-			if ($da['id'] == 1) {
+						if ($da['id'] == 1) {
 				continue;
 			}
 			$tags_tmp[$da['id']] = $da;
@@ -733,11 +635,7 @@ function mc_fans_groups($force_update = false) {
 	return $tags_tmp;
 }
 
-/**
- * 更新当前已登录会员信息
- * @param array $member 会员信息
- * @return boolean
- */
+
 function _mc_login($member) {
 	global $_W;
 	if (!empty($member) && !empty($member['uid'])) {
@@ -769,10 +667,7 @@ function _mc_login($member) {
 	return false;
 }
 
-/**
- * 获取会员配置信息所有字段
- * @return array
- */
+
 function mc_fields() {
 	$fields = cache_load('usersfields');
 	if (empty($fields)) {
@@ -783,21 +678,14 @@ function mc_fields() {
 	return $fields;
 }
 
-/*
- * 获取公众号自定义的会员字段信息
- * $is_available 是否只获取开启的字段
- * */
+
 function mc_acccount_fields($uniacid = 0, $is_available = true) {
 	global $_W;
 	if(!$uniacid) {
 		$uniacid = $_W['uniacid'];
 	}
-	$condition = ' WHERE a.uniacid = :uniacid';
-	$params = array(':uniacid' => $uniacid);
-	if($is_available) {
-		$condition .= ' AND a.available = 1';
-	}
-	$data = pdo_fetchall('SELECT a.title, b.field FROM ' . tablename('mc_member_fields') . ' AS a LEFT JOIN ' . tablename('profile_fields') . ' as b ON a.fieldid = b.id' . $condition, $params, 'field');
+	$member_table = table('member');
+	$data = $member_table->accountMemberFields($uniacid, $is_available);
 	$fields = array();
 	foreach($data as $row) {
 		$fields[$row['field']] = $row['title'];
@@ -805,10 +693,7 @@ function mc_acccount_fields($uniacid = 0, $is_available = true) {
 	return $fields;
 }
 
-/**
- * UC登录初始化
- * @return boolean
- */
+
 function mc_init_uc() {
 	global $_W;
 	$setting = uni_setting($_W['uniacid'], array('uc'));
@@ -836,14 +721,7 @@ function mc_init_uc() {
 	return false;
 }
 
-/**
- * 用户积分赠送模块
- * @param int $touid 赠送积分用户uid
- * @param int $fromuid 赠送积分来源用户uid(系统模块填写-1)
- * @param array $handsel 赠送信息 array('module' => '', 'sign' => '', 'action' => '', 'credit_value' =>, 'credit_log' => );
- * @param string $uniacid 公众号ID 默认为$_W['uniacid']
- * @return mixed
- */
+
 function mc_handsel($touid, $fromuid, $handsel, $uniacid = '') {
 	global $_W;
 	$touid = intval($touid);
@@ -897,11 +775,7 @@ function mc_handsel($touid, $fromuid, $handsel, $uniacid = '') {
 	return true;
 }
 
-/**
- * 将粉丝openid转换为会员uid
- * @param mixed $openid 粉丝Openid
- * @return mixed
- */
+
 function mc_openid2uid($openid) {
 	global $_W;
 	if (is_numeric($openid)) {
@@ -921,9 +795,7 @@ function mc_openid2uid($openid) {
 			}
 		}
 		if (!empty($fans)) {
-			$sql = 'SELECT uid, openid FROM ' . tablename('mc_mapping_fans') . " WHERE `uniacid`=:uniacid AND `openid` IN ('" . implode("','", $fans) . "')";
-			$pars = array(':uniacid' => mc_current_real_uniacid());
-			$fans = pdo_fetchall($sql, $pars, 'uid');
+			$fans = pdo_getall('mc_mapping_fans', array('uniacid' => mc_current_real_uniacid(), 'openid' => $fans), array('uid', 'openid'), 'uid');
 			$fans = array_keys($fans);
 			$uids = array_merge((array)$uids, $fans);
 		}
@@ -932,11 +804,7 @@ function mc_openid2uid($openid) {
 	return false;
 }
 
-/**
-	* 将会员uid转换为粉丝openid
-	* @param mixed $uid 会员uid
-	* @return mixed
-*/
+
 function mc_uid2openid($uid) {
 	global $_W;
 	if (is_numeric($uid)) {
@@ -962,9 +830,7 @@ function mc_uid2openid($uid) {
 			}
 		}
 		if (!empty($uids)) {
-			$sql = 'SELECT openid FROM ' . tablename('mc_mapping_fans') . " WHERE `uniacid`=:uniacid AND `uid` IN (" . implode(",", $uids) . ")";
-			$pars = array(':uniacid' => mc_current_real_uniacid());
-			$fans_info = pdo_fetchall($sql, $pars, 'openid');
+			$fans_info = pdo_getall('mc_mapping_fans', array('uniacid' => mc_current_real_uniacid(), 'uid' => $uids), array('uid', 'openid'), 'openid');
 			$fans_info = array_keys($fans_info);
 			$openids = array_merge($openids, $fans_info);
 		}
@@ -972,9 +838,7 @@ function mc_uid2openid($uid) {
 	}
 	return false;
 }
-/*
- * 更新会员所在的会员组.
- * */
+
 function mc_group_update($uid = 0) {
 	global $_W;
 	if(!$_W['uniaccount']['grouplevel']) {
@@ -1007,15 +871,13 @@ function mc_group_update($uid = 0) {
 	}
 	asort($data);
 	if($_W['uniaccount']['grouplevel'] == 1) {
-		//根据积分多少变更
-		foreach($data as $k => $da) {
+				foreach($data as $k => $da) {
 			if($credit >= $da) {
 				$groupid = $k;
 			}
 		}
 	} else {
-		//只升不降
-		$now_group_credit = $data[$user['groupid']];
+				$now_group_credit = $data[$user['groupid']];
 		if($now_group_credit < $credit) {
 			foreach($data as $k => $da) {
 				if($credit >= $da) {
@@ -1056,14 +918,7 @@ function mc_notice_init() {
 	return $account;
 }
 
-/*
- * 公用模板消息
- * $title 消息标题,eg:职位审核通知
- * $sender 发件人
- * $content 消息内容
- * $url 跳转链接
- * $remark 备注
- * */
+
 function mc_notice_public($openid, $title, $sender, $content, $url = '', $remark = '') {
 	$account = mc_notice_init();
 	if(is_error($account)) {
@@ -1091,14 +946,7 @@ function mc_notice_public($openid, $title, $sender, $content, $url = '', $remark
 	return $status;
 }
 
-/*
- * 会员余额充值微信模板消息和客服消息通知
- * $openid  粉丝openid
- * $uid     会员uid 默认为当前会员
- * $num     充值金额。单位（元）
- * $url     跳转链接
- * $remark  操作备注
- * */
+
 function mc_notice_recharge($openid, $uid = 0, $num = 0, $url = '', $remark = '') {
 	global $_W;
 	if(!$uid) {
@@ -1159,16 +1007,7 @@ function mc_notice_recharge($openid, $uid = 0, $num = 0, $url = '', $remark = ''
 	return $status;
 }
 
-/*
- * 会员余额变更通知
- * $openid          粉丝openid
- * $uid             会员uid 默认为当前会员
- * $credit2_num     消费金额。单位（元）
- * $credit1_num     获得积分
- * $store           消费门店
- * $url             跳转链接
- * $remark          备注
- * */
+
 function mc_notice_credit2($openid, $uid, $credit2_num, $credit1_num = 0, $store = '线下消费', $url = '', $remark = '谢谢惠顾，点击查看详情') {
 	global $_W;
 	if(!$uid) {
@@ -1233,15 +1072,7 @@ function mc_notice_credit2($openid, $uid, $credit2_num, $credit1_num = 0, $store
 	return $status;
 }
 
-/*
- * 会员积分变更通知
- * $openid          粉丝openid
- * $uid             会员uid 默认为当前会员
- * $credit1_num     积分数量。如果是消耗积分，使用负数即可。即：-1000
- * $tip             积分变更原因
- * $url             跳转链接
- * $remark          备注
- * */
+
 function mc_notice_credit1($openid, $uid, $credit1_num, $tip, $url = '', $remark = '谢谢惠顾，点击查看详情') {
 	global $_W;
 	if(!$uid) {
@@ -1375,16 +1206,7 @@ function mc_notice_group($openid, $old_group, $now_group, $url = '', $remark = '
 	return $status;
 }
 
-/*
- * 会员卡计次充值
- * $openid          粉丝openid
- * $uid             会员uid
- * $type            冲次项目（eg:理发计次）
- * $num             本次充值次数
- * $total_num       总剩余次数
- * $endtime         服务截至日期
- * $remark          备注
- * */
+
 function mc_notice_nums_plus($openid, $type, $num, $total_num, $remark = '感谢您的支持，祝您生活愉快！') {
 	global $_W;
 	if(empty($num) || empty($total_num) || empty($type)) {
@@ -1438,16 +1260,7 @@ function mc_notice_nums_plus($openid, $type, $num, $total_num, $remark = '感谢
 	return $status;
 }
 
-/*
- * 会员卡计次消费
- * $openid          粉丝openid
- * $uid             会员uid
- * $card_id         卡号
- * $type            消费项目（eg:理发计次）
- * $num             剩余次数
- * $endtime         服务截至日期
- * $remark          备注
- * */
+
 function mc_notice_nums_times($openid, $card_id, $type, $num, $remark = '感谢您对本店的支持，欢迎下次再来！') {
 	global $_W;
 	if(empty($num) || empty($type) || empty($card_id)) {
@@ -1501,16 +1314,7 @@ function mc_notice_nums_times($openid, $card_id, $type, $num, $remark = '感谢�
 	return $status;
 }
 
-/*
- * 会员卡计时充值
- * $openid          粉丝openid
- * $uid             会员uid
- * $card_id         卡号
- * $type            消费项目（eg:理发计次）
- * $num             剩余次数
- * $endtime         服务截至日期
- * $remark          备注
- * */
+
 function mc_notice_times_plus($openid, $card_id, $type, $fee, $days, $endtime = '', $remark = '感谢您对本店的支持，欢迎下次再来！') {
 	global $_W;
 	$account = mc_notice_init();
@@ -1564,14 +1368,7 @@ function mc_notice_times_plus($openid, $card_id, $type, $fee, $days, $endtime = 
 	return $status;
 }
 
-/*
- * 会员服务到期提醒
- * $openid          粉丝openid
- * $title           服务说明（eg:您好，您有商品即将到期，请您注意。）
- * $type            服务项目（eg:游泳时长）
- * $endtime         服务截至日期
- * $remark          备注
- * */
+
 function mc_notice_times_times($openid, $title, $type, $endtime = '', $remark = '请注意时间，防止服务失效！') {
 	global $_W;
 	$account = mc_notice_init();
@@ -1614,9 +1411,7 @@ function mc_notice_times_times($openid, $title, $type, $endtime = '', $remark = 
 	return $status;
 }
 
-/*
- * 会员消费通知
- * */
+
 function mc_notice_consume($openid, $title, $content, $url = '') {
 	global $_W;
 	$account = mc_notice_init();
@@ -1631,9 +1426,7 @@ function mc_notice_consume($openid, $title, $content, $url = '') {
 	}
 	return true;
 }
-/*
- * 发送文本类型的客服消息
- * */
+
 function mc_notice_custom_text($openid, $title, $info) {
 	global $_W;
 	$account = mc_notice_init();
@@ -1671,12 +1464,7 @@ function mc_plugins() {
 	return $plugins;
 }
 
-/**
- * 初始化粉丝信息，新建或是更新
- * @param string $openid 初始化粉丝openid
- * @param boolean $force_init_member 是否强制初始化会员
- * @return boolean
- */
+
 function mc_init_fans_info($openid, $force_init_member = false){
 	global $_W;
 	static $account_api;
@@ -1768,12 +1556,7 @@ function mc_init_fans_info($openid, $force_init_member = false){
 	}
 }
 
-/**
- * 更新粉丝标签，删除多余的，添加新增的
- * @param int $fanid 粉丝ID
- * @param array $groupid_list 粉丝标签
- * @return boolean
- */
+
 function mc_insert_fanstag_mapping($fanid, $groupid_list){
 	if (empty($groupid_list)) {
 		return true;
@@ -1793,11 +1576,7 @@ function mc_insert_fanstag_mapping($fanid, $groupid_list){
 	return true;
 }
 
-/**
- * 批量插入 mc_fans_tag_mapping，fanid-tagid 对应关系
- * @param 	array 		$fanid_list 		粉丝id列表
- * @param 	array 		$tagid_list 		标签id列表
- */
+
 function mc_batch_insert_fanstag_mapping($fanid_list, $tagid_list){
 	$fanid_list = (array) $fanid_list;
 	$tagid_list = (array) $tagid_list;
@@ -1810,11 +1589,7 @@ function mc_batch_insert_fanstag_mapping($fanid_list, $tagid_list){
 	pdo_query($sql);
 }
 
-/**
- * 展示粉丝标签
- * @param 	string 		$groupid 			粉丝groupid字段
- * @return 	string 		$tag_show
- */
+
 function mc_show_tag($groupid){
 	if ($groupid) {
 		$fans_tag = mc_fans_groups();
@@ -1828,11 +1603,7 @@ function mc_show_tag($groupid){
 	}
 	return $tag_show;
 }
-/**
- * 会员卡个人资料设置是否显示
- * @param 	personal_info, contact_method, education_info, jobedit
- * @return 	boolean
- */
+
 function mc_card_settings_hide($item = '') {
 	$mcFields = mc_acccount_fields();
 	if ($item == 'personal_info') {
@@ -1868,13 +1639,7 @@ function mc_card_settings_hide($item = '') {
 	return false;
 }
 
-/**
- * 用户消费返积分
- * @param 	string 		$openid 		粉丝openid字段
- * @param 	string 		$card_fee 		core_paylog表card_fee 使用卡券后的价格
- * @param 	string 		$storeid 		消费门店id
- * @param 	string 		$modulename 		模块标识
- */
+
 function mc_card_grant_credit($openid, $card_fee, $storeid = 0, $modulename) {
 	global $_W;
 	$setting = uni_setting($_W['uniacid'], array('creditbehaviors'));
@@ -1903,9 +1668,7 @@ function mc_card_grant_credit($openid, $card_fee, $storeid = 0, $modulename) {
 	}
 }
 
-/**
- * 由于小程序可能会绑定某个公众号，此函数获取真正的当前的Uniacid
- */
+
 function mc_current_real_uniacid() {
 	global $_W;
 	if (!empty($_W['account']['link_uniacid']) || (!empty($_W['account']) && $_W['uniacid'] != $_W['account']['uniacid'])) {
@@ -1914,11 +1677,7 @@ function mc_current_real_uniacid() {
 		return $_W['uniacid'];
 	}
 }
-/**
- * 会员字段调整
- * @param $profile 字段信息数组
- * @return array(); 格式化后的数组
- */
+
 function mc_parse_profile($profile) {
 	global $_W;
 	if (empty($profile)) {
@@ -1940,17 +1699,12 @@ function mc_parse_profile($profile) {
 		'city' => $profile['city'],
 		'district' => $profile['dist']
 	);
-	//邮箱无效不显示。
-	if(empty($profile['email']) || (!empty($profile['email']) && substr($profile['email'], -6) == 'we7.cc' && strlen($profile['email']) == 39)) {
+		if(empty($profile['email']) || (!empty($profile['email']) && substr($profile['email'], -6) == 'we7.cc' && strlen($profile['email']) == 39)) {
 		$profile['email'] = '';
 	}
 	return $profile;
 };
-/**
- * 得到符合导出格式的会员信息字符串
- * @param unknown $members 会员数组
- * @return string 处理后的会员信息字符串
- */
+
 function mc_member_export_parse($members){
 	if (empty($members)) {
 		return false;
@@ -1999,11 +1753,7 @@ function mc_member_export_parse($members){
 	return $html;
 }
 
-/**
- * 从粉丝tag标签中获取会员部分信息
- * @param $tag
- * @return array
- */
+
 function mc_fans_has_member_info($tag) {
 	if (is_base64($tag)) {
 		$tag = base64_decode($tag);
@@ -2035,11 +1785,7 @@ function mc_fans_has_member_info($tag) {
 	return $profile;
 }
 
-/**
- * 粉丝、平台聊天记录格式化
- * @param $chat_record
- * @return array
- */
+
 function mc_fans_chats_record_formate($chat_record) {
 	load()->model('material');
 	if (empty($chat_record)) {
@@ -2077,11 +1823,7 @@ function mc_fans_chats_record_formate($chat_record) {
 	return $chat_record;
 }
 
-/**
- * 后台给粉丝发送消息格式整理
- * @param $data
- * @return array
- */
+
 function mc_send_content_formate($data) {
 	$type = addslashes($data['type']);
 	if ($type == 'image') {

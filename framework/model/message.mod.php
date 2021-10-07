@@ -1,15 +1,11 @@
 <?php
 /**
- * [WeEngine System] Copyright (c) 2013 WE7.CC
- * $sn$
+ * [WeEngine System] Copyright (c) 2014 WE7.CC
+ * WeEngine is NOT a free software, it under the license terms, visited http://www.we7.cc/ for more details.
  */
 defined('IN_IA') or exit('Access Denied');
 
-/**
- * 更改消息提醒状态
- * @param $id
- * @return bool
- */
+
 function message_notice_read($id) {
 	$id = intval($id);
 	if (empty($id)) {
@@ -20,11 +16,7 @@ function message_notice_read($id) {
 }
 
 
-/**
- * 消息提醒记录
- * @param array $message_notice_log
- * @return bool
- */
+
 function message_notice_record($content, $uid, $sign, $type, $extend_message = array()) {
 	$message['message'] = $content;
 	$message['uid'] = $uid;
@@ -49,9 +41,7 @@ function message_notice_record($content, $uid, $sign, $type, $extend_message = a
 	return true;
 }
 
-/**
- * 检测消息记录是否已经插入数据库
- */
+
 function message_validate_exists($message) {
 	$message_exists = pdo_get('message_notice_log', $message);
 	if (!empty($message_exists)) {
@@ -61,10 +51,7 @@ function message_validate_exists($message) {
 }
 
 
-/**
- * frame  栏目小红点消息提醒获取
- * @return array
- */
+
 function message_event_notice_list() {
 	load()->model('user');
 	global $_W;
@@ -93,10 +80,7 @@ function message_event_notice_list() {
 }
 
 
-/**
- * 公众号过期记录
- * @return bool
- */
+
 function message_account_expire() {
 	load()->model('account');
 	if (!pdo_tableexists('message_notice_log')) {
@@ -136,9 +120,7 @@ function message_account_expire() {
 	return true;
 }
 
-/**
- * 工单消息记录
- */
+
 function message_notice_worker() {
 	global $_W;
 	load()->func('communication');
@@ -177,10 +159,7 @@ function message_notice_worker() {
 	return true;
 }
 
-/**
- * 用户到期短信提醒
- * @return bool
- */
+
 function message_sms_expire_notice() {
 	load()->model('cloud');
 	load()->model('setting');
@@ -220,10 +199,7 @@ function message_sms_expire_notice() {
 	return true;
 }
 
-/**
- * 用户到期消息提醒
- * @return bool
- */
+
 function message_user_expire_notice() {
 	global $_W;
 	if (!empty($_W['user']['endtime']) && $_W['user']['endtime'] < strtotime('+7 days')) {
@@ -233,11 +209,7 @@ function message_user_expire_notice() {
 	return true;
 }
 
-/**
- * 把消息推送到云服务
- * @param $message
- * @return array|mixed|string
- */
+
 function message_notice_record_cloud($message) {
 	load()->classs('cloudapi');
 	$api = new CloudApi();
@@ -245,10 +217,7 @@ function message_notice_record_cloud($message) {
 	return $result;
 }
 
-/**
- * 小程序拥有的应用有升级时,消息通知主管理员
- * @return bool
- */
+
 function message_wxapp_modules_version_upgrade() {
 	global $_W;
 	load()->model('wxapp');
@@ -288,11 +257,7 @@ function message_wxapp_modules_version_upgrade() {
 	return true;
 }
 
-/**
- * 列表详情
- * @param $lists
- * @return mixed
- */
+
 function message_list_detail($lists) {
 	if (empty($lists)) {
 		return $lists;

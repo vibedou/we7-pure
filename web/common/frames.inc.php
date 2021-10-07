@@ -199,7 +199,7 @@ $we7_system_menu['wxapp'] = array(
 
 $we7_system_menu['webapp'] = array(
 	'title' => 'PC',
-	'icon' => 'wi wi-white-collar',
+	'icon' => 'wi wi-pc',
 	'url' => url('webapp/home/display'),
 	'section' => array(
 		'platform_module' => array(
@@ -230,6 +230,20 @@ $we7_system_menu['webapp'] = array(
 				),
 			),
 		),
+	),
+);
+
+$we7_system_menu['phoneapp'] = array(
+	'title' => 'APP',
+	'icon' => 'wi wi-white-collar',
+	'url' => url('phoneapp/display/home'),
+	'section' => array(
+		'phoneapp_module' => array(
+			'title' => '应用',
+			'menu' => array(),
+			'is_display' => true,
+		),
+		
 	),
 );
 
@@ -360,19 +374,38 @@ $we7_system_menu['system'] = array(
 		'webapp' => array(
 			'title' => 'PC',
 			'menu' => array(
-				'system_wxapp' => array(
+				'system_webapp' => array(
 					'title' => 'PC',
 					'url' => url('account/manage', array('account_type' => ACCOUNT_TYPE_WEBAPP_NORMAL)),
-					'icon' => 'wi wi-wxapp',
+					'icon' => 'wi wi-pc',
 					'permission_name' => 'system_webapp',
 					'sub_permission' => array(
 					),
 				),
-				'system_module_wxapp' => array(
+				'system_module_webapp' => array(
 					'title' => 'PC应用',
 					'url' => url('module/manage-system', array('account_type' => ACCOUNT_TYPE_WEBAPP_NORMAL)),
+					'icon' => 'wi wi-pc-apply',
+					'permission_name' => 'system_module_webapp',
+				),
+			)
+		),
+		'phoneapp' => array(
+			'title' => 'APP',
+			'menu' => array(
+				'system_phoneapp' => array(
+					'title' => 'APP',
+					'url' => url('account/manage', array('account_type' => ACCOUNT_TYPE_PHONEAPP_NORMAL)),
+					'icon' => 'wi wi-wxapp',
+					'permission_name' => 'system_phoneapp',
+					'sub_permission' => array(
+					),
+				),
+				'system_module_phoneapp' => array(
+					'title' => 'APP应用',
+					'url' => url('module/manage-system', array('account_type' => ACCOUNT_TYPE_PHONEAPP_NORMAL)),
 					'icon' => 'wi wi-wxapp-apply',
-					'permission_name' => 'system_module_wxapp',
+					'permission_name' => 'system_module_phoneapp',
 				),
 			)
 		),
@@ -582,7 +615,7 @@ $we7_system_menu['site'] = array(
 					'url' => url('cloud/diagnose'),
 					'icon' => 'wi wi-diagnose',
 					'permission_name' => 'system_cloud_diagnose',
-				),
+				)
 			)
 		),
 		'setting' => array(
@@ -678,7 +711,7 @@ $we7_system_menu['site'] = array(
 					'permission_name' => 'system_utility_bom',
 				),
 			)
-		),
+		)
 	),
 	'founder' => true,
 );
@@ -705,6 +738,6 @@ $we7_system_menu['appmarket'] = array(
 	'section' => array(),
 	'blank' => true,
 	'founder' => true,
-); 
+);
 
 return $we7_system_menu;
